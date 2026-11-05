@@ -1,14 +1,25 @@
 import Link from "next/link";
 import { StatusForm } from "@/components/public/StatusForm";
 import { checkStatus } from "./actions";
-import { getKasSettings } from "@/lib/supabase/repository";
+import { getAllStudents, getKasSettings } from "@/lib/supabase/repository";
 import { formatDateID, formatRupiah } from "@/lib/utils/format";
 import { Wallet, ShieldCheck, Lock } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
 export default async function PublicStatusPage() {
-  const settings = await getKasSettings();
+  const [settings, allStudents] = await Promise.all([
+    getKasSettings(),
+    getAllStudents(),
+  ]);
+
+  const studentOptions = allStudents
+    .filter((s) => s.is_active)
+    .map((s) => ({
+      id: s.id,
+      nim: s.nim,
+      full_name: s.full_name,
+    }));
 
   return (
     <div className="flex min-h-screen flex-col bg-gradient-to-b from-slate-50 via-white to-slate-100">
@@ -50,32 +61,27 @@ export default async function PublicStatusPage() {
             Cek Status Kas {settings.class_name}
           </h1>
           <p className="mt-2 text-sm text-slate-600">
-            Masukkan <strong>Nama Lengkap</strong> dan <strong>NIM/NPM</strong>{" "}
-            Anda untuk melihat status pembayaran kas mingguan ({formatRupiah(settings.weekly_amount)}/minggu sejak{" "}
+            Pilih <strong>Nama Lengkap</strong> atau <strong>NIM/NPM</strong>{" "}
+            Anda pada spinner di bawah untuk melihat status pembayaran kas
+            mingguan ({formatRupiah(settings.weekly_amount)}/minggu sejak{" "}
             {formatDateID(settings.start_date)}).
           </p>
         </div>
 
-        <StatusForm onCheckStatus={checkStatus} />
+        <StatusForm students={studentOptions} onCheckStatus={checkStatus} />
 
         {/* Info Bantuan */}
         <div className="mt-6 rounded-xl border border-slate-200/80 bg-white/70 p-4 text-xs text-slate-600">
-          <p className="font-semibold text-slate-800">Catatan Pencocokan Data:</p>
+          <p className="font-semibold text-slate-800">Cara Cek Status Kas:</p>
           <ul className="mt-1.5 list-inside list-disc space-y-1">
             <li>
-              Pastikan ejaan nama lengkap dan 8 digit NPM sesuai dengan daftar absen{" "}
-              <strong>{settings.class_name}</strong>.
+              Pilih nama Anda pada spinner <strong>Nama Lengkap Mahasiswa</strong>{" "}
+              (atau pilih NPM Anda pada spinner <strong>NIM / NPM</strong>).
             </li>
             <li>
-              Huruf besar/kecil pada nama tidak berpengaruh (contoh:{" "}
-              <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-800">
-                Ameelena Siti Aminah
-              </code>{" "}
-              — NPM{" "}
-              <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-800">
-                10125122
-              </code>
-              ).
+              Kolom pasangannya akan otomatis menyesuaikan sesuai daftar absen{" "}
+              <strong>{settings.class_name}</strong> ({studentOptions.length}{" "}
+              mahasiswa aktif), lalu klik <strong>Cek Status Kas</strong>.
             </li>
           </ul>
         </div>

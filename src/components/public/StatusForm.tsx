@@ -1,9 +1,16 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { StudentStatusResult } from "@/types";
 import { StatusCard } from "./StatusCard";
-import { Search, Loader2, ShieldAlert } from "lucide-react";
+import {
+  Search,
+  Loader2,
+  ShieldAlert,
+  ChevronDown,
+  User,
+  Hash,
+} from "lucide-react";
 
 export interface CheckStatusActionResponse {
   success: boolean;
@@ -11,20 +18,69 @@ export interface CheckStatusActionResponse {
   data?: StudentStatusResult;
 }
 
+export interface StudentOption {
+  id: string;
+  nim: string;
+  full_name: string;
+}
+
 interface StatusFormProps {
+  students: StudentOption[];
   onCheckStatus: (formData: FormData) => Promise<CheckStatusActionResponse>;
 }
 
-export function StatusForm({ onCheckStatus }: StatusFormProps) {
+export function StatusForm({ students, onCheckStatus }: StatusFormProps) {
   const [fullName, setFullName] = useState("");
   const [nim, setNim] = useState("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [result, setResult] = useState<StudentStatusResult | null>(null);
   const [isPending, startTransition] = useTransition();
 
+  // Urutkan daftar mahasiswa berdasarkan Nama (A-Z) untuk Spinner Nama
+  const studentsByName = useMemo(
+    () =>
+      [...students].sort((a, b) =>
+        a.full_name.localeCompare(b.full_name, "id")
+      ),
+    [students]
+  );
+
+  // Urutkan daftar mahasiswa berdasarkan NIM untuk Spinner NIM
+  const studentsByNim = useMemo(
+    () => [...students].sort((a, b) => a.nim.localeCompare(b.nim, "id")),
+    [students]
+  );
+
+  function handleSelectName(selectedName: string) {
+    setFullName(selectedName);
+    setErrorMsg(null);
+    const matched = students.find((s) => s.full_name === selectedName);
+    if (matched) {
+      setNim(matched.nim);
+    } else if (!selectedName) {
+      setNim("");
+    }
+  }
+
+  function handleSelectNim(selectedNim: string) {
+    setNim(selectedNim);
+    setErrorMsg(null);
+    const matched = students.find((s) => s.nim === selectedNim);
+    if (matched) {
+      setFullName(matched.full_name);
+    } else if (!selectedNim) {
+      setFullName("");
+    }
+  }
+
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErrorMsg(null);
+
+    if (!fullName || !nim) {
+      setErrorMsg("Silakan pilih Nama Mahasiswa atau NIM terlebih dahulu.");
+      return;
+    }
 
     const formData = new FormData();
     formData.set("fullName", fullName);
@@ -45,7 +101,9 @@ export function StatusForm({ onCheckStatus }: StatusFormProps) {
         }
       } catch {
         setResult(null);
-        setErrorMsg("Terjadi gangguan jaringan. Silakan coba beberapa saat lagi.");
+        setErrorMsg(
+          "Terjadi gangguan jaringan. Silakan coba beberapa saat lagi."
+        );
       }
     });
   }
@@ -58,49 +116,75 @@ export function StatusForm({ onCheckStatus }: StatusFormProps) {
         noValidate
       >
         <div className="space-y-4">
+          {/* Spinner (Dropdown) Nama Lengkap Mahasiswa */}
           <div>
             <label
               htmlFor="student-fullname"
-              className="block text-sm font-semibold text-slate-800"
+              className="flex items-center gap-1.5 text-sm font-semibold text-slate-800"
             >
+              <User className="h-4 w-4 text-indigo-600" aria-hidden="true" />
               Nama Lengkap Mahasiswa
             </label>
-            <input
-              id="student-fullname"
-              name="fullName"
-              type="text"
-              required
-              autoComplete="name"
-              placeholder="Contoh: Ameelena Siti Aminah"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              disabled={isPending}
-              className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 disabled:bg-slate-100"
-            />
+            <div className="relative mt-1.5">
+              <select
+                id="student-fullname"
+                name="fullName"
+                required
+                value={fullName}
+                onChange={(e) => handleSelectName(e.target.value)}
+                disabled={isPending}
+                className="w-full appearance-none rounded-xl border border-slate-300 bg-white py-3 pr-10 pl-4 text-sm font-medium text-slate-900 transition focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 disabled:bg-slate-100"
+              >
+                <option value="">-- Pilih Nama Mahasiswa --</option>
+                {studentsByName.map((s) => (
+                  <option key={s.id} value={s.full_name}>
+                    {s.full_name} ({s.nim})
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                className="pointer-events-none absolute top-1/2 right-3.5 h-4 w-4 -translate-y-1/2 text-slate-500"
+                aria-hidden="true"
+              />
+            </div>
           </div>
 
+          {/* Spinner (Dropdown) NIM / NPM */}
           <div>
             <label
               htmlFor="student-nim"
-              className="block text-sm font-semibold text-slate-800"
+              className="flex items-center gap-1.5 text-sm font-semibold text-slate-800"
             >
+              <Hash className="h-4 w-4 text-indigo-600" aria-hidden="true" />
               NIM / NPM
             </label>
-            <input
-              id="student-nim"
-              name="nim"
-              type="text"
-              inputMode="numeric"
-              pattern="[0-9]*"
-              required
-              placeholder="Contoh: 10125122"
-              value={nim}
-              onChange={(e) => setNim(e.target.value.replace(/[^0-9]/g, ""))}
-              disabled={isPending}
-              className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 font-mono text-sm text-slate-900 placeholder:font-sans placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 disabled:bg-slate-100"
-            />
+            <div className="relative mt-1.5">
+              <select
+                id="student-nim"
+                name="nim"
+                required
+                value={nim}
+                onChange={(e) => handleSelectNim(e.target.value)}
+                disabled={isPending}
+                className="w-full appearance-none rounded-xl border border-slate-300 bg-white py-3 pr-10 pl-4 font-mono text-sm font-semibold text-slate-900 transition focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 disabled:bg-slate-100"
+              >
+                <option value="" className="font-sans font-normal">
+                  -- Pilih NIM / NPM --
+                </option>
+                {studentsByNim.map((s) => (
+                  <option key={s.id} value={s.nim}>
+                    {s.nim} — {s.full_name}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                className="pointer-events-none absolute top-1/2 right-3.5 h-4 w-4 -translate-y-1/2 text-slate-500"
+                aria-hidden="true"
+              />
+            </div>
             <p className="mt-1 text-xs text-slate-500">
-              Masukkan 8 digit NPM sesuai absen kelas C3.25.
+              Pilih salah satu (Nama atau NIM), kolom pasangannya akan terisi
+              otomatis.
             </p>
           </div>
 
