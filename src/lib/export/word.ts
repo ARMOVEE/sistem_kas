@@ -235,9 +235,6 @@ export async function generateWordReport(
           }),
           new Paragraph({
             alignment: AlignmentType.RIGHT,
-            borders: {
-              bottom: { style: BorderStyle.NONE, size: 0, color: "auto" },
-            },
             children: [
               new TextRun({
                 text: "( ____________________________ )",

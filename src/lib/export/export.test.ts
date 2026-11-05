@@ -1,0 +1,102 @@
+import { describe, expect, it } from "vitest";
+import { generateExcelReport } from "./excel";
+import { generateWordReport } from "./word";
+import { generatePdfReport } from "./pdf";
+import { ReportPayload } from "./report-data";
+
+const samplePayload: ReportPayload = {
+  title: "LAPORAN REKAPITULASI KAS KELAS C3.25",
+  className: "Kelas C3.25",
+  printedAtLabel: "5 November 2026",
+  fileSlug: "laporan-kas_bulan-2026-11",
+  settings: {
+    id: 1,
+    weekly_amount: 5000,
+    start_date: "2026-11-02",
+    class_name: "Kelas C3.25",
+    updated_at: "2026-11-02T08:00:00Z",
+  },
+  summary: {
+    period: "month",
+    refDate: "2026-11-05",
+    periodLabel: "November 2026",
+    startDate: "2026-11-01",
+    endDate: "2026-11-30",
+    totalIncomePeriod: 15000,
+    transactionCountPeriod: 2,
+    totalAllTimeIncome: 15000,
+    activeStudentCount: 36,
+    lunasCount: 2,
+    menunggakCount: 34,
+    totalArrears: 170000,
+    chartData: [
+      { key: "w1", label: "Minggu 1 (1-7)", amount: 15000, count: 2 },
+    ],
+    recentTransactions: [
+      {
+        id: "tx-1",
+        student_id: "s-1",
+        amount: 5000,
+        paid_at: "2026-11-02",
+        note: "Kas Minggu 1",
+        created_by: "admin-local",
+        created_at: "2026-11-02T09:00:00Z",
+        student: { nim: "10125122", full_name: "Ameelena Siti Aminah" },
+      },
+      {
+        id: "tx-2",
+        student_id: "s-2",
+        amount: 10000,
+        paid_at: "2026-11-03",
+        note: "Kas Minggu 1 & 2",
+        created_by: "admin-local",
+        created_at: "2026-11-03T09:00:00Z",
+        student: { nim: "10125109", full_name: "Ustman Adjhari" },
+      },
+    ],
+  },
+  arrears: [
+    {
+      student: {
+        id: "s-3",
+        nim: "10125080",
+        full_name: "Fadil Japar Sodik",
+        is_active: true,
+        created_at: "2026-11-02T08:00:00Z",
+      },
+      totalRequired: 5000,
+      totalPaid: 0,
+      arrearsAmount: 5000,
+      unpaidWeeks: 1,
+      lastPaymentDate: null,
+    },
+  ],
+};
+
+describe("Export Report Generators (Excel, Word, PDF)", () => {
+  it("menghasilkan buffer Excel (.xlsx) yang valid", async () => {
+    const buf = await generateExcelReport(samplePayload);
+    expect(Buffer.isBuffer(buf)).toBe(true);
+    expect(buf.byteLength).toBeGreaterThan(1000);
+    // Magic bytes PK (ZIP/XLSX)
+    expect(buf[0]).toBe(0x50);
+    expect(buf[1]).toBe(0x4b);
+  });
+
+  it("menghasilkan buffer Word (.docx) yang valid", async () => {
+    const buf = await generateWordReport(samplePayload);
+    expect(Buffer.isBuffer(buf)).toBe(true);
+    expect(buf.byteLength).toBeGreaterThan(1000);
+    // Magic bytes PK (ZIP/DOCX)
+    expect(buf[0]).toBe(0x50);
+    expect(buf[1]).toBe(0x4b);
+  });
+
+  it("menghasilkan buffer PDF (.pdf) yang valid", async () => {
+    const buf = await generatePdfReport(samplePayload);
+    expect(Buffer.isBuffer(buf)).toBe(true);
+    expect(buf.byteLength).toBeGreaterThan(500);
+    // Magic bytes %PDF
+    expect(buf.subarray(0, 4).toString("ascii")).toBe("%PDF");
+  });
+});
