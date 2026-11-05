@@ -16,7 +16,7 @@
     "docx": "^9.5.0",
     "exceljs": "^4.4.0",
     "lucide-react": "^0.487.0",
-    "next": "15.3.1",
+    "next": "16.4.5",
     "pdfmake": "^0.2.18",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
@@ -29,7 +29,7 @@
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "eslint": "^9.24.0",
-    "eslint-config-next": "15.3.1",
+    "eslint-config-next": "16.4.5",
     "postcss": "^8.5.3",
     "prettier": "^3.5.3",
     "tailwindcss": "^4.1.4",
@@ -37,4 +37,3 @@
     "vitest": "^3.1.1"
   }
 }
-
