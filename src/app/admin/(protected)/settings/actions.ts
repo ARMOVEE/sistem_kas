@@ -1,0 +1,50 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { assertAdminAndCsrf } from "@/lib/supabase/auth";
+import { updateKasSettingsRepo } from "@/lib/supabase/repository";
+import { kasSettingsSchema } from "@/lib/validators";
+
+export async function updateKasSettingsAction(
+  formData: FormData
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    await assertAdminAndCsrf(formData);
+
+    const parsed = kasSettingsSchema.safeParse({
+      weekly_amount: formData.get("weekly_amount"),
+      start_date: formData.get("start_date"),
+      class_name: formData.get("class_name") || "Kelas C3.25",
+    });
+
+    if (!parsed.success) {
+      return {
+        success: false,
+        error:
+          parsed.error.issues[0]?.message ||
+          "Data pengaturan kas tidak valid.",
+      };
+    }
+
+    await updateKasSettingsRepo({
+      weekly_amount: parsed.data.weekly_amount,
+      start_date: parsed.data.start_date,
+      class_name: parsed.data.class_name,
+    });
+
+    revalidatePath("/admin/settings");
+    revalidatePath("/admin/dashboard");
+    revalidatePath("/admin/arrears");
+    revalidatePath("/admin/payments");
+    revalidatePath("/");
+    return { success: true };
+  } catch (err) {
+    return {
+      success: false,
+      error:
+        err instanceof Error
+          ? err.message
+          : "Gagal menyimpan pengaturan kas.",
+    };
+  }
+}
