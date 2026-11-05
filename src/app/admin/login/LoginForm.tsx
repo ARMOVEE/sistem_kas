@@ -2,7 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { loginAdminAction } from "./actions";
-import { Lock, Loader2, ShieldAlert, ArrowLeft } from "lucide-react";
+import { Loader } from "@/components/ui/Loader";
+import { Lock, ShieldAlert, ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
 interface LoginFormProps {
@@ -37,6 +38,9 @@ export function LoginForm({ isLocalMode, localHintEmail }: LoginFormProps) {
 
   return (
     <div className="w-full max-w-md">
+      {isPending && (
+        <Loader overlay label="Memverifikasi kredensial bendahara..." />
+      )}
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
         <div className="mb-6 flex flex-col items-center text-center">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-xs">
@@ -123,14 +127,7 @@ export function LoginForm({ isLocalMode, localHintEmail }: LoginFormProps) {
             disabled={isPending}
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-indigo-700 disabled:opacity-60"
           >
-            {isPending ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                Memverifikasi...
-              </>
-            ) : (
-              "Masuk ke Dashboard"
-            )}
+            {isPending ? "Memverifikasi..." : "Masuk ke Dashboard"}
           </button>
         </form>
 
@@ -147,3 +144,4 @@ export function LoginForm({ isLocalMode, localHintEmail }: LoginFormProps) {
     </div>
   );
 }
+

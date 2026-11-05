@@ -51,3 +51,4 @@ export async function logoutAdminAction(): Promise<{ success: boolean }> {
   await logoutAdminServer();
   return { success: true };
 }
+

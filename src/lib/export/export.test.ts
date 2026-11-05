@@ -100,3 +100,4 @@ describe("Export Report Generators (Excel, Word, PDF)", () => {
     expect(buf.subarray(0, 4).toString("ascii")).toBe("%PDF");
   });
 });
+

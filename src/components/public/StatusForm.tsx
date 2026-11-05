@@ -3,9 +3,9 @@
 import { useMemo, useState, useTransition } from "react";
 import { StudentStatusResult } from "@/types";
 import { StatusCard } from "./StatusCard";
+import { Loader } from "@/components/ui/Loader";
 import {
   Search,
-  Loader2,
   ShieldAlert,
   ChevronDown,
   User,
@@ -193,17 +193,8 @@ export function StatusForm({ students, onCheckStatus }: StatusFormProps) {
             disabled={isPending}
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {isPending ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                Memeriksa Data...
-              </>
-            ) : (
-              <>
-                <Search className="h-4 w-4" aria-hidden="true" />
-                Cek Status Kas
-              </>
-            )}
+            <Search className="h-4 w-4" aria-hidden="true" />
+            {isPending ? "Memeriksa Data..." : "Cek Status Kas"}
           </button>
         </div>
 
@@ -221,7 +212,13 @@ export function StatusForm({ students, onCheckStatus }: StatusFormProps) {
         )}
       </form>
 
-      {result && <StatusCard result={result} />}
+      {isPending && (
+        <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <Loader label="Memeriksa status kas mahasiswa..." />
+        </div>
+      )}
+
+      {!isPending && result && <StatusCard result={result} />}
     </div>
   );
 }

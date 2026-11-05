@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTransition } from "react";
 import { logoutAdminAction } from "@/app/admin/login/actions";
+import { Loader } from "@/components/ui/Loader";
 import {
   LayoutDashboard,
   Users,
@@ -69,6 +70,7 @@ export function Sidebar({ adminEmail, classNameLabel }: SidebarProps) {
 
   return (
     <aside className="flex w-full flex-col border-b border-slate-200 bg-white lg:w-64 lg:shrink-0 lg:border-b-0 lg:border-r">
+      {isPending && <Loader overlay label="Mengeluarkan sesi bendahara..." />}
       {/* Brand */}
       <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
         <div className="flex items-center gap-2.5">
@@ -137,3 +139,4 @@ export function Sidebar({ adminEmail, classNameLabel }: SidebarProps) {
     </aside>
   );
 }
+

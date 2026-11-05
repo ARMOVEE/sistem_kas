@@ -85,3 +85,4 @@ export function formatShortDateID(dateStr: string): string {
 export function normalizeStudentName(name: string): string {
   return name.trim().replace(/\s+/g, " ").toLowerCase();
 }
+

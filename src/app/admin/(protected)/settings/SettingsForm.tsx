@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { KasSettings } from "@/types";
 import { formatDateID, formatRupiah } from "@/lib/utils/format";
+import { Loader } from "@/components/ui/Loader";
 import { updateKasSettingsAction } from "./actions";
 import { Settings, CheckCircle2, ShieldAlert } from "lucide-react";
 
@@ -54,6 +55,7 @@ export function SettingsForm({
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      {isPending && <Loader overlay label="Menyimpan pengaturan kas..." />}
       <form
         onSubmit={handleSubmit}
         className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-2"
@@ -201,3 +203,4 @@ export function SettingsForm({
     </div>
   );
 }
+

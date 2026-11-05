@@ -100,3 +100,4 @@ and not exists (
   join public.students s on s.id = p.student_id
   where s.nim = '10125086'
 );
+

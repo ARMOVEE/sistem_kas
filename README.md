@@ -49,3 +49,4 @@ Buka `http://127.0.0.1:3000` di browser.
   2. Jalankan file SQL di `supabase/migrations/0001_init.sql` dan `supabase/migrations/0002_dashboard_functions.sql` pada SQL Editor Supabase.
   3. Jalankan `supabase/seed.sql` untuk mengisi 36 mahasiswa kelas C3.25.
   4. Isi `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, dan `SUPABASE_SERVICE_ROLE_KEY` di `.env.local`.
+

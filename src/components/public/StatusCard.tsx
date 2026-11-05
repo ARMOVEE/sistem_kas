@@ -168,3 +168,4 @@ export function StatusCard({ result }: StatusCardProps) {
     </section>
   );
 }
+

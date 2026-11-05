@@ -10,3 +10,4 @@ drop table if exists public.payments;
 drop table if exists public.students;
 drop table if exists public.kas_settings;
 drop table if exists public.admins;
+

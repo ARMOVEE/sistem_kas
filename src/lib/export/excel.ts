@@ -166,3 +166,4 @@ export async function generateExcelReport(
   const arrayBuffer = await workbook.xlsx.writeBuffer();
   return Buffer.from(arrayBuffer);
 }
+

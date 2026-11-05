@@ -91,3 +91,4 @@ create policy "Admins can view own admin record"
   for select
   to authenticated
   using (user_id = auth.uid() or public.is_admin());
+

@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Student } from "@/types";
+import { Loader } from "@/components/ui/Loader";
 import {
   createStudentAction,
   importStudentsCsvAction,
@@ -168,6 +169,7 @@ export function StudentsClient({ initialStudents }: StudentsClientProps) {
 
   return (
     <div className="space-y-6">
+      {isPending && <Loader overlay label="Memproses data mahasiswa..." />}
       {feedback && (
         <div
           role="status"
@@ -515,3 +517,4 @@ export function StudentsClient({ initialStudents }: StudentsClientProps) {
     </div>
   );
 }
+

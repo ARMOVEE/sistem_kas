@@ -49,3 +49,4 @@ describe("buildChartBuckets", () => {
     expect(buckets).toHaveLength(12);
   });
 });
+

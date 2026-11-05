@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { Payment, Student } from "@/types";
 import { formatDateID, formatRupiah } from "@/lib/utils/format";
+import { Loader } from "@/components/ui/Loader";
 import {
   createPaymentAction,
   deletePaymentAction,
@@ -167,6 +168,7 @@ export function PaymentsClient({
 
   return (
     <div className="space-y-6">
+      {isPending && <Loader overlay label="Menyimpan data pembayaran..." />}
       {feedback && (
         <div
           role="status"
@@ -614,3 +616,4 @@ export function PaymentsClient({
     </div>
   );
 }
+
