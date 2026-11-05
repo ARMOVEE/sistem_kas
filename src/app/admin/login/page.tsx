@@ -15,7 +15,7 @@ export default async function AdminLoginPage() {
   const localHintEmail = process.env.LOCAL_ADMIN_EMAIL;
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 py-12">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-[#e0e0e0] px-4 py-12">
       <LoginForm isLocalMode={isLocalMode} localHintEmail={localHintEmail} />
     </main>
   );

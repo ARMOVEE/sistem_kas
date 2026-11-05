@@ -196,7 +196,7 @@ export function StudentsClient({ initialStudents }: StudentsClientProps) {
         {/* Form Tambah Mahasiswa */}
         <form
           onSubmit={handleAddStudent}
-          className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-2"
+          className="neu-card p-6 lg:col-span-2"
         >
           <div className="mb-4 flex items-center gap-2">
             <UserPlus className="h-5 w-5 text-indigo-600" />
@@ -262,7 +262,7 @@ export function StudentsClient({ initialStudents }: StudentsClientProps) {
         {/* Form Impor CSV */}
         <form
           onSubmit={handleCsvImport}
-          className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+          className="neu-card p-6"
         >
           <div className="mb-3 flex items-center gap-2">
             <Upload className="h-5 w-5 text-indigo-600" />
@@ -295,7 +295,7 @@ export function StudentsClient({ initialStudents }: StudentsClientProps) {
       </div>
 
       {/* Tabel Daftar Mahasiswa */}
-      <div className="rounded-2xl border border-slate-200 bg-white shadow-xs">
+      <div className="neu-card overflow-hidden">
         <div className="flex flex-col justify-between gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center">
           <div>
             <h2 className="text-base font-bold text-slate-900">

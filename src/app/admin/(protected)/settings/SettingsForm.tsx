@@ -58,7 +58,7 @@ export function SettingsForm({
       {isPending && <Loader overlay label="Menyimpan pengaturan kas..." />}
       <form
         onSubmit={handleSubmit}
-        className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-2"
+        className="neu-card p-6 lg:col-span-2"
       >
         <div className="mb-5 flex items-center gap-2">
           <Settings className="h-5 w-5 text-indigo-600" />
@@ -165,7 +165,7 @@ export function SettingsForm({
       </form>
 
       {/* Panel Simulasi Saat Ini */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+      <div className="neu-card p-6">
         <h3 className="text-sm font-bold text-slate-900">
           Ringkasan Parameter Aktif
         </h3>

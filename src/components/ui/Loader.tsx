@@ -48,3 +48,4 @@ export function Loader({ label = "Memuat data...", overlay = false }: LoaderProp
 }
 
 export default Loader;
+

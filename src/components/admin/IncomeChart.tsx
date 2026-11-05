@@ -24,7 +24,7 @@ export function IncomeChart({
   return (
     <section
       aria-label="Grafik Pemasukan Kas"
-      className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs"
+      className="neu-card p-6"
     >
       <div className="mb-6 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
         <div>

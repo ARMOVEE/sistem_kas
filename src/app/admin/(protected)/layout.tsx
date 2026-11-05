@@ -18,7 +18,7 @@ export default async function ProtectedAdminLayout({
   const settings = await getKasSettings();
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 lg:flex-row">
+    <div className="flex min-h-screen flex-col bg-[#e0e0e0] lg:flex-row">
       <Sidebar
         adminEmail={session.email}
         classNameLabel={settings.class_name}

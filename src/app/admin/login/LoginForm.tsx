@@ -41,7 +41,7 @@ export function LoginForm({ isLocalMode, localHintEmail }: LoginFormProps) {
       {isPending && (
         <Loader overlay label="Memverifikasi kredensial bendahara..." />
       )}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+      <div className="neu-card p-6 sm:p-8">
         <div className="mb-6 flex flex-col items-center text-center">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-xs">
             <Lock className="h-6 w-6" aria-hidden="true" />

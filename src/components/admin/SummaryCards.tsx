@@ -14,48 +14,48 @@ interface SummaryCardsProps {
 
 export function SummaryCards({ summary }: SummaryCardsProps) {
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-5">
       {/* Total Pemasukan Periode */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+      <div className="neu-card p-5">
         <div className="flex items-center justify-between">
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-600">
             Pemasukan Periode
           </p>
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+          <span className="neu-card-sm flex h-8 w-8 items-center justify-center text-indigo-600">
             <Wallet className="h-4 w-4" aria-hidden="true" />
           </span>
         </div>
         <p className="mt-2 text-2xl font-extrabold text-slate-900">
           {formatRupiah(summary.totalIncomePeriod)}
         </p>
-        <p className="mt-1 text-xs text-slate-500">{summary.periodLabel}</p>
+        <p className="mt-1 text-xs text-slate-600">{summary.periodLabel}</p>
       </div>
 
       {/* Jumlah Transaksi */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+      <div className="neu-card p-5">
         <div className="flex items-center justify-between">
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-600">
             Jumlah Transaksi
           </p>
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-50 text-sky-600">
+          <span className="neu-card-sm flex h-8 w-8 items-center justify-center text-sky-600">
             <Receipt className="h-4 w-4" aria-hidden="true" />
           </span>
         </div>
         <p className="mt-2 text-2xl font-extrabold text-slate-900">
           {summary.transactionCountPeriod}
         </p>
-        <p className="mt-1 text-xs text-slate-500">
+        <p className="mt-1 text-xs text-slate-600">
           Total kas terkumpul: {formatRupiah(summary.totalAllTimeIncome)}
         </p>
       </div>
 
       {/* Mahasiswa Lunas */}
-      <div className="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-5 shadow-xs">
+      <div className="neu-card p-5">
         <div className="flex items-center justify-between">
           <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
             Mahasiswa Lunas
           </p>
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
+          <span className="neu-card-sm flex h-8 w-8 items-center justify-center text-emerald-700">
             <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
           </span>
         </div>
@@ -71,12 +71,12 @@ export function SummaryCards({ summary }: SummaryCardsProps) {
       </div>
 
       {/* Mahasiswa Menunggak */}
-      <div className="rounded-2xl border border-rose-200 bg-rose-50/40 p-5 shadow-xs">
+      <div className="neu-card p-5">
         <div className="flex items-center justify-between">
           <p className="text-xs font-bold uppercase tracking-wider text-rose-700">
             Mahasiswa Menunggak
           </p>
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-100 text-rose-700">
+          <span className="neu-card-sm flex h-8 w-8 items-center justify-center text-rose-700">
             <AlertCircle className="h-4 w-4" aria-hidden="true" />
           </span>
         </div>
@@ -92,12 +92,12 @@ export function SummaryCards({ summary }: SummaryCardsProps) {
       </div>
 
       {/* Total Tunggakan */}
-      <div className="rounded-2xl border border-amber-200 bg-amber-50/40 p-5 shadow-xs">
+      <div className="neu-card p-5">
         <div className="flex items-center justify-between">
           <p className="text-xs font-bold uppercase tracking-wider text-amber-800">
             Total Tunggakan
           </p>
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-100 text-amber-700">
+          <span className="neu-card-sm flex h-8 w-8 items-center justify-center text-amber-700">
             <TrendingUp className="h-4 w-4" aria-hidden="true" />
           </span>
         </div>

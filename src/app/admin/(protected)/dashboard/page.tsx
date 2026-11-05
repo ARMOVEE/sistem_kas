@@ -79,7 +79,7 @@ export default async function AdminDashboardPage({
       </div>
 
       {/* Bar Kontrol Periode (Minggu / Bulan / Tahun) & Navigasi Tanggal */}
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:flex-row sm:items-center">
+      <div className="neu-card flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
         {/* Toggle Periode */}
         <div
           role="group"
@@ -150,7 +150,7 @@ export default async function AdminDashboardPage({
       {/* Tabel Transaksi Terbaru pada Periode yang Dipilih */}
       <section
         aria-label="Transaksi pada Periode Ini"
-        className="rounded-2xl border border-slate-200 bg-white shadow-xs"
+        className="neu-card overflow-hidden"
       >
         <div className="flex flex-col justify-between gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center">
           <div>

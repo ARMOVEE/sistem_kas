@@ -85,7 +85,7 @@ export function ArrearsClient({
   return (
     <div className="space-y-6">
       {/* Banner Ringkasan Tunggakan */}
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-rose-200 bg-rose-50/60 p-5 sm:flex-row sm:items-center">
+      <div className="neu-card flex flex-col justify-between gap-4 p-6 sm:flex-row sm:items-center">
         <div className="flex items-start gap-3">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-600 text-white">
             <AlertTriangle className="h-5 w-5" aria-hidden="true" />
@@ -116,7 +116,7 @@ export function ArrearsClient({
       </div>
 
       {/* Tabel Daftar Tunggakan */}
-      <div className="rounded-2xl border border-slate-200 bg-white shadow-xs">
+      <div className="neu-card overflow-hidden">
         <div className="flex flex-col justify-between gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center">
           <div>
             <h2 className="text-base font-bold text-slate-900">

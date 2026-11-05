@@ -4,6 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import { StudentStatusResult } from "@/types";
 import { StatusCard } from "./StatusCard";
 import { Loader } from "@/components/ui/Loader";
+import { Card } from "@/components/ui/Card";
 import {
   Search,
   ShieldAlert,
@@ -36,7 +37,6 @@ export function StatusForm({ students, onCheckStatus }: StatusFormProps) {
   const [result, setResult] = useState<StudentStatusResult | null>(null);
   const [isPending, startTransition] = useTransition();
 
-  // Urutkan daftar mahasiswa berdasarkan Nama (A-Z) untuk Spinner Nama
   const studentsByName = useMemo(
     () =>
       [...students].sort((a, b) =>
@@ -45,7 +45,6 @@ export function StatusForm({ students, onCheckStatus }: StatusFormProps) {
     [students]
   );
 
-  // Urutkan daftar mahasiswa berdasarkan NIM untuk Spinner NIM
   const studentsByNim = useMemo(
     () => [...students].sort((a, b) => a.nim.localeCompare(b.nim, "id")),
     [students]
@@ -110,22 +109,18 @@ export function StatusForm({ students, onCheckStatus }: StatusFormProps) {
 
   return (
     <div>
-      <form
-        onSubmit={handleSubmit}
-        className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
-        noValidate
-      >
-        <div className="space-y-4">
+      <Card className="p-7">
+        <form onSubmit={handleSubmit} className="space-y-5" noValidate>
           {/* Spinner (Dropdown) Nama Lengkap Mahasiswa */}
           <div>
             <label
               htmlFor="student-fullname"
-              className="flex items-center gap-1.5 text-sm font-semibold text-slate-800"
+              className="flex items-center gap-1.5 text-sm font-bold text-slate-800"
             >
               <User className="h-4 w-4 text-indigo-600" aria-hidden="true" />
               Nama Lengkap Mahasiswa
             </label>
-            <div className="relative mt-1.5">
+            <div className="relative mt-2">
               <select
                 id="student-fullname"
                 name="fullName"
@@ -133,7 +128,7 @@ export function StatusForm({ students, onCheckStatus }: StatusFormProps) {
                 value={fullName}
                 onChange={(e) => handleSelectName(e.target.value)}
                 disabled={isPending}
-                className="w-full appearance-none rounded-xl border border-slate-300 bg-white py-3 pr-10 pl-4 text-sm font-medium text-slate-900 transition focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 disabled:bg-slate-100"
+                className="neu-inset w-full appearance-none border-0 py-3.5 pr-10 pl-4 text-sm font-semibold text-slate-900 transition focus:outline-none focus:ring-2 focus:ring-indigo-500/40 disabled:opacity-60"
               >
                 <option value="">-- Pilih Nama Mahasiswa --</option>
                 {studentsByName.map((s) => (
@@ -143,7 +138,7 @@ export function StatusForm({ students, onCheckStatus }: StatusFormProps) {
                 ))}
               </select>
               <ChevronDown
-                className="pointer-events-none absolute top-1/2 right-3.5 h-4 w-4 -translate-y-1/2 text-slate-500"
+                className="pointer-events-none absolute top-1/2 right-4 h-4 w-4 -translate-y-1/2 text-slate-600"
                 aria-hidden="true"
               />
             </div>
@@ -153,12 +148,12 @@ export function StatusForm({ students, onCheckStatus }: StatusFormProps) {
           <div>
             <label
               htmlFor="student-nim"
-              className="flex items-center gap-1.5 text-sm font-semibold text-slate-800"
+              className="flex items-center gap-1.5 text-sm font-bold text-slate-800"
             >
               <Hash className="h-4 w-4 text-indigo-600" aria-hidden="true" />
               NIM / NPM
             </label>
-            <div className="relative mt-1.5">
+            <div className="relative mt-2">
               <select
                 id="student-nim"
                 name="nim"
@@ -166,7 +161,7 @@ export function StatusForm({ students, onCheckStatus }: StatusFormProps) {
                 value={nim}
                 onChange={(e) => handleSelectNim(e.target.value)}
                 disabled={isPending}
-                className="w-full appearance-none rounded-xl border border-slate-300 bg-white py-3 pr-10 pl-4 font-mono text-sm font-semibold text-slate-900 transition focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 disabled:bg-slate-100"
+                className="neu-inset w-full appearance-none border-0 py-3.5 pr-10 pl-4 font-mono text-sm font-bold text-slate-900 transition focus:outline-none focus:ring-2 focus:ring-indigo-500/40 disabled:opacity-60"
               >
                 <option value="" className="font-sans font-normal">
                   -- Pilih NIM / NPM --
@@ -178,11 +173,11 @@ export function StatusForm({ students, onCheckStatus }: StatusFormProps) {
                 ))}
               </select>
               <ChevronDown
-                className="pointer-events-none absolute top-1/2 right-3.5 h-4 w-4 -translate-y-1/2 text-slate-500"
+                className="pointer-events-none absolute top-1/2 right-4 h-4 w-4 -translate-y-1/2 text-slate-600"
                 aria-hidden="true"
               />
             </div>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1.5 text-xs text-slate-600">
               Pilih salah satu (Nama atau NIM), kolom pasangannya akan terisi
               otomatis.
             </p>
@@ -191,31 +186,31 @@ export function StatusForm({ students, onCheckStatus }: StatusFormProps) {
           <button
             type="submit"
             disabled={isPending}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-indigo-600 px-5 py-3.5 text-sm font-bold text-white shadow-md transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <Search className="h-4 w-4" aria-hidden="true" />
             {isPending ? "Memeriksa Data..." : "Cek Status Kas"}
           </button>
-        </div>
 
-        {errorMsg && (
-          <div
-            role="alert"
-            className="mt-4 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800"
-          >
-            <ShieldAlert
-              className="mt-0.5 h-4 w-4 shrink-0 text-rose-600"
-              aria-hidden="true"
-            />
-            <span>{errorMsg}</span>
-          </div>
-        )}
-      </form>
+          {errorMsg && (
+            <div
+              role="alert"
+              className="flex items-start gap-2.5 rounded-2xl border border-rose-300 bg-rose-100/80 px-4 py-3 text-sm font-semibold text-rose-900"
+            >
+              <ShieldAlert
+                className="mt-0.5 h-4 w-4 shrink-0 text-rose-600"
+                aria-hidden="true"
+              />
+              <span>{errorMsg}</span>
+            </div>
+          )}
+        </form>
+      </Card>
 
       {isPending && (
-        <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <Card className="mt-8 p-7">
           <Loader label="Memeriksa status kas mahasiswa..." />
-        </div>
+        </Card>
       )}
 
       {!isPending && result && <StatusCard result={result} />}

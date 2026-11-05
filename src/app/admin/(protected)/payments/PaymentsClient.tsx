@@ -193,7 +193,7 @@ export function PaymentsClient({
       {/* Form Catat Pembayaran Baru */}
       <form
         onSubmit={handleAddPayment}
-        className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs"
+        className="neu-card p-6"
       >
         <div className="mb-4 flex items-center gap-2">
           <PlusCircle className="h-5 w-5 text-indigo-600" />
@@ -310,7 +310,7 @@ export function PaymentsClient({
       </form>
 
       {/* Tabel Riwayat Transaksi */}
-      <div className="rounded-2xl border border-slate-200 bg-white shadow-xs">
+      <div className="neu-card overflow-hidden">
         <div className="flex flex-col justify-between gap-4 border-b border-slate-100 p-5 lg:flex-row lg:items-center">
           <div>
             <h2 className="text-base font-bold text-slate-900">
