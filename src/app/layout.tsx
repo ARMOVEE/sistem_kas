@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Sistem Kas Kelas C3.25 — Cek Status & Rekap Bendahara",
+  title: "Sistem Kas Kelas C3.25 — Portal Transparansi & Bendahara",
   description:
-    "Aplikasi resmi pengelolaan dan pengecekan status uang kas mahasiswa Kelas C3.25.",
+    "Platform manajemen dan pengecekan uang kas mahasiswa Kelas C3.25 secara real-time, transparan, dan terintegrasi.",
 };
 
 export default function RootLayout({
@@ -14,7 +14,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="id">
-      <body className="min-h-screen bg-[#e0e0e0] text-slate-900 antialiased">
+      <body className="min-h-screen text-slate-900 antialiased selection:bg-indigo-600 selection:text-white">
         {children}
       </body>
     </html>

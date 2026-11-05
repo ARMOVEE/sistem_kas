@@ -82,14 +82,14 @@ export function SettingsForm({
               value={className}
               onChange={(e) => setClassName(e.target.value)}
               disabled={isPending}
-              className="mt-1.5 w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-indigo-600 focus:outline-none"
+              className="neu-inset mt-1.5 w-full px-4 py-3 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
             />
           </div>
 
           <div>
             <label
               htmlFor="setting-weekly-amount"
-              className="block text-sm font-semibold text-slate-800"
+              className="block text-sm font-bold text-slate-800"
             >
               Nominal Kas Mingguan (Rp)
             </label>
@@ -102,7 +102,7 @@ export function SettingsForm({
               value={weeklyAmount}
               onChange={(e) => setWeeklyAmount(e.target.value)}
               disabled={isPending}
-              className="mt-1.5 w-full rounded-xl border border-slate-300 px-4 py-2.5 font-mono text-sm focus:border-indigo-600 focus:outline-none"
+              className="neu-inset mt-1.5 w-full px-4 py-3 font-mono text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
             />
             <p className="mt-1 text-xs text-slate-500">
               Default sesuai PRD: Rp 5.000 per minggu.
@@ -112,7 +112,7 @@ export function SettingsForm({
           <div>
             <label
               htmlFor="setting-start-date"
-              className="block text-sm font-semibold text-slate-800"
+              className="block text-sm font-bold text-slate-800"
             >
               Tanggal Mulai Perhitungan Kas
             </label>
@@ -123,7 +123,7 @@ export function SettingsForm({
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
               disabled={isPending}
-              className="mt-1.5 w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-indigo-600 focus:outline-none"
+              className="neu-inset mt-1.5 w-full px-4 py-3 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
             />
             <p className="mt-1 text-xs text-slate-500">
               Menjadi acuan rumus:{" "}
@@ -156,9 +156,9 @@ export function SettingsForm({
             <button
               type="submit"
               disabled={isPending}
-              className="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-indigo-700 disabled:opacity-60"
+              className="rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-3 text-sm font-extrabold text-white shadow-lg shadow-indigo-600/25 transition hover:from-indigo-700 hover:to-violet-700 disabled:opacity-60"
             >
-              {isPending ? "Menyimpan..." : "Simpan Pengaturan"}
+              {isPending ? "Menyimpan..." : "Simpan Pengaturan Kas"}
             </button>
           </div>
         </div>

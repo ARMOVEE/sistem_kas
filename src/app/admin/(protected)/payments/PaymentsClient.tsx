@@ -216,7 +216,7 @@ export function PaymentsClient({
               value={studentId}
               onChange={(e) => setStudentId(e.target.value)}
               disabled={isPending}
-              className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none"
+              className="neu-inset mt-1.5 w-full px-3.5 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
             >
               {activeStudents.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -229,7 +229,7 @@ export function PaymentsClient({
           <div className="md:col-span-3">
             <label
               htmlFor="pay-amount"
-              className="block text-xs font-semibold text-slate-700"
+              className="block text-xs font-bold text-slate-700"
             >
               Nominal (Rp)
             </label>
@@ -242,17 +242,22 @@ export function PaymentsClient({
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               disabled={isPending}
-              className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 font-mono text-sm focus:border-indigo-600 focus:outline-none"
+              className="neu-inset mt-1.5 w-full px-3.5 py-2.5 font-mono text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
             />
-            <div className="mt-1.5 flex flex-wrap gap-1">
+            <div className="mt-2 flex flex-wrap gap-1.5">
               {[1, 2, 3, 4].map((weeks) => {
                 const preset = weeklyAmount * weeks;
+                const isSelected = Number(amount) === preset;
                 return (
                   <button
                     key={weeks}
                     type="button"
                     onClick={() => setAmount(String(preset))}
-                    className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-600 hover:bg-indigo-50 hover:text-indigo-700"
+                    className={`rounded-lg px-2 py-1 text-[11px] font-extrabold transition ${
+                      isSelected
+                        ? "bg-indigo-600 text-white shadow-xs"
+                        : "neu-card-sm text-slate-700 hover:text-indigo-600"
+                    }`}
                   >
                     {weeks} mgg ({formatRupiah(preset)})
                   </button>
@@ -264,7 +269,7 @@ export function PaymentsClient({
           <div className="md:col-span-2">
             <label
               htmlFor="pay-date"
-              className="block text-xs font-semibold text-slate-700"
+              className="block text-xs font-bold text-slate-700"
             >
               Tanggal Bayar
             </label>
@@ -275,14 +280,14 @@ export function PaymentsClient({
               value={paidAt}
               onChange={(e) => setPaidAt(e.target.value)}
               disabled={isPending}
-              className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-600 focus:outline-none"
+              className="neu-inset mt-1.5 w-full px-3 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
             />
           </div>
 
           <div className="md:col-span-3">
             <label
               htmlFor="pay-note"
-              className="block text-xs font-semibold text-slate-700"
+              className="block text-xs font-bold text-slate-700"
             >
               Catatan (Opsional)
             </label>
@@ -293,18 +298,18 @@ export function PaymentsClient({
               value={note}
               onChange={(e) => setNote(e.target.value)}
               disabled={isPending}
-              className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-600 focus:outline-none"
+              className="neu-inset mt-1.5 w-full px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
             />
           </div>
         </div>
 
-        <div className="mt-4 flex justify-end">
+        <div className="mt-5 flex justify-end">
           <button
             type="submit"
             disabled={isPending}
-            className="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-indigo-700 disabled:opacity-60"
+            className="rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-3 text-sm font-extrabold text-white shadow-lg shadow-indigo-600/25 transition hover:from-indigo-700 hover:to-violet-700 disabled:opacity-60"
           >
-            {isPending ? "Menyimpan..." : "Catat Pembayaran"}
+            {isPending ? "Menyimpan..." : "Catat Pembayaran Sekarang"}
           </button>
         </div>
       </form>

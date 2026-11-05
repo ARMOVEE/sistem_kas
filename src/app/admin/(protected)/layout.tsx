@@ -18,15 +18,14 @@ export default async function ProtectedAdminLayout({
   const settings = await getKasSettings();
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#e0e0e0] lg:flex-row">
+    <div className="flex min-h-screen flex-col lg:flex-row">
       <Sidebar
         adminEmail={session.email}
         classNameLabel={settings.class_name}
       />
-      <main className="flex-1 overflow-x-hidden p-4 sm:p-6 lg:p-8">
+      <main className="flex-1 overflow-x-hidden p-4 sm:p-6 lg:py-6 lg:pr-8 lg:pl-3">
         <div className="mx-auto max-w-6xl">{children}</div>
       </main>
     </div>
   );
 }
-

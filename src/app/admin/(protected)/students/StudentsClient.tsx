@@ -224,14 +224,14 @@ export function StudentsClient({ initialStudents }: StudentsClientProps) {
                   setNewNim(e.target.value.replace(/[^0-9]/g, ""))
                 }
                 disabled={isPending}
-                className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 font-mono text-sm focus:border-indigo-600 focus:outline-none"
+                className="neu-inset mt-1.5 w-full px-3.5 py-2.5 font-mono text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
               />
             </div>
 
             <div className="sm:col-span-2">
               <label
                 htmlFor="new-name"
-                className="block text-xs font-semibold text-slate-700"
+                className="block text-xs font-bold text-slate-700"
               >
                 Nama Lengkap Mahasiswa
               </label>
@@ -243,7 +243,7 @@ export function StudentsClient({ initialStudents }: StudentsClientProps) {
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 disabled={isPending}
-                className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-600 focus:outline-none"
+                className="neu-inset mt-1.5 w-full px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
               />
             </div>
 
@@ -251,7 +251,7 @@ export function StudentsClient({ initialStudents }: StudentsClientProps) {
               <button
                 type="submit"
                 disabled={isPending}
-                className="w-full rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-indigo-700 disabled:opacity-60"
+                className="w-full rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-sm font-extrabold text-white shadow-md shadow-indigo-600/20 transition hover:from-indigo-700 hover:to-violet-700 disabled:opacity-60"
               >
                 Simpan
               </button>

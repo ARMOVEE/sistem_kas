@@ -19,6 +19,7 @@ import {
   ChevronRight,
   Calendar,
   PlusCircle,
+  Sparkles,
 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -63,15 +64,19 @@ export default async function AdminDashboardPage({
 
   return (
     <div className="space-y-6">
-      {/* Header & Tombol Ekspor */}
-      <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+      {/* Executive Hero Banner & Export Bar */}
+      <div className="neu-card flex flex-col justify-between gap-4 p-6 lg:flex-row lg:items-center">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-100 px-3 py-1 text-[11px] font-extrabold text-indigo-800">
+            <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
+            Monitoring Keuangan Real-Time
+          </span>
+          <h1 className="mt-2 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
             Dashboard Rekap Kas {settings.class_name}
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Pantau pemasukan kas mingguan, bulanan, dan tahunan serta unduh
-            laporan resmi.
+          <p className="mt-1 text-sm font-medium text-slate-600">
+            Pantau arus pemasukan mingguan, bulanan, dan tahunan serta unduh
+            laporan resmi dalam sekali klik.
           </p>
         </div>
 
@@ -79,12 +84,12 @@ export default async function AdminDashboardPage({
       </div>
 
       {/* Bar Kontrol Periode (Minggu / Bulan / Tahun) & Navigasi Tanggal */}
-      <div className="neu-card flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
+      <div className="neu-card flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center sm:px-6">
         {/* Toggle Periode */}
         <div
           role="group"
           aria-label="Pilih mode periode rekap"
-          className="inline-flex rounded-xl bg-slate-100 p-1"
+          className="neu-inset inline-flex p-1.5"
         >
           {(
             [
@@ -98,10 +103,10 @@ export default async function AdminDashboardPage({
               <Link
                 key={item.key}
                 href={`/admin/dashboard?period=${item.key}&date=${refDateISO}`}
-                className={`rounded-lg px-4 py-1.5 text-xs font-bold transition sm:text-sm ${
+                className={`rounded-xl px-4 py-2 text-xs font-extrabold transition sm:text-sm ${
                   active
-                    ? "bg-white text-indigo-600 shadow-xs"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md"
+                    : "text-slate-600 hover:text-indigo-600"
                 }`}
               >
                 {item.label}
@@ -111,24 +116,24 @@ export default async function AdminDashboardPage({
         </div>
 
         {/* Navigasi Prev / Label / Next */}
-        <div className="flex items-center justify-between gap-2 sm:justify-end">
+        <div className="flex items-center justify-between gap-2.5 sm:justify-end">
           <Link
             href={`/admin/dashboard?period=${period}&date=${bounds.prevDate}`}
-            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            className="neu-card-sm inline-flex items-center gap-1 px-3.5 py-2 text-xs font-bold text-slate-700 transition hover:text-indigo-600"
             title="Periode Sebelumnya"
           >
             <ChevronLeft className="h-4 w-4" />
             Sebelumnya
           </Link>
 
-          <div className="flex items-center gap-1.5 rounded-xl bg-indigo-50 px-3.5 py-1.5 text-xs font-bold text-indigo-900 sm:text-sm">
+          <div className="neu-inset flex items-center gap-2 px-4 py-2 text-xs font-extrabold text-indigo-900 sm:text-sm">
             <Calendar className="h-4 w-4 text-indigo-600" aria-hidden="true" />
             <span>{bounds.label}</span>
           </div>
 
           <Link
             href={`/admin/dashboard?period=${period}&date=${bounds.nextDate}`}
-            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            className="neu-card-sm inline-flex items-center gap-1 px-3.5 py-2 text-xs font-bold text-slate-700 transition hover:text-indigo-600"
             title="Periode Berikutnya"
           >
             Berikutnya
@@ -152,14 +157,14 @@ export default async function AdminDashboardPage({
         aria-label="Transaksi pada Periode Ini"
         className="neu-card overflow-hidden"
       >
-        <div className="flex flex-col justify-between gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center">
+        <div className="flex flex-col justify-between gap-3 border-b border-slate-200/80 p-6 sm:flex-row sm:items-center">
           <div>
-            <h2 className="text-base font-bold text-slate-900">
+            <h2 className="text-base font-extrabold text-slate-900 sm:text-lg">
               Transaksi Periode {summary.periodLabel} (
               {summary.recentTransactions.length})
             </h2>
-            <p className="text-xs text-slate-500">
-              Daftar pembayaran yang tercatat pada rentang{" "}
+            <p className="text-xs font-medium text-slate-500">
+              Daftar setoran kas yang tercatat pada rentang{" "}
               {formatDateID(summary.startDate)} s/d{" "}
               {formatDateID(summary.endDate)}.
             </p>
@@ -167,7 +172,7 @@ export default async function AdminDashboardPage({
 
           <Link
             href="/admin/payments"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-indigo-700"
+            className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-xs font-extrabold text-white shadow-md shadow-indigo-600/20 transition hover:from-indigo-700 hover:to-violet-700"
           >
             <PlusCircle className="h-4 w-4" />
             Catat Pembayaran Baru
@@ -176,42 +181,45 @@ export default async function AdminDashboardPage({
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-xs font-bold uppercase text-slate-600">
+            <thead className="border-b border-slate-200/80 bg-slate-100/70 text-xs font-extrabold uppercase tracking-wider text-slate-600">
               <tr>
-                <th className="px-5 py-3">Tanggal</th>
-                <th className="px-5 py-3">NIM</th>
-                <th className="px-5 py-3">Nama Mahasiswa</th>
-                <th className="px-5 py-3">Catatan</th>
-                <th className="px-5 py-3 text-right">Nominal</th>
+                <th className="px-6 py-3.5">Tanggal</th>
+                <th className="px-6 py-3.5">NIM</th>
+                <th className="px-6 py-3.5">Nama Mahasiswa</th>
+                <th className="px-6 py-3.5">Catatan</th>
+                <th className="px-6 py-3.5 text-right">Nominal</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-200/60">
               {summary.recentTransactions.length === 0 ? (
                 <tr>
                   <td
                     colSpan={5}
-                    className="px-5 py-8 text-center text-sm text-slate-500"
+                    className="px-6 py-10 text-center text-sm font-medium text-slate-500"
                   >
                     Belum ada transaksi pada periode {summary.periodLabel}.
                   </td>
                 </tr>
               ) : (
                 summary.recentTransactions.slice(0, 15).map((tx) => (
-                  <tr key={tx.id} className="hover:bg-slate-50/80">
-                    <td className="px-5 py-3 whitespace-nowrap text-slate-700">
+                  <tr
+                    key={tx.id}
+                    className="transition hover:bg-indigo-50/40"
+                  >
+                    <td className="px-6 py-3.5 whitespace-nowrap font-medium text-slate-700">
                       {formatDateID(tx.paid_at)}
                     </td>
-                    <td className="px-5 py-3 font-mono text-xs font-semibold text-slate-700">
+                    <td className="px-6 py-3.5 font-mono text-xs font-bold text-indigo-700">
                       {tx.student?.nim || "-"}
                     </td>
-                    <td className="px-5 py-3 font-semibold text-slate-900">
+                    <td className="px-6 py-3.5 font-bold text-slate-900">
                       {tx.student?.full_name || "Mahasiswa"}
                     </td>
-                    <td className="px-5 py-3 text-xs text-slate-500">
+                    <td className="px-6 py-3.5 text-xs text-slate-500">
                       {tx.note || "-"}
                     </td>
-                    <td className="px-5 py-3 text-right font-mono font-bold text-emerald-700">
-                      {formatRupiah(tx.amount)}
+                    <td className="px-6 py-3.5 text-right font-mono font-extrabold text-emerald-700">
+                      + {formatRupiah(tx.amount)}
                     </td>
                   </tr>
                 ))
@@ -223,4 +231,3 @@ export default async function AdminDashboardPage({
     </div>
   );
 }
-
