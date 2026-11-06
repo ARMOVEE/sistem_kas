@@ -10,11 +10,12 @@ import {
   formatShortDateID,
   getJakartaTodayISO,
 } from "@/lib/utils/format";
-import { buildDashboardSummary, getPeriodBounds } from "@/lib/kas/period";
+import { buildDashboardSummary, computeArrearsList, getPeriodBounds } from "@/lib/kas/period";
 import { COPY } from "@/lib/copy";
 import { SummaryCards } from "@/components/admin/SummaryCards";
 import { IncomeChart } from "@/components/admin/IncomeChart";
 import { ExportButton } from "@/components/admin/ExportButton";
+import { DashboardBot } from "@/components/admin/DashboardBot";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -60,6 +61,13 @@ export default async function AdminDashboardPage({
   const prevSummary = buildDashboardSummary({
     period,
     refDateISO: bounds.prevDate,
+    students,
+    payments,
+    settings,
+    todayISO,
+  });
+
+  const arrearsData = computeArrearsList({
     students,
     payments,
     settings,
@@ -198,6 +206,15 @@ export default async function AdminDashboardPage({
           </div>
         </section>
       </div>
+
+      {/* Chat Bot Khusus Dashboard */}
+      <DashboardBot
+        summary={summary}
+        arrearsList={arrearsData.arrearItems}
+        settings={settings}
+        students={students}
+        payments={payments}
+      />
 
       {/* Mobile Floating Action Button (FAB) */}
       <Link
