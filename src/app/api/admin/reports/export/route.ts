@@ -83,9 +83,15 @@ export async function GET(request: NextRequest) {
         "Cache-Control": "no-store, max-age=0",
       },
     });
-  } catch {
+  } catch (err) {
+    console.error("[Export API Error]:", err);
     return NextResponse.json(
-      { error: "Gagal membuat file laporan." },
+      {
+        error:
+          err instanceof Error
+            ? err.message
+            : "Gagal membuat file laporan.",
+      },
       { status: 500 }
     );
   }

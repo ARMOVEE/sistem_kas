@@ -79,7 +79,19 @@ export function ExportButton({ period, refDate }: ExportButtonProps) {
       });
 
       if (!response.ok) {
-        throw new Error("Gagal mengunduh laporan");
+        let msg = "Gagal mengunduh laporan.";
+        try {
+          const errData = await response.json();
+          if (errData?.error) {
+            msg = errData.error;
+          }
+        } catch {
+          // fallback
+        }
+        if (response.status === 401) {
+          msg = "Sesi telah berakhir. Silakan muat ulang atau login kembali.";
+        }
+        throw new Error(msg);
       }
 
       const blob = await response.blob();
@@ -102,9 +114,12 @@ export function ExportButton({ period, refDate }: ExportButtonProps) {
         message: COPY.admin.reportDownloadedToast,
         variant: "success",
       });
-    } catch {
+    } catch (err) {
       setToastState({
-        message: COPY.public.errorGeneral,
+        message:
+          err instanceof Error && err.message
+            ? err.message
+            : COPY.public.errorGeneral,
         variant: "error",
       });
     } finally {

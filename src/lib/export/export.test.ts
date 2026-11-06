@@ -157,4 +157,20 @@ describe("Export Report Generators (Excel, Word, PDF)", () => {
     // Magic bytes %PDF
     expect(buf.subarray(0, 4).toString("ascii")).toBe("%PDF");
   });
+
+  it("dapat memproses data asli dari getReportPayload", async () => {
+    const { getReportPayload } = await import("./report-data");
+    const payload = await getReportPayload("month", "2026-11-06");
+    expect(payload).toBeDefined();
+    expect(payload.summary).toBeDefined();
+
+    const excelBuf = await generateExcelReport(payload);
+    expect(Buffer.isBuffer(excelBuf)).toBe(true);
+
+    const wordBuf = await generateWordReport(payload);
+    expect(Buffer.isBuffer(wordBuf)).toBe(true);
+
+    const pdfBuf = await generatePdfReport(payload);
+    expect(Buffer.isBuffer(pdfBuf)).toBe(true);
+  });
 });

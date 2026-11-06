@@ -26,3 +26,4 @@ create policy "Admins full access on expenses"
   to authenticated
   using (public.is_admin())
   with check (public.is_admin());
+

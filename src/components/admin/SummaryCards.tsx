@@ -12,34 +12,34 @@ export function SummaryCards({ summary }: SummaryCardsProps) {
       : 0;
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-5">
-      {/* 1. Saldo Kas Bersih */}
-      <div className="col-span-2 sm:col-span-1 flex flex-col justify-between rounded-lg border border-brand-200 bg-brand-25/40 p-4 md:p-5">
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-6 xl:grid-cols-5">
+      {/* 1. Saldo Kas Bersih (Hero Metric) */}
+      <div className="col-span-2 md:col-span-2 xl:col-span-1 flex min-w-0 flex-col justify-between rounded-lg border border-brand-200 bg-brand-25/50 p-4 md:p-5">
         <div>
           <p className="text-xs font-semibold text-brand-700">
             Saldo Kas Bersih
           </p>
-          <p className="num mt-1.5 text-xl font-bold tracking-tight text-neutral-900 sm:text-2xl md:text-[28px] md:leading-[34px]">
+          <p className="num mt-1.5 truncate text-xl font-bold tracking-tight text-neutral-900 sm:text-2xl md:text-[28px] md:leading-[34px]">
             {formatRupiah(summary.totalAllTimeBalance)}
           </p>
         </div>
-        <p className="num mt-2 text-xs font-medium text-neutral-600">
+        <p className="num mt-2 truncate text-xs font-medium text-neutral-600">
           Kas riil saat ini
         </p>
       </div>
 
       {/* 2. Total Pemasukan Kas */}
-      <div className="flex flex-col justify-between rounded-lg border border-neutral-200 bg-neutral-0 p-4 md:p-5">
+      <div className="col-span-1 md:col-span-2 xl:col-span-1 flex min-w-0 flex-col justify-between rounded-lg border border-neutral-200 bg-neutral-0 p-4 md:p-5">
         <div>
           <p className="text-xs font-medium text-neutral-500">
             <span className="hidden sm:inline">Pemasukan kas</span>
             <span className="sm:hidden">Pemasukan</span>
           </p>
-          <p className="num mt-1.5 text-xl font-bold tracking-tight text-neutral-900 sm:text-2xl md:text-[28px] md:leading-[34px]">
+          <p className="num mt-1.5 truncate text-xl font-bold tracking-tight text-neutral-900 sm:text-2xl md:text-[28px] md:leading-[34px]">
             {formatRupiah(summary.totalIncomePeriod)}
           </p>
         </div>
-        <p className="num mt-2 text-xs font-medium text-success-700">
+        <p className="num mt-2 truncate text-xs font-medium text-success-700">
           <span className="hidden sm:inline">
             Total kas {formatRupiah(summary.totalAllTimeIncome)}
           </span>
@@ -50,17 +50,17 @@ export function SummaryCards({ summary }: SummaryCardsProps) {
       </div>
 
       {/* 3. Total Pengeluaran Kas */}
-      <div className="flex flex-col justify-between rounded-lg border border-neutral-200 bg-neutral-0 p-4 md:p-5">
+      <div className="col-span-1 md:col-span-2 xl:col-span-1 flex min-w-0 flex-col justify-between rounded-lg border border-neutral-200 bg-neutral-0 p-4 md:p-5">
         <div>
           <p className="text-xs font-medium text-neutral-500">
             <span className="hidden sm:inline">Pengeluaran kas</span>
             <span className="sm:hidden">Pengeluaran</span>
           </p>
-          <p className="num mt-1.5 text-xl font-bold tracking-tight text-neutral-900 sm:text-2xl md:text-[28px] md:leading-[34px]">
+          <p className="num mt-1.5 truncate text-xl font-bold tracking-tight text-neutral-900 sm:text-2xl md:text-[28px] md:leading-[34px]">
             {formatRupiah(summary.totalExpensePeriod)}
           </p>
         </div>
-        <p className="num mt-2 text-xs font-medium text-neutral-600">
+        <p className="num mt-2 truncate text-xs font-medium text-neutral-600">
           <span className="hidden sm:inline">
             Total keluar {formatRupiah(summary.totalAllTimeExpense)}
           </span>
@@ -71,17 +71,17 @@ export function SummaryCards({ summary }: SummaryCardsProps) {
       </div>
 
       {/* 4. Mahasiswa Lunas */}
-      <div className="flex flex-col justify-between rounded-lg border border-neutral-200 bg-neutral-0 p-4 md:p-5">
+      <div className="col-span-1 md:col-span-3 xl:col-span-1 flex min-w-0 flex-col justify-between rounded-lg border border-neutral-200 bg-neutral-0 p-4 md:p-5">
         <div>
           <p className="text-xs font-medium text-neutral-500">
             <span className="hidden sm:inline">Mahasiswa lunas</span>
             <span className="sm:hidden">Lunas</span>
           </p>
-          <p className="num mt-1.5 text-xl font-bold tracking-tight text-neutral-900 sm:text-2xl md:text-[28px] md:leading-[34px]">
+          <p className="num mt-1.5 truncate text-xl font-bold tracking-tight text-neutral-900 sm:text-2xl md:text-[28px] md:leading-[34px]">
             {summary.lunasCount}
           </p>
         </div>
-        <p className="num mt-2 text-xs font-medium text-success-700">
+        <p className="num mt-2 truncate text-xs font-medium text-success-700">
           <span className="hidden sm:inline">
             {lunasPercent}% dari {summary.activeStudentCount} mahasiswa
           </span>
@@ -90,17 +90,17 @@ export function SummaryCards({ summary }: SummaryCardsProps) {
       </div>
 
       {/* 5. Mahasiswa Menunggak */}
-      <div className="flex flex-col justify-between rounded-lg border border-neutral-200 bg-neutral-0 p-4 md:p-5">
+      <div className="col-span-1 md:col-span-3 xl:col-span-1 flex min-w-0 flex-col justify-between rounded-lg border border-neutral-200 bg-neutral-0 p-4 md:p-5">
         <div>
           <p className="text-xs font-medium text-neutral-500">
             <span className="hidden sm:inline">Mahasiswa menunggak</span>
             <span className="sm:hidden">Menunggak</span>
           </p>
-          <p className="num mt-1.5 text-xl font-bold tracking-tight text-neutral-900 sm:text-2xl md:text-[28px] md:leading-[34px]">
+          <p className="num mt-1.5 truncate text-xl font-bold tracking-tight text-neutral-900 sm:text-2xl md:text-[28px] md:leading-[34px]">
             {summary.menunggakCount}
           </p>
         </div>
-        <p className="num mt-2 text-xs font-medium text-warning-700">
+        <p className="num mt-2 truncate text-xs font-medium text-warning-700">
           <span className="hidden sm:inline">
             Total tunggakan {formatRupiah(summary.totalArrears)}
           </span>
