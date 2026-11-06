@@ -1,5 +1,5 @@
 import ExcelJS from "exceljs";
-import { ReportPayload } from "./report-data";
+import { buildUnifiedCashFlowRows, ReportPayload } from "./report-data";
 import { formatDateID } from "@/lib/utils/format";
 
 function styleHeaderRow(row: ExcelJS.Row) {
@@ -24,7 +24,7 @@ export async function generateExcelReport(
   const currencyFormat = '"Rp"#,##0';
 
   // ==========================================================
-  // SHEET 1: RINGKASAN ARUS KAS
+  // SHEET 1: RINGKASAN ARUS KAS (Matching Gambar 2)
   // ==========================================================
   const summarySheet = workbook.addWorksheet("Ringkasan");
   summarySheet.columns = [
@@ -41,35 +41,41 @@ export async function generateExcelReport(
   summarySheet.addRow(["Kelas", payload.className]);
   summarySheet.addRow(["Periode Rekap", payload.summary.periodLabel]);
   summarySheet.addRow(["Tanggal Cetak", payload.printedAtLabel]);
-  summarySheet.addRow([
-    "Iuran Mingguan",
-    payload.settings.weekly_amount,
-  ]).getCell(2).numFmt = currencyFormat;
-  summarySheet.addRow([
-    "Tanggal Mulai Kas",
-    formatDateID(payload.settings.start_date),
-  ]);
   summarySheet.addRow([]);
 
-  // Pemasukan Periode
+  // Executive Summary Box (Gambar 2)
+  const rExecHeader = summarySheet.addRow([
+    "RINGKASAN ARUS KAS",
+    "NOMINAL",
+  ]);
+  rExecHeader.font = { bold: true, color: { argb: "FFFFFFFF" } };
+  rExecHeader.getCell(1).fill = {
+    type: "pattern",
+    pattern: "solid",
+    fgColor: { argb: "FF012061" },
+  };
+  rExecHeader.getCell(2).fill = {
+    type: "pattern",
+    pattern: "solid",
+    fgColor: { argb: "FF012061" },
+  };
+
   const rIncome = summarySheet.addRow([
-    "Total Pemasukan Periode",
+    "Total Pemasukan Kas Periode",
     payload.summary.totalIncomePeriod,
   ]);
   rIncome.getCell(1).font = { bold: true };
   rIncome.getCell(2).numFmt = currencyFormat;
   rIncome.getCell(2).font = { bold: true };
 
-  // Pengeluaran Periode
   const rExpense = summarySheet.addRow([
-    "Total Pengeluaran Periode",
+    "Total Pengeluaran Kas Periode",
     payload.summary.totalExpensePeriod,
   ]);
   rExpense.getCell(1).font = { bold: true };
   rExpense.getCell(2).numFmt = currencyFormat;
   rExpense.getCell(2).font = { bold: true };
 
-  // Saldo Bersih Periode
   const rNet = summarySheet.addRow([
     "Surplus / Defisit Periode (Net)",
     payload.summary.netBalancePeriod,
@@ -78,28 +84,23 @@ export async function generateExcelReport(
   rNet.getCell(2).numFmt = currencyFormat;
   rNet.getCell(2).font = { bold: true };
 
-  summarySheet.addRow([]);
-
-  // Saldo Kumulatif All-Time
-  const rAllTimeIncome = summarySheet.addRow([
-    "Total Kas Masuk Keseluruhan",
-    payload.summary.totalAllTimeIncome,
-  ]);
-  rAllTimeIncome.getCell(2).numFmt = currencyFormat;
-
-  const rAllTimeExpense = summarySheet.addRow([
-    "Total Kas Keluar Keseluruhan",
-    payload.summary.totalAllTimeExpense,
-  ]);
-  rAllTimeExpense.getCell(2).numFmt = currencyFormat;
-
+  // TOTAL SALDO AKHIR (Navy Highlight)
   const rFinalBalance = summarySheet.addRow([
-    "SALDO KAS BERSIH SAAT INI",
+    "TOTAL SALDO AKHIR",
     payload.summary.totalAllTimeBalance,
   ]);
-  rFinalBalance.getCell(1).font = { bold: true };
+  rFinalBalance.font = { bold: true, color: { argb: "FFFFFFFF" } };
+  rFinalBalance.getCell(1).fill = {
+    type: "pattern",
+    pattern: "solid",
+    fgColor: { argb: "FF012061" },
+  };
+  rFinalBalance.getCell(2).fill = {
+    type: "pattern",
+    pattern: "solid",
+    fgColor: { argb: "FF012061" },
+  };
   rFinalBalance.getCell(2).numFmt = currencyFormat;
-  rFinalBalance.getCell(2).font = { bold: true };
 
   summarySheet.addRow([]);
 
@@ -125,7 +126,7 @@ export async function generateExcelReport(
   ]);
 
   const rArrears = summarySheet.addRow([
-    "Total Tunggakan Saat Ini",
+    "Total Tunggakan Kas Kelas",
     payload.summary.totalArrears,
   ]);
   rArrears.getCell(1).font = { bold: true };
@@ -133,7 +134,94 @@ export async function generateExcelReport(
   rArrears.getCell(2).font = { bold: true };
 
   // ==========================================================
-  // SHEET 2: PEMASUKAN KAS (Memakai rumus SUM)
+  // SHEET 2: BUKU KAS (Unified: Pemasukan & Pengeluaran Kas)
+  // ==========================================================
+  const bkuSheet = workbook.addWorksheet("Buku Kas");
+  bkuSheet.columns = [
+    { header: "No", key: "no", width: 6 },
+    { header: "Tanggal", key: "date", width: 18 },
+    { header: "Keterangan / Transaksi", key: "description", width: 36 },
+    { header: "Kategori / Catatan", key: "category", width: 22 },
+    { header: "Pemasukan (Rp)", key: "income", width: 18 },
+    { header: "Pengeluaran (Rp)", key: "expense", width: 18 },
+    { header: "Saldo (Rp)", key: "balance", width: 18 },
+  ];
+
+  styleHeaderRow(bkuSheet.getRow(1));
+
+  const cashFlowRows = buildUnifiedCashFlowRows(payload);
+  cashFlowRows.forEach((item) => {
+    const row = bkuSheet.addRow({
+      no: item.no,
+      date: item.formattedDate,
+      description: item.description,
+      category: item.categoryOrNote || "-",
+      income: item.incomeAmount > 0 ? item.incomeAmount : 0,
+      expense: item.expenseAmount > 0 ? item.expenseAmount : 0,
+      balance: item.runningBalance,
+    });
+    row.getCell("income").numFmt = currencyFormat;
+    row.getCell("expense").numFmt = currencyFormat;
+    row.getCell("balance").numFmt = currencyFormat;
+  });
+
+  const lastBkuRow = Math.max(2, cashFlowRows.length + 1);
+
+  // Subtotal Row
+  const totalBkuRow = bkuSheet.addRow({
+    no: "",
+    date: "",
+    description: "SUBTOTAL MUTASI PERIODE",
+    category: "",
+    income:
+      cashFlowRows.length > 0
+        ? {
+            formula: `SUM(E2:E${lastBkuRow})`,
+            result: payload.summary.totalIncomePeriod,
+          }
+        : 0,
+    expense:
+      cashFlowRows.length > 0
+        ? {
+            formula: `SUM(F2:F${lastBkuRow})`,
+            result: payload.summary.totalExpensePeriod,
+          }
+        : 0,
+    balance:
+      cashFlowRows.length > 0
+        ? {
+            formula: `E${lastBkuRow + 1}-F${lastBkuRow + 1}`,
+            result: payload.summary.netBalancePeriod,
+          }
+        : 0,
+  });
+  totalBkuRow.font = { bold: true };
+  totalBkuRow.getCell("income").numFmt = currencyFormat;
+  totalBkuRow.getCell("expense").numFmt = currencyFormat;
+  totalBkuRow.getCell("balance").numFmt = currencyFormat;
+
+  // Final Balance Row (TOTAL SALDO AKHIR)
+  const finalBkuRow = bkuSheet.addRow({
+    no: "",
+    date: "",
+    description: "TOTAL SALDO AKHIR",
+    category: "",
+    income: "",
+    expense: "",
+    balance: payload.summary.totalAllTimeBalance,
+  });
+  finalBkuRow.font = { bold: true, color: { argb: "FFFFFFFF" } };
+  finalBkuRow.eachCell((cell) => {
+    cell.fill = {
+      type: "pattern",
+      pattern: "solid",
+      fgColor: { argb: "FF012061" },
+    };
+  });
+  finalBkuRow.getCell("balance").numFmt = currencyFormat;
+
+  // ==========================================================
+  // SHEET 3: PEMASUKAN KAS (Memakai rumus SUM)
   // ==========================================================
   const txSheet = workbook.addWorksheet("Pemasukan");
   txSheet.columns = [
@@ -179,7 +267,7 @@ export async function generateExcelReport(
   totalTxRow.getCell("amount").numFmt = currencyFormat;
 
   // ==========================================================
-  // SHEET 3: PENGELUARAN KAS (Memakai rumus SUM)
+  // SHEET 4: PENGELUARAN KAS (Memakai rumus SUM)
   // ==========================================================
   const expSheet = workbook.addWorksheet("Pengeluaran");
   expSheet.columns = [
@@ -222,7 +310,7 @@ export async function generateExcelReport(
   totalExpRow.getCell("amount").numFmt = currencyFormat;
 
   // ==========================================================
-  // SHEET 4: TUNGGAKAN (Memakai rumus SUM)
+  // SHEET 5: TUNGGAKAN (Memakai rumus SUM)
   // ==========================================================
   const arrearsSheet = workbook.addWorksheet("Tunggakan");
   arrearsSheet.columns = [

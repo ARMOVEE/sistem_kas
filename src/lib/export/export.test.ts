@@ -102,7 +102,7 @@ const samplePayload: ReportPayload = {
 };
 
 describe("Export Report Generators (Excel, Word, PDF)", () => {
-  it("menghasilkan buffer Excel (.xlsx) valid dengan 4 sheet dan rumus SUM yang cocok dengan dashboard", async () => {
+  it("menghasilkan buffer Excel (.xlsx) valid dengan 5 sheet dan rumus SUM yang cocok dengan dashboard", async () => {
     const buf = await generateExcelReport(samplePayload);
     expect(Buffer.isBuffer(buf)).toBe(true);
     expect(buf.byteLength).toBeGreaterThan(1000);
@@ -114,7 +114,32 @@ describe("Export Report Generators (Excel, Word, PDF)", () => {
     await wb.xlsx.load(buf as unknown as ExcelJS.Buffer);
 
     const sheetNames = wb.worksheets.map((ws) => ws.name);
-    expect(sheetNames).toEqual(["Ringkasan", "Pemasukan", "Pengeluaran", "Tunggakan"]);
+    expect(sheetNames).toEqual([
+      "Ringkasan",
+      "Buku Kas",
+      "Pemasukan",
+      "Pengeluaran",
+      "Tunggakan",
+    ]);
+
+    // Sheet 2: Buku Kas Umum (Unified Ledger: Pemasukan & Pengeluaran)
+    const bkuSheet = wb.getWorksheet("Buku Kas")!;
+    expect(bkuSheet).toBeDefined();
+    // 3 items in samplePayload (2 tx + 1 exp), so rows 2, 3, 4 are items, row 5 is subtotal, row 6 is total saldo akhir
+    const bkuSubtotalRow = bkuSheet.getRow(5);
+    expect(bkuSubtotalRow.getCell(3).value).toBe("SUBTOTAL MUTASI PERIODE");
+    const bkuIncomeSum = bkuSubtotalRow.getCell(5).value as {
+      formula: string;
+      result: number;
+    };
+    expect(bkuIncomeSum.formula).toBe("SUM(E2:E4)");
+    expect(bkuIncomeSum.result).toBe(samplePayload.summary.totalIncomePeriod);
+
+    const bkuFinalRow = bkuSheet.getRow(6);
+    expect(bkuFinalRow.getCell(3).value).toBe("TOTAL SALDO AKHIR");
+    expect(bkuFinalRow.getCell(7).value).toBe(
+      samplePayload.summary.totalAllTimeBalance
+    );
 
     const txSheet = wb.getWorksheet("Pemasukan")!;
     const totalTxCell = txSheet.getRow(4).getCell(5).value as {
