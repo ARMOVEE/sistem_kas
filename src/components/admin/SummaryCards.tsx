@@ -11,6 +11,11 @@ export function SummaryCards({ summary }: SummaryCardsProps) {
       ? Math.round((summary.lunasCount / summary.activeStudentCount) * 100)
       : 0;
 
+  const isIncomeMatchesTotal =
+    summary.totalIncomePeriod === summary.totalAllTimeIncome;
+  const isExpenseMatchesTotal =
+    summary.totalExpensePeriod === summary.totalAllTimeExpense;
+
   return (
     <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-6 xl:grid-cols-5">
       {/* 1. Saldo Kas Bersih (Hero Metric) */}
@@ -24,7 +29,7 @@ export function SummaryCards({ summary }: SummaryCardsProps) {
           </p>
         </div>
         <p className="num mt-2 truncate text-xs font-medium text-neutral-600">
-          Kas riil saat ini
+          Kas riil saat ini (Semua waktu)
         </p>
       </div>
 
@@ -32,7 +37,7 @@ export function SummaryCards({ summary }: SummaryCardsProps) {
       <div className="col-span-1 md:col-span-2 xl:col-span-1 flex min-w-0 flex-col justify-between rounded-lg border border-neutral-200 bg-neutral-0 p-4 md:p-5">
         <div>
           <p className="text-xs font-medium text-neutral-500">
-            <span className="hidden sm:inline">Pemasukan kas</span>
+            <span className="hidden sm:inline">Pemasukan ({summary.periodLabel})</span>
             <span className="sm:hidden">Pemasukan</span>
           </p>
           <p className="num mt-1.5 truncate text-xl font-bold tracking-tight text-neutral-900 sm:text-2xl md:text-[28px] md:leading-[34px]">
@@ -40,12 +45,11 @@ export function SummaryCards({ summary }: SummaryCardsProps) {
           </p>
         </div>
         <p className="num mt-2 truncate text-xs font-medium text-success-700">
-          <span className="hidden sm:inline">
-            Total kas {formatRupiah(summary.totalAllTimeIncome)}
-          </span>
-          <span className="sm:hidden">
-            {formatRupiah(summary.totalAllTimeIncome)}
-          </span>
+          {isIncomeMatchesTotal ? (
+            <span>Total kas masuk</span>
+          ) : (
+            <span>Total semua bulan {formatRupiah(summary.totalAllTimeIncome)}</span>
+          )}
         </p>
       </div>
 
@@ -53,7 +57,7 @@ export function SummaryCards({ summary }: SummaryCardsProps) {
       <div className="col-span-1 md:col-span-2 xl:col-span-1 flex min-w-0 flex-col justify-between rounded-lg border border-neutral-200 bg-neutral-0 p-4 md:p-5">
         <div>
           <p className="text-xs font-medium text-neutral-500">
-            <span className="hidden sm:inline">Pengeluaran kas</span>
+            <span className="hidden sm:inline">Pengeluaran ({summary.periodLabel})</span>
             <span className="sm:hidden">Pengeluaran</span>
           </p>
           <p className="num mt-1.5 truncate text-xl font-bold tracking-tight text-neutral-900 sm:text-2xl md:text-[28px] md:leading-[34px]">
@@ -61,12 +65,11 @@ export function SummaryCards({ summary }: SummaryCardsProps) {
           </p>
         </div>
         <p className="num mt-2 truncate text-xs font-medium text-neutral-600">
-          <span className="hidden sm:inline">
-            Total keluar {formatRupiah(summary.totalAllTimeExpense)}
-          </span>
-          <span className="sm:hidden">
-            {formatRupiah(summary.totalAllTimeExpense)}
-          </span>
+          {isExpenseMatchesTotal ? (
+            <span>Total kas keluar</span>
+          ) : (
+            <span>Total semua bulan {formatRupiah(summary.totalAllTimeExpense)}</span>
+          )}
         </p>
       </div>
 
