@@ -1,520 +1,595 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import React, { useMemo, useState, useTransition } from "react";
 import { Student } from "@/types";
-import { Loader } from "@/components/ui/Loader";
+import { formatRupiah } from "@/lib/utils/format";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { StatusBadge } from "@/components/ui/StatusBadge";
+import { Dialog } from "@/components/ui/Dialog";
+import { Toast } from "@/components/ui/Toast";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/Table";
 import {
   createStudentAction,
   importStudentsCsvAction,
   updateStudentAction,
 } from "./actions";
-import {
-  UserPlus,
-  Search,
-  Edit3,
-  Upload,
-  CheckCircle2,
-  XCircle,
-  X,
-} from "lucide-react";
+import { Plus, Search, Upload } from "lucide-react";
+import { COPY } from "@/lib/copy";
 
-interface StudentsClientProps {
-  initialStudents: Student[];
+export interface EnrichedStudentRow extends Student {
+  status: "LUNAS" | "MENUNGGAK";
+  totalPaid: number;
+  totalRequired: number;
+  arrearsAmount: number;
+  unpaidWeeks: number;
 }
 
-export function StudentsClient({ initialStudents }: StudentsClientProps) {
-  const [search, setSearch] = useState("");
-  const [filterStatus, setFilterStatus] = useState<"ALL" | "ACTIVE" | "INACTIVE">("ALL");
+interface StudentsClientProps {
+  initialStudents: EnrichedStudentRow[];
+  classNameLabel: string;
+}
 
-  // State tambah mahasiswa
+type FilterTab = "ALL" | "LUNAS" | "MENUNGGAK" | "INACTIVE";
+
+export function StudentsClient({
+  initialStudents,
+  classNameLabel,
+}: StudentsClientProps) {
+  const [search, setSearch] = useState("");
+  const [filterTab, setFilterTab] = useState<FilterTab>("ALL");
+
+  // Modal Tambah Mahasiswa
+  const [isAddOpen, setIsAddOpen] = useState(false);
   const [newNim, setNewNim] = useState("");
   const [newName, setNewName] = useState("");
+  const [addError, setAddError] = useState<string | null>(null);
 
-  // State modal edit mahasiswa
-  const [editingStudent, setEditingStudent] = useState<Student | null>(null);
+  // Modal Ubah / Detail Mahasiswa
+  const [editingStudent, setEditingStudent] =
+    useState<EnrichedStudentRow | null>(null);
   const [editNim, setEditNim] = useState("");
   const [editName, setEditName] = useState("");
   const [editActive, setEditActive] = useState(true);
+  const [editError, setEditError] = useState<string | null>(null);
 
-  // Feedback banner
-  const [feedback, setFeedback] = useState<{
-    type: "success" | "error";
+  // Modal Impor CSV
+  const [isImportOpen, setIsImportOpen] = useState(false);
+  const [importError, setImportError] = useState<string | null>(null);
+
+  // Toast
+  const [toast, setToast] = useState<{
+    isOpen: boolean;
     message: string;
-  } | null>(null);
+    variant: "success" | "error";
+  }>({
+    isOpen: false,
+    message: "",
+    variant: "success",
+  });
 
   const [isPending, startTransition] = useTransition();
 
-  const filteredStudents = initialStudents.filter((s) => {
+  const counts = useMemo(() => {
+    const active = initialStudents.filter((s) => s.is_active);
+    const lunas = active.filter((s) => s.status === "LUNAS").length;
+    const menunggak = active.filter((s) => s.status === "MENUNGGAK").length;
+    const inactive = initialStudents.filter((s) => !s.is_active).length;
+    return {
+      activeCount: active.length,
+      lunasCount: lunas,
+      menunggakCount: menunggak,
+      inactiveCount: inactive,
+    };
+  }, [initialStudents]);
+
+  const filteredStudents = useMemo(() => {
     const q = search.trim().toLowerCase();
-    const matchQuery =
-      !q ||
-      s.full_name.toLowerCase().includes(q) ||
-      s.nim.toLowerCase().includes(q);
-    const matchStatus =
-      filterStatus === "ALL" ||
-      (filterStatus === "ACTIVE" && s.is_active) ||
-      (filterStatus === "INACTIVE" && !s.is_active);
-    return matchQuery && matchStatus;
-  });
+    return initialStudents.filter((s) => {
+      const matchQuery =
+        !q ||
+        s.full_name.toLowerCase().includes(q) ||
+        s.nim.toLowerCase().includes(q);
+      if (!matchQuery) return false;
 
-  function handleAddStudent(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setFeedback(null);
+      if (filterTab === "INACTIVE") return !s.is_active;
+      if (!s.is_active) return false;
+      if (filterTab === "LUNAS") return s.status === "LUNAS";
+      if (filterTab === "MENUNGGAK") return s.status === "MENUNGGAK";
+      return true;
+    });
+  }, [initialStudents, search, filterTab]);
 
+  function openAddDialog() {
+    setNewNim("");
+    setNewName("");
+    setAddError(null);
+    setIsAddOpen(true);
+  }
+
+  function handleCreateStudent() {
+    setAddError(null);
     const formData = new FormData();
-    formData.set("nim", newNim);
-    formData.set("full_name", newName);
+    formData.set("nim", newNim.trim());
+    formData.set("full_name", newName.trim());
 
     startTransition(async () => {
       const res = await createStudentAction(formData);
       if (!res.success) {
-        setFeedback({
-          type: "error",
-          message: res.error || "Gagal menambah mahasiswa.",
-        });
+        setAddError(res.error || "Gagal menambah mahasiswa.");
         return;
       }
-      setNewNim("");
-      setNewName("");
-      setFeedback({
-        type: "success",
+      setIsAddOpen(false);
+      setToast({
+        isOpen: true,
         message: "Mahasiswa baru berhasil ditambahkan.",
+        variant: "success",
       });
     });
   }
 
-  function openEditModal(student: Student) {
+  function openEditDialog(student: EnrichedStudentRow) {
     setEditingStudent(student);
     setEditNim(student.nim);
     setEditName(student.full_name);
     setEditActive(student.is_active);
-    setFeedback(null);
+    setEditError(null);
   }
 
-  function handleSaveEdit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  function handleUpdateStudent() {
     if (!editingStudent) return;
+    setEditError(null);
 
     const formData = new FormData();
     formData.set("id", editingStudent.id);
-    formData.set("nim", editNim);
-    formData.set("full_name", editName);
+    formData.set("nim", editNim.trim());
+    formData.set("full_name", editName.trim());
     formData.set("is_active", String(editActive));
 
     startTransition(async () => {
       const res = await updateStudentAction(formData);
       if (!res.success) {
-        setFeedback({
-          type: "error",
-          message: res.error || "Gagal memperbarui data mahasiswa.",
-        });
+        setEditError(res.error || "Gagal memperbarui data mahasiswa.");
         return;
       }
       setEditingStudent(null);
-      setFeedback({
-        type: "success",
+      setToast({
+        isOpen: true,
         message: "Data mahasiswa berhasil diperbarui.",
+        variant: "success",
       });
     });
   }
 
-  function handleToggleActive(student: Student) {
-    const formData = new FormData();
-    formData.set("id", student.id);
-    formData.set("nim", student.nim);
-    formData.set("full_name", student.full_name);
-    formData.set("is_active", String(!student.is_active));
-
-    startTransition(async () => {
-      const res = await updateStudentAction(formData);
-      if (!res.success) {
-        setFeedback({
-          type: "error",
-          message: res.error || "Gagal mengubah status mahasiswa.",
-        });
-      } else {
-        setFeedback({
-          type: "success",
-          message: `Status ${student.full_name} diubah menjadi ${
-            !student.is_active ? "Aktif" : "Nonaktif"
-          }.`,
-        });
-      }
-    });
-  }
-
-  function handleCsvImport(e: React.FormEvent<HTMLFormElement>) {
+  function handleCsvSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const formEl = e.currentTarget;
-    const formData = new FormData(formEl);
+    setImportError(null);
+    const formData = new FormData(e.currentTarget);
 
     startTransition(async () => {
       const res = await importStudentsCsvAction(formData);
       if (!res.success) {
-        setFeedback({
-          type: "error",
-          message: res.error || "Gagal mengimpor CSV.",
-        });
+        setImportError(res.error || "Gagal mengimpor file CSV.");
         return;
       }
-      formEl.reset();
-      setFeedback({
-        type: "success",
+      setIsImportOpen(false);
+      setToast({
+        isOpen: true,
         message: `Impor CSV selesai: ${res.addedCount ?? 0} ditambahkan, ${
           res.skippedCount ?? 0
-        } dilewati (duplikat/tidak valid).`,
+        } dilewati.`,
+        variant: "success",
       });
     });
   }
 
+  const filterPills: Array<{ id: FilterTab; label: string; hideOnMobile?: boolean }> = [
+    { id: "ALL", label: `Semua (${counts.activeCount})` },
+    { id: "LUNAS", label: `Lunas (${counts.lunasCount})`, hideOnMobile: true },
+    { id: "MENUNGGAK", label: `Menunggak (${counts.menunggakCount})` },
+    ...(counts.inactiveCount > 0
+      ? [{ id: "INACTIVE" as FilterTab, label: `Nonaktif (${counts.inactiveCount})` }]
+      : []),
+  ];
+
   return (
     <div className="space-y-6">
-      {isPending && <Loader overlay label="Memproses data mahasiswa..." />}
-      {feedback && (
-        <div
-          role="status"
-          className={`flex items-center justify-between rounded-xl border px-4 py-3 text-sm font-medium ${
-            feedback.type === "success"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-              : "border-rose-200 bg-rose-50 text-rose-800"
-          }`}
-        >
-          <span>{feedback.message}</span>
-          <button
-            type="button"
-            onClick={() => setFeedback(null)}
-            className="ml-3 rounded p-1 hover:bg-black/5"
-            aria-label="Tutup pesan"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-      )}
-
-      {/* Grid Form Tambah & Impor CSV */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* Form Tambah Mahasiswa */}
-        <form
-          onSubmit={handleAddStudent}
-          className="neu-card p-6 lg:col-span-2"
-        >
-          <div className="mb-4 flex items-center gap-2">
-            <UserPlus className="h-5 w-5 text-indigo-600" />
-            <h2 className="text-base font-bold text-slate-900">
-              Tambah Mahasiswa Baru
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-5">
-            <div className="sm:col-span-2">
-              <label
-                htmlFor="new-nim"
-                className="block text-xs font-semibold text-slate-700"
-              >
-                NIM / NPM (Angka Unik)
-              </label>
-              <input
-                id="new-nim"
-                type="text"
-                inputMode="numeric"
-                required
-                placeholder="10125xxx"
-                value={newNim}
-                onChange={(e) =>
-                  setNewNim(e.target.value.replace(/[^0-9]/g, ""))
-                }
-                disabled={isPending}
-                className="neu-inset mt-1.5 w-full px-3.5 py-2.5 font-mono text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
-              />
-            </div>
-
-            <div className="sm:col-span-2">
-              <label
-                htmlFor="new-name"
-                className="block text-xs font-bold text-slate-700"
-              >
-                Nama Lengkap Mahasiswa
-              </label>
-              <input
-                id="new-name"
-                type="text"
-                required
-                placeholder="Nama lengkap sesuai absen"
-                value={newName}
-                onChange={(e) => setNewName(e.target.value)}
-                disabled={isPending}
-                className="neu-inset mt-1.5 w-full px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
-              />
-            </div>
-
-            <div className="flex items-end">
-              <button
-                type="submit"
-                disabled={isPending}
-                className="w-full rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-sm font-extrabold text-white shadow-md shadow-indigo-600/20 transition hover:from-indigo-700 hover:to-violet-700 disabled:opacity-60"
-              >
-                Simpan
-              </button>
-            </div>
-          </div>
-        </form>
-
-        {/* Form Impor CSV */}
-        <form
-          onSubmit={handleCsvImport}
-          className="neu-card p-6"
-        >
-          <div className="mb-3 flex items-center gap-2">
-            <Upload className="h-5 w-5 text-indigo-600" />
-            <h2 className="text-base font-bold text-slate-900">
-              Impor dari CSV
-            </h2>
-          </div>
-          <p className="mb-3 text-xs text-slate-500">
-            Format kolom: <code className="font-mono">NIM,Nama Lengkap</code>{" "}
-            (maks 1 MB).
+      {/* Header Row */}
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl md:text-[30px] md:leading-[38px] font-semibold tracking-tight text-neutral-900">
+            {COPY.admin.navStudents}
+          </h1>
+          <p className="hidden sm:block mt-1 text-sm text-neutral-500">
+            Total {counts.activeCount} mahasiswa aktif {classNameLabel}
           </p>
-          <div className="flex flex-col gap-2.5">
-            <input
-              type="file"
-              name="csvFile"
-              accept=".csv,text/csv"
-              required
-              disabled={isPending}
-              className="block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100"
-            />
-            <button
-              type="submit"
-              disabled={isPending}
-              className="rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-700 transition hover:bg-indigo-100 disabled:opacity-60"
+        </div>
+
+        <span className="sm:hidden text-sm font-medium text-neutral-500">
+          {counts.activeCount} aktif
+        </span>
+
+        <div className="hidden sm:flex items-center gap-2.5">
+          <Button
+            type="button"
+            variant="secondary"
+            size="md"
+            leftIcon={<Upload className="h-4 w-4" />}
+            onClick={() => {
+              setImportError(null);
+              setIsImportOpen(true);
+            }}
+          >
+            Impor CSV
+          </Button>
+          <Button
+            type="button"
+            variant="primary"
+            size="md"
+            leftIcon={<Plus className="h-4 w-4" />}
+            onClick={openAddDialog}
+          >
+            Tambah mahasiswa
+          </Button>
+        </div>
+      </div>
+
+      {/* Search & Filter Row */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="w-full sm:w-[320px]">
+          <Input
+            type="search"
+            placeholder="Cari nama atau NIM..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            leftIcon={<Search className="h-4 w-4" />}
+            aria-label="Cari nama atau NIM mahasiswa"
+          />
+        </div>
+
+        <div
+          role="tablist"
+          aria-label="Filter status mahasiswa"
+          className="flex flex-wrap items-center gap-2"
+        >
+          {filterPills.map((pill) => {
+            const isActive = filterTab === pill.id;
+            return (
+              <button
+                key={pill.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setFilterTab(pill.id)}
+                className={`${
+                  pill.hideOnMobile ? "hidden sm:inline-flex" : "inline-flex"
+                } items-center justify-center rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                  isActive
+                    ? "bg-brand-600 text-neutral-0"
+                    : "border border-neutral-200 bg-neutral-0 text-neutral-700 hover:bg-neutral-25"
+                }`}
+              >
+                {pill.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Desktop & Tablet Table */}
+      <div className="hidden sm:block rounded-lg border border-neutral-200 bg-neutral-0 overflow-hidden">
+        <Table>
+          <TableHeader>
+            <TableRow className="hover:bg-neutral-25">
+              <TableHead>NIM</TableHead>
+              <TableHead>Nama Mahasiswa</TableHead>
+              <TableHead>Status Kas</TableHead>
+              <TableHead isNumeric>Total Terbayar</TableHead>
+              <TableHead className="text-right">Aksi</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {filteredStudents.length > 0 ? (
+              filteredStudents.map((student) => (
+                <TableRow key={student.id}>
+                  <TableCell className="text-neutral-500 font-normal">
+                    {student.nim}
+                  </TableCell>
+                  <TableCell className="font-semibold text-neutral-900">
+                    {student.full_name}
+                  </TableCell>
+                  <TableCell>
+                    {student.is_active ? (
+                      <StatusBadge status={student.status} />
+                    ) : (
+                      <span className="inline-flex h-7 items-center rounded-full border border-neutral-200 bg-neutral-100 px-2.5 text-xs font-medium text-neutral-500">
+                        Nonaktif
+                      </span>
+                    )}
+                  </TableCell>
+                  <TableCell isNumeric>
+                    {formatRupiah(student.totalPaid)}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <button
+                      type="button"
+                      onClick={() => openEditDialog(student)}
+                      className="text-sm font-medium text-brand-600 hover:text-brand-700 cursor-pointer"
+                    >
+                      Ubah &bull; Detail
+                    </button>
+                  </TableCell>
+                </TableRow>
+              ))
+            ) : (
+              <TableRow>
+                <TableCell
+                  colSpan={5}
+                  className="py-10 text-center text-sm text-neutral-500"
+                >
+                  Tidak ada data mahasiswa yang sesuai pencarian.
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </div>
+
+      {/* Mobile List View */}
+      <div className="sm:hidden rounded-lg border border-neutral-200 bg-neutral-0 divide-y divide-neutral-200">
+        {filteredStudents.length > 0 ? (
+          filteredStudents.map((student) => {
+            const isLunas = student.status === "LUNAS";
+            return (
+              <button
+                key={student.id}
+                type="button"
+                onClick={() => openEditDialog(student)}
+                className="flex w-full flex-col gap-2 p-4 text-left hover:bg-neutral-25 transition-colors cursor-pointer"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-base font-semibold text-neutral-900">
+                    {student.full_name}
+                  </span>
+                  {student.is_active ? (
+                    <StatusBadge status={student.status} />
+                  ) : (
+                    <span className="inline-flex h-7 items-center rounded-full border border-neutral-200 bg-neutral-100 px-2.5 text-xs font-medium text-neutral-500">
+                      Nonaktif
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-neutral-500">NIM {student.nim}</span>
+                  {student.is_active ? (
+                    isLunas ? (
+                      <span className="num font-semibold text-success-700">
+                        {formatRupiah(student.totalPaid)} (Lunas)
+                      </span>
+                    ) : (
+                      <span className="num font-semibold text-warning-700">
+                        Kurang {formatRupiah(student.arrearsAmount)}
+                      </span>
+                    )
+                  ) : (
+                    <span className="num text-neutral-500">
+                      {formatRupiah(student.totalPaid)}
+                    </span>
+                  )}
+                </div>
+              </button>
+            );
+          })
+        ) : (
+          <div className="p-8 text-center text-sm text-neutral-500">
+            Tidak ada data mahasiswa yang sesuai pencarian.
+          </div>
+        )}
+      </div>
+
+      {/* Mobile Floating Action Button (FAB) */}
+      <button
+        type="button"
+        onClick={openAddDialog}
+        className="fixed bottom-20 right-4 z-30 inline-flex h-12 items-center gap-1.5 rounded-full bg-brand-600 px-5 text-sm font-semibold text-neutral-0 shadow-elevated hover:bg-brand-700 active:bg-brand-800 sm:hidden cursor-pointer"
+      >
+        <Plus className="h-4 w-4" aria-hidden="true" />
+        <span>Mahasiswa</span>
+      </button>
+
+      {/* Dialog Tambah Mahasiswa */}
+      <Dialog
+        isOpen={isAddOpen}
+        onClose={() => setIsAddOpen(false)}
+        title="Tambah mahasiswa"
+        description="Masukkan nama lengkap dan NIM mahasiswa baru."
+        primaryAction={{
+          label: COPY.admin.actionSave,
+          onClick: handleCreateStudent,
+          isLoading: isPending,
+        }}
+        secondaryAction={{
+          label: COPY.admin.actionCancel,
+          onClick: () => setIsAddOpen(false),
+        }}
+      >
+        <div className="space-y-4">
+          {addError && (
+            <div
+              role="alert"
+              className="rounded-md border border-danger-200 bg-danger-50 px-3.5 py-2.5 text-xs font-medium text-danger-700"
             >
-              Unggah & Impor CSV
-            </button>
+              {addError}
+            </div>
+          )}
+          <Input
+            label={COPY.public.nameLabel}
+            placeholder="Contoh: Rani Putri"
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            disabled={isPending}
+            required
+          />
+          <Input
+            label={COPY.public.nimLabel}
+            placeholder="Contoh: 10125122"
+            value={newNim}
+            onChange={(e) => setNewNim(e.target.value)}
+            disabled={isPending}
+            inputMode="numeric"
+            required
+          />
+        </div>
+      </Dialog>
+
+      {/* Dialog Ubah / Detail Mahasiswa */}
+      <Dialog
+        isOpen={Boolean(editingStudent)}
+        onClose={() => setEditingStudent(null)}
+        title="Ubah data mahasiswa"
+        description="Perbarui identitas atau status keaktifan mahasiswa."
+        primaryAction={{
+          label: COPY.admin.actionSave,
+          onClick: handleUpdateStudent,
+          isLoading: isPending,
+        }}
+        secondaryAction={{
+          label: COPY.admin.actionCancel,
+          onClick: () => setEditingStudent(null),
+        }}
+      >
+        {editingStudent && (
+          <div className="space-y-4">
+            {editError && (
+              <div
+                role="alert"
+                className="rounded-md border border-danger-200 bg-danger-50 px-3.5 py-2.5 text-xs font-medium text-danger-700"
+              >
+                {editError}
+              </div>
+            )}
+
+            <div className="grid grid-cols-3 gap-2 rounded-md border border-neutral-200 bg-neutral-25 p-3 text-xs">
+              <div>
+                <span className="text-neutral-500 block">Total wajib</span>
+                <span className="num font-semibold text-neutral-900">
+                  {formatRupiah(editingStudent.totalRequired)}
+                </span>
+              </div>
+              <div>
+                <span className="text-neutral-500 block">Sudah bayar</span>
+                <span className="num font-semibold text-neutral-900">
+                  {formatRupiah(editingStudent.totalPaid)}
+                </span>
+              </div>
+              <div>
+                <span className="text-neutral-500 block">Tunggakan</span>
+                <span
+                  className={`num font-semibold ${
+                    editingStudent.arrearsAmount > 0
+                      ? "text-warning-700"
+                      : "text-success-700"
+                  }`}
+                >
+                  {formatRupiah(editingStudent.arrearsAmount)}
+                </span>
+              </div>
+            </div>
+
+            <Input
+              label={COPY.public.nameLabel}
+              value={editName}
+              onChange={(e) => setEditName(e.target.value)}
+              disabled={isPending}
+              required
+            />
+
+            <Input
+              label={COPY.public.nimLabel}
+              value={editNim}
+              onChange={(e) => setEditNim(e.target.value)}
+              disabled={isPending}
+              inputMode="numeric"
+              required
+            />
+
+            <label className="flex items-center justify-between gap-3 rounded-md border border-neutral-200 p-3.5 cursor-pointer hover:bg-neutral-25">
+              <div>
+                <span className="block text-sm font-medium text-neutral-900">
+                  Mahasiswa aktif
+                </span>
+                <span className="block text-xs text-neutral-500">
+                  Nonaktifkan jika mahasiswa pindah atau cuti (riwayat kas tetap tersimpan).
+                </span>
+              </div>
+              <input
+                type="checkbox"
+                checked={editActive}
+                onChange={(e) => setEditActive(e.target.checked)}
+                disabled={isPending}
+                className="h-4 w-4 rounded-sm border-neutral-450 text-brand-600 focus:ring-brand-500"
+              />
+            </label>
+          </div>
+        )}
+      </Dialog>
+
+      {/* Dialog Impor CSV */}
+      <Dialog
+        isOpen={isImportOpen}
+        onClose={() => setIsImportOpen(false)}
+        title="Impor mahasiswa dari CSV"
+        description="Unggah berkas .csv dengan kolom: nim, full_name."
+      >
+        <form onSubmit={handleCsvSubmit} className="space-y-4">
+          {importError && (
+            <div
+              role="alert"
+              className="rounded-md border border-danger-200 bg-danger-50 px-3.5 py-2.5 text-xs font-medium text-danger-700"
+            >
+              {importError}
+            </div>
+          )}
+          <input
+            type="file"
+            name="csvFile"
+            accept=".csv,text/csv"
+            required
+            disabled={isPending}
+            className="block w-full rounded-md border border-neutral-300 bg-neutral-0 px-3 py-2 text-sm text-neutral-700 file:mr-3 file:rounded-sm file:border-0 file:bg-brand-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-brand-700"
+          />
+          <div className="flex justify-end gap-2.5 pt-2">
+            <Button
+              type="button"
+              variant="secondary"
+              size="md"
+              onClick={() => setIsImportOpen(false)}
+            >
+              {COPY.admin.actionCancel}
+            </Button>
+            <Button type="submit" variant="primary" size="md" isLoading={isPending}>
+              Impor CSV
+            </Button>
           </div>
         </form>
-      </div>
+      </Dialog>
 
-      {/* Tabel Daftar Mahasiswa */}
-      <div className="neu-card overflow-hidden">
-        <div className="flex flex-col justify-between gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center">
-          <div>
-            <h2 className="text-base font-bold text-slate-900">
-              Daftar Mahasiswa ({filteredStudents.length} dari{" "}
-              {initialStudents.length})
-            </h2>
-            <p className="text-xs text-slate-500">
-              Mahasiswa yang dinonaktifkan tidak dihitung dalam kewajiban
-              tunggakan kas.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative">
-              <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-slate-400" />
-              <input
-                type="search"
-                placeholder="Cari nama atau NIM..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className=" rounded-xl border border-slate-300 py-1.5 pr-3 pl-9 text-xs focus:border-indigo-600 focus:outline-none sm:text-sm"
-              />
-            </div>
-
-            <select
-              aria-label="Filter status mahasiswa"
-              value={filterStatus}
-              onChange={(e) =>
-                setFilterStatus(
-                  e.target.value as "ALL" | "ACTIVE" | "INACTIVE"
-                )
-              }
-              className="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 sm:text-sm"
-            >
-              <option value="ALL">Semua Status</option>
-              <option value="ACTIVE">Aktif Saja</option>
-              <option value="INACTIVE">Nonaktif Saja</option>
-            </select>
-          </div>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-xs font-bold uppercase text-slate-600">
-              <tr>
-                <th className="px-5 py-3">No</th>
-                <th className="px-5 py-3">NIM / NPM</th>
-                <th className="px-5 py-3">Nama Lengkap</th>
-                <th className="px-5 py-3">Status</th>
-                <th className="px-5 py-3 text-right">Aksi</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {filteredStudents.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={5}
-                    className="px-5 py-8 text-center text-sm text-slate-500"
-                  >
-                    Tidak ada mahasiswa yang cocok dengan pencarian.
-                  </td>
-                </tr>
-              ) : (
-                filteredStudents.map((student, idx) => (
-                  <tr key={student.id} className="hover:bg-slate-50/80">
-                    <td className="px-5 py-3 text-xs text-slate-500">
-                      {idx + 1}
-                    </td>
-                    <td className="px-5 py-3 font-mono font-semibold text-slate-800">
-                      {student.nim}
-                    </td>
-                    <td className="px-5 py-3 font-medium text-slate-900">
-                      {student.full_name}
-                    </td>
-                    <td className="px-5 py-3">
-                      {student.is_active ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
-                          <CheckCircle2 className="h-3.5 w-3.5" />
-                          Aktif
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-bold text-slate-700">
-                          <XCircle className="h-3.5 w-3.5" />
-                          Nonaktif
-                        </span>
-                      )}
-                    </td>
-                    <td className="px-5 py-3 text-right">
-                      <div className="inline-flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => openEditModal(student)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100"
-                        >
-                          <Edit3 className="h-3.5 w-3.5" />
-                          Ubah
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleToggleActive(student)}
-                          disabled={isPending}
-                          className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
-                            student.is_active
-                              ? "border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100"
-                              : "border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
-                          }`}
-                        >
-                          {student.is_active ? "Nonaktifkan" : "Aktifkan"}
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Modal Edit Mahasiswa */}
-      {editingStudent && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="edit-student-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
-        >
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
-            <div className="mb-4 flex items-center justify-between">
-              <h3
-                id="edit-student-title"
-                className="text-base font-bold text-slate-900"
-              >
-                Ubah Data Mahasiswa
-              </h3>
-              <button
-                type="button"
-                onClick={() => setEditingStudent(null)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveEdit} className="space-y-4">
-              <div>
-                <label
-                  htmlFor="edit-nim"
-                  className="block text-xs font-semibold text-slate-700"
-                >
-                  NIM / NPM
-                </label>
-                <input
-                  id="edit-nim"
-                  type="text"
-                  inputMode="numeric"
-                  required
-                  value={editNim}
-                  onChange={(e) =>
-                    setEditNim(e.target.value.replace(/[^0-9]/g, ""))
-                  }
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 font-mono text-sm"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="edit-name"
-                  className="block text-xs font-semibold text-slate-700"
-                >
-                  Nama Lengkap
-                </label>
-                <input
-                  id="edit-name"
-                  type="text"
-                  required
-                  value={editName}
-                  onChange={(e) => setEditName(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-                />
-              </div>
-
-              <div className="flex items-center gap-2">
-                <input
-                  id="edit-active"
-                  type="checkbox"
-                  checked={editActive}
-                  onChange={(e) => setEditActive(e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-300 text-indigo-600"
-                />
-                <label
-                  htmlFor="edit-active"
-                  className="text-sm font-medium text-slate-700"
-                >
-                  Mahasiswa Aktif (ikut perhitungan wajib kas)
-                </label>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setEditingStudent(null)}
-                  className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={isPending}
-                  className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 disabled:opacity-60"
-                >
-                  Simpan Perubahan
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      <Toast
+        isOpen={toast.isOpen}
+        onClose={() => setToast((t) => ({ ...t, isOpen: false }))}
+        message={toast.message}
+        variant={toast.variant}
+      />
     </div>
   );
 }
 
+export default StudentsClient;

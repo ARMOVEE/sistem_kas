@@ -1,25 +1,42 @@
-import { getAllStudents } from "@/lib/supabase/repository";
-import { StudentsClient } from "./StudentsClient";
+import {
+  getAllPayments,
+  getAllStudents,
+  getKasSettings,
+} from "@/lib/supabase/repository";
+import { calculateStatus } from "@/lib/kas/calculateStatus";
+import { StudentsClient, EnrichedStudentRow } from "./StudentsClient";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminStudentsPage() {
-  const students = await getAllStudents();
+  const [students, payments, settings] = await Promise.all([
+    getAllStudents(),
+    getAllPayments(),
+    getKasSettings(),
+  ]);
+
+  const enrichedStudents: EnrichedStudentRow[] = students.map((student) => {
+    const studentPayments = payments.filter((p) => p.student_id === student.id);
+    const statusRes = calculateStatus({
+      student,
+      payments: studentPayments,
+      settings,
+    });
+
+    return {
+      ...student,
+      status: statusRes.status,
+      totalPaid: statusRes.totalPaid,
+      totalRequired: statusRes.totalRequired,
+      arrearsAmount: statusRes.arrearsAmount,
+      unpaidWeeks: statusRes.unpaidWeeks,
+    };
+  });
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-extrabold text-slate-900">
-          Kelola Data Mahasiswa
-        </h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Tambah, ubah, atau nonaktifkan anggota kelas. Seluruh 36 mahasiswa
-          Kelas C3.25 telah dimuat.
-        </p>
-      </div>
-
-      <StudentsClient initialStudents={students} />
-    </div>
+    <StudentsClient
+      initialStudents={enrichedStudents}
+      classNameLabel={settings.class_name}
+    />
   );
 }
-
