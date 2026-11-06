@@ -108,7 +108,7 @@ export function getPeriodBounds(
     return {
       startDate,
       endDate,
-      label: `${formatDateID(startDate)} – ${formatDateID(endDate)}`,
+      label: `${formatDateID(startDate)} sampai ${formatDateID(endDate)}`,
       fileSlug: `minggu-${startDate}`,
       prevDate: prevMonday.toISOString().slice(0, 10),
       nextDate: nextMonday.toISOString().slice(0, 10),
