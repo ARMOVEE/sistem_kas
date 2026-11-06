@@ -3,9 +3,10 @@
 import { useState, useTransition } from "react";
 import { KasSettings } from "@/types";
 import { formatDateID, formatRupiah } from "@/lib/utils/format";
-import { Loader } from "@/components/ui/Loader";
+import { COPY } from "@/lib/copy";
+import { Toast } from "@/components/ui/Toast";
 import { updateKasSettingsAction } from "./actions";
-import { Settings, CheckCircle2, ShieldAlert } from "lucide-react";
+import { AlertCircle, Loader2 } from "lucide-react";
 
 interface SettingsFormProps {
   initialSettings: KasSettings;
@@ -16,20 +17,27 @@ export function SettingsForm({
   initialSettings,
   elapsedWeeks,
 }: SettingsFormProps) {
-  const [className, setClassName] = useState(initialSettings.class_name);
   const [weeklyAmount, setWeeklyAmount] = useState(
     String(initialSettings.weekly_amount)
   );
   const [startDate, setStartDate] = useState(initialSettings.start_date);
-  const [feedback, setFeedback] = useState<{
-    type: "success" | "error";
-    message: string;
-  } | null>(null);
+  const [className, setClassName] = useState(initialSettings.class_name);
+  const [campusName, setCampusName] = useState("Digitech University");
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+
+  function handleReset() {
+    setWeeklyAmount(String(initialSettings.weekly_amount));
+    setStartDate(initialSettings.start_date);
+    setClassName(initialSettings.class_name);
+    setCampusName("Digitech University");
+    setErrorMessage(null);
+  }
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setFeedback(null);
+    setErrorMessage(null);
 
     const formData = new FormData();
     formData.set("class_name", className);
@@ -39,168 +47,152 @@ export function SettingsForm({
     startTransition(async () => {
       const res = await updateKasSettingsAction(formData);
       if (!res.success) {
-        setFeedback({
-          type: "error",
-          message: res.error || "Gagal menyimpan pengaturan.",
-        });
+        setErrorMessage(res.error || "Gagal menyimpan pengaturan kas.");
         return;
       }
-      setFeedback({
-        type: "success",
-        message:
-          "Pengaturan kas berhasil diperbarui dan seluruh perhitungan tunggakan telah disesuaikan.",
-      });
+      setToastMessage("Pengaturan kas berhasil disimpan.");
     });
   }
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-      {isPending && <Loader overlay label="Menyimpan pengaturan kas..." />}
+    <div className="max-w-[600px]">
       <form
         onSubmit={handleSubmit}
-        className="neu-card p-6 lg:col-span-2"
+        className="space-y-5 rounded-lg border border-neutral-200 bg-neutral-0 p-5 sm:p-7"
       >
-        <div className="mb-5 flex items-center gap-2">
-          <Settings className="h-5 w-5 text-indigo-600" />
-          <h2 className="text-base font-bold text-slate-900">
-            Aturan Perhitungan Kas Mingguan
-          </h2>
+        {/* 1. Nominal kas per minggu */}
+        <div>
+          <label
+            htmlFor="setting-weekly-amount"
+            className="block text-sm font-semibold text-neutral-900"
+          >
+            Nominal kas per minggu
+          </label>
+          <input
+            id="setting-weekly-amount"
+            type="number"
+            min={500}
+            step={500}
+            required
+            value={weeklyAmount}
+            onChange={(e) => setWeeklyAmount(e.target.value)}
+            disabled={isPending}
+            className="num mt-1.5 h-11 w-full rounded-md border border-neutral-300 bg-neutral-0 px-3.5 text-base text-neutral-900 focus:border-brand-600 focus:ring-3 focus:ring-brand-100 focus:outline-none disabled:bg-neutral-100 disabled:text-neutral-400"
+          />
+          <p className="mt-1.5 text-xs text-neutral-500">
+            Iuran wajib per mahasiswa yang harus dibayar setiap minggu (saat ini{" "}
+            {formatRupiah(Number(weeklyAmount) || 0)}).
+          </p>
         </div>
 
-        <div className="space-y-4">
-          <div>
-            <label
-              htmlFor="setting-class-name"
-              className="block text-sm font-semibold text-slate-800"
-            >
-              Nama Kelas
-            </label>
-            <input
-              id="setting-class-name"
-              type="text"
-              required
-              value={className}
-              onChange={(e) => setClassName(e.target.value)}
-              disabled={isPending}
-              className="neu-inset mt-1.5 w-full px-4 py-3 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+        {/* 2. Tanggal mulai kas kelas */}
+        <div>
+          <label
+            htmlFor="setting-start-date"
+            className="block text-sm font-semibold text-neutral-900"
+          >
+            Tanggal mulai kas kelas
+          </label>
+          <input
+            id="setting-start-date"
+            type="date"
+            required
+            value={startDate}
+            onChange={(e) => setStartDate(e.target.value)}
+            disabled={isPending}
+            className="mt-1.5 h-11 w-full rounded-md border border-neutral-300 bg-neutral-0 px-3.5 text-base text-neutral-900 focus:border-brand-600 focus:ring-3 focus:ring-brand-100 focus:outline-none disabled:bg-neutral-100 disabled:text-neutral-400"
+          />
+          <p className="mt-1.5 text-xs text-neutral-500">
+            Penghitungan minggu kas dimulai dari tanggal ini (
+            {formatDateID(startDate)}, minggu berjalan ke-{elapsedWeeks}).
+          </p>
+        </div>
+
+        {/* 3. Nama kelas */}
+        <div>
+          <label
+            htmlFor="setting-class-name"
+            className="block text-sm font-semibold text-neutral-900"
+          >
+            Nama kelas
+          </label>
+          <input
+            id="setting-class-name"
+            type="text"
+            required
+            value={className}
+            onChange={(e) => setClassName(e.target.value)}
+            disabled={isPending}
+            className="mt-1.5 h-11 w-full rounded-md border border-neutral-300 bg-neutral-0 px-3.5 text-base text-neutral-900 focus:border-brand-600 focus:ring-3 focus:ring-brand-100 focus:outline-none disabled:bg-neutral-100 disabled:text-neutral-400"
+          />
+        </div>
+
+        {/* 4. Nama kampus */}
+        <div>
+          <label
+            htmlFor="setting-campus-name"
+            className="block text-sm font-semibold text-neutral-900"
+          >
+            Nama kampus
+          </label>
+          <input
+            id="setting-campus-name"
+            type="text"
+            value={campusName}
+            onChange={(e) => setCampusName(e.target.value)}
+            disabled={isPending}
+            className="mt-1.5 h-11 w-full rounded-md border border-neutral-300 bg-neutral-0 px-3.5 text-base text-neutral-900 focus:border-brand-600 focus:ring-3 focus:ring-brand-100 focus:outline-none disabled:bg-neutral-100 disabled:text-neutral-400"
+          />
+        </div>
+
+        {errorMessage && (
+          <div
+            role="alert"
+            className="flex items-start gap-2 rounded-md border border-danger-700/30 bg-danger-50 px-3.5 py-2.5 text-sm text-danger-700"
+          >
+            <AlertCircle
+              className="mt-0.5 h-4 w-4 shrink-0"
+              aria-hidden="true"
             />
+            <span>{errorMessage}</span>
           </div>
+        )}
 
-          <div>
-            <label
-              htmlFor="setting-weekly-amount"
-              className="block text-sm font-bold text-slate-800"
-            >
-              Nominal Kas Mingguan (Rp)
-            </label>
-            <input
-              id="setting-weekly-amount"
-              type="number"
-              min={500}
-              step={500}
-              required
-              value={weeklyAmount}
-              onChange={(e) => setWeeklyAmount(e.target.value)}
-              disabled={isPending}
-              className="neu-inset mt-1.5 w-full px-4 py-3 font-mono text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
-            />
-            <p className="mt-1 text-xs text-slate-500">
-              Default sesuai PRD: Rp 5.000 per minggu.
-            </p>
-          </div>
+        <div className="flex flex-wrap items-center gap-3 pt-1">
+          <button
+            type="submit"
+            disabled={isPending}
+            className="inline-flex h-11 min-w-[164px] items-center justify-center gap-2 rounded-md bg-brand-600 px-5 text-sm font-semibold text-neutral-0 transition-colors hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
+          >
+            {isPending ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                <span>Menyimpan...</span>
+              </>
+            ) : (
+              <span>Simpan perubahan</span>
+            )}
+          </button>
 
-          <div>
-            <label
-              htmlFor="setting-start-date"
-              className="block text-sm font-bold text-slate-800"
-            >
-              Tanggal Mulai Perhitungan Kas
-            </label>
-            <input
-              id="setting-start-date"
-              type="date"
-              required
-              value={startDate}
-              onChange={(e) => setStartDate(e.target.value)}
-              disabled={isPending}
-              className="neu-inset mt-1.5 w-full px-4 py-3 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
-            />
-            <p className="mt-1 text-xs text-slate-500">
-              Menjadi acuan rumus:{" "}
-              <code className="font-mono">
-                minggu_berjalan = floor((hari_ini - tanggal_mulai) / 7) + 1
-              </code>
-              .
-            </p>
-          </div>
-
-          {feedback && (
-            <div
-              role="status"
-              className={`flex items-start gap-2 rounded-xl border px-4 py-3 text-xs font-medium ${
-                feedback.type === "success"
-                  ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                  : "border-rose-200 bg-rose-50 text-rose-800"
-              }`}
-            >
-              {feedback.type === "success" ? (
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-              ) : (
-                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
-              )}
-              <span>{feedback.message}</span>
-            </div>
-          )}
-
-          <div className="pt-2">
-            <button
-              type="submit"
-              disabled={isPending}
-              className="rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-3 text-sm font-extrabold text-white shadow-lg shadow-indigo-600/25 transition hover:from-indigo-700 hover:to-violet-700 disabled:opacity-60"
-            >
-              {isPending ? "Menyimpan..." : "Simpan Pengaturan Kas"}
-            </button>
-          </div>
+          <button
+            type="button"
+            disabled={isPending}
+            onClick={handleReset}
+            className="inline-flex h-11 items-center justify-center rounded-md border border-neutral-300 bg-neutral-0 px-4 text-sm font-semibold text-neutral-700 transition-colors hover:bg-neutral-25 active:bg-neutral-100 disabled:opacity-50"
+          >
+            {COPY.admin.actionCancel}
+          </button>
         </div>
       </form>
 
-      {/* Panel Simulasi Saat Ini */}
-      <div className="neu-card p-6">
-        <h3 className="text-sm font-bold text-slate-900">
-          Ringkasan Parameter Aktif
-        </h3>
-        <dl className="mt-4 space-y-3 text-sm">
-          <div className="flex justify-between border-b border-slate-100 pb-2">
-            <dt className="text-slate-500">Nama Kelas</dt>
-            <dd className="font-bold text-slate-900">
-              {initialSettings.class_name}
-            </dd>
-          </div>
-          <div className="flex justify-between border-b border-slate-100 pb-2">
-            <dt className="text-slate-500">Iuran per Minggu</dt>
-            <dd className="font-mono font-bold text-indigo-700">
-              {formatRupiah(initialSettings.weekly_amount)}
-            </dd>
-          </div>
-          <div className="flex justify-between border-b border-slate-100 pb-2">
-            <dt className="text-slate-500">Tanggal Mulai</dt>
-            <dd className="font-semibold text-slate-800">
-              {formatDateID(initialSettings.start_date)}
-            </dd>
-          </div>
-          <div className="flex justify-between border-b border-slate-100 pb-2">
-            <dt className="text-slate-500">Minggu Berjalan</dt>
-            <dd className="font-bold text-slate-900">{elapsedWeeks} Minggu</dd>
-          </div>
-          <div className="flex justify-between pt-1">
-            <dt className="text-slate-500">Total Wajib / Mahasiswa</dt>
-            <dd className="font-mono font-extrabold text-emerald-700">
-              {formatRupiah(elapsedWeeks * initialSettings.weekly_amount)}
-            </dd>
-          </div>
-        </dl>
-      </div>
+      {toastMessage && (
+        <Toast
+          isOpen={Boolean(toastMessage)}
+          message={toastMessage}
+          variant="success"
+          onClose={() => setToastMessage(null)}
+        />
+      )}
     </div>
   );
 }
-

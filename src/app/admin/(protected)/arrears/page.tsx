@@ -27,25 +27,13 @@ export default async function AdminArrearsPage() {
   });
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-extrabold text-slate-900">
-          Daftar Tunggakan Mahasiswa
-        </h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Pantau daftar mahasiswa aktif yang masih memiliki sisa kewajiban kas
-          dan unduh dalam format CSV.
-        </p>
-      </div>
-
-      <ArrearsClient
-        items={arrearsData.arrearItems}
-        totalArrears={arrearsData.totalArrears}
-        elapsedWeeks={elapsedWeeks}
-        weeklyAmount={settings.weekly_amount}
-        classNameLabel={settings.class_name}
-      />
-    </div>
+    <ArrearsClient
+      items={arrearsData.arrearItems}
+      totalArrears={arrearsData.totalArrears}
+      activeStudentCount={students.filter((s) => s.is_active).length}
+      elapsedWeeks={elapsedWeeks}
+      weeklyAmount={settings.weekly_amount}
+      classNameLabel={settings.class_name}
+    />
   );
 }
-

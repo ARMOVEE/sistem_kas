@@ -13,13 +13,13 @@ export default async function AdminSettingsPage() {
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 pb-16 sm:pb-0">
       <div>
-        <h1 className="text-2xl font-extrabold text-slate-900">
-          Pengaturan Kas Kelas
+        <h1 className="text-2xl font-semibold tracking-tight text-neutral-900 md:text-[30px] md:leading-[38px]">
+          Pengaturan Kas
         </h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Atur nominal iuran mingguan dan tanggal mulai perhitungan kas kelas.
+        <p className="mt-1 text-sm text-neutral-500">
+          Kelola nominal iuran mingguan dan data kas {settings.class_name}
         </p>
       </div>
 
@@ -27,4 +27,3 @@ export default async function AdminSettingsPage() {
     </div>
   );
 }
-
