@@ -6,6 +6,7 @@ import { Expense, KasSettings, Payment, Student } from "@/types";
 import { createAdminSupabaseClient } from "./admin";
 import { isSupabaseConfigured } from "./client";
 import {
+  INITIAL_EXPENSES_C325,
   INITIAL_KAS_SETTINGS,
   INITIAL_PAYMENTS_C325,
   INITIAL_STUDENTS_C325,
@@ -45,7 +46,7 @@ function readLocalDb(): LocalDatabaseSchema {
     settings: { ...INITIAL_KAS_SETTINGS },
     students: INITIAL_STUDENTS_C325.map((s) => ({ ...s })),
     payments: INITIAL_PAYMENTS_C325.map((p) => ({ ...p })),
-    expenses: [],
+    expenses: INITIAL_EXPENSES_C325.map((e) => ({ ...e })),
   };
 
   writeLocalDb(initial);

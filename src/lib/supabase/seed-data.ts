@@ -1,4 +1,4 @@
-import { KasSettings, Payment, Student } from "@/types";
+import { Expense, KasSettings, Payment, Student } from "@/types";
 
 export const INITIAL_KAS_SETTINGS: KasSettings = {
   id: 1,
@@ -96,6 +96,54 @@ export const INITIAL_PAYMENTS_C325: Payment[] = [
     note: "Kas Minggu ke-1 (Transfer)",
     created_by: "admin-local",
     created_at: "2026-11-05T08:45:00.000Z",
+  },
+  {
+    id: "pay-3a04d45a",
+    student_id: "c325-0032",
+    amount: 2000,
+    paid_at: "2026-11-06",
+    note: "Kas (Tunai)",
+    created_by: "admin-local",
+    created_at: "2026-11-06T12:04:04.192Z",
+  },
+  {
+    id: "pay-8bfe351a",
+    student_id: "c325-0032",
+    amount: 2000,
+    paid_at: "2026-11-06",
+    note: "Kas (Tunai)",
+    created_by: "admin-local",
+    created_at: "2026-11-06T12:05:03.635Z",
+  },
+  {
+    id: "pay-f38a5ab0",
+    student_id: "c325-0032",
+    amount: 5000,
+    paid_at: "2026-11-06",
+    note: "Kas (Tunai)",
+    created_by: "admin-local",
+    created_at: "2026-11-06T14:50:57.199Z",
+  },
+];
+
+export const INITIAL_EXPENSES_C325: Expense[] = [
+  {
+    id: "exp-ea2e8662",
+    amount: 7000,
+    spent_at: "2026-11-06",
+    category: "ATK/Fotokopi",
+    description: "potokopi matkul sdm",
+    created_by: "admin-local",
+    created_at: "2026-11-06T12:08:19.937Z",
+  },
+  {
+    id: "exp-54df8774",
+    amount: 100000,
+    spent_at: "2026-11-06",
+    category: "Operasional",
+    description: "sertifikat PT",
+    created_by: "admin-local",
+    created_at: "2026-11-06T14:51:30.797Z",
   },
 ];
 
