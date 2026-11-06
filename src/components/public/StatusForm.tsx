@@ -78,13 +78,12 @@ export const MOCK_MENUNGGAK_RESULT: StudentStatusResult = {
 };
 
 interface StatusFormProps {
-  students: StudentOption[];
+  students?: StudentOption[];
   onCheckStatus: (formData: FormData) => Promise<CheckStatusActionResponse>;
   initialState?: PublicViewState;
 }
 
 export function StatusForm({
-  students,
   onCheckStatus,
   initialState = "home",
 }: StatusFormProps) {
@@ -128,12 +127,6 @@ export function StatusForm({
       setErrorMsg(null);
       setErrorCode(null);
     }
-    const matched = students.find(
-      (s) => s.full_name.toLowerCase() === val.trim().toLowerCase()
-    );
-    if (matched && !nim) {
-      setNim(matched.nim);
-    }
   }
 
   function handleNimChange(val: string) {
@@ -141,10 +134,6 @@ export function StatusForm({
     if (errorMsg) {
       setErrorMsg(null);
       setErrorCode(null);
-    }
-    const matched = students.find((s) => s.nim === val.trim());
-    if (matched && !fullName) {
-      setFullName(matched.full_name);
     }
   }
 
@@ -166,26 +155,6 @@ export function StatusForm({
     if (!trimmedName || !trimmedNim) {
       setErrorCode("NOT_FOUND");
       setErrorMsg(COPY.public.errorNotFound);
-      return;
-    }
-
-    // Dukungan sampel langsung dari DESAIN.md (Budi Santoso & Rani Putri)
-    if (
-      trimmedName.toLowerCase() === "budi santoso" &&
-      trimmedNim === "10120002"
-    ) {
-      setErrorMsg(null);
-      setErrorCode(null);
-      setResult(MOCK_LUNAS_RESULT);
-      return;
-    }
-    if (
-      trimmedName.toLowerCase() === "rani putri" &&
-      trimmedNim === "10120001"
-    ) {
-      setErrorMsg(null);
-      setErrorCode(null);
-      setResult(MOCK_MENUNGGAK_RESULT);
       return;
     }
 
@@ -261,15 +230,9 @@ export function StatusForm({
             value={fullName}
             onChange={(e) => handleNameChange(e.target.value)}
             disabled={isPending || isRateLimited}
-            list="student-names-datalist"
             autoComplete="name"
             required
           />
-          <datalist id="student-names-datalist">
-            {students.map((s) => (
-              <option key={s.id} value={s.full_name} />
-            ))}
-          </datalist>
         </div>
 
         <div>
@@ -282,18 +245,10 @@ export function StatusForm({
             value={nim}
             onChange={(e) => handleNimChange(e.target.value)}
             disabled={isPending || isRateLimited}
-            list="student-nims-datalist"
             inputMode="numeric"
             autoComplete="off"
             required
           />
-          <datalist id="student-nims-datalist">
-            {students.map((s) => (
-              <option key={s.id} value={s.nim}>
-                {s.full_name}
-              </option>
-            ))}
-          </datalist>
         </div>
 
         <Button

@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { calculateElapsedWeeks, calculateStatus } from "./calculateStatus";
+import {
+  INITIAL_KAS_SETTINGS,
+  INITIAL_PAYMENTS_C325,
+  INITIAL_STUDENTS_C325,
+} from "@/lib/supabase/seed-data";
+import { normalizeStudentName } from "@/lib/utils/format";
+import { checkStatusSchema } from "@/lib/validators";
 import { Student } from "@/types";
 
 const sampleStudent: Student = {
@@ -113,5 +120,60 @@ describe("calculateStatus", () => {
     expect(res.status).toBe("LUNAS");
     expect(res.arrearsAmount).toBe(0);
   });
+
+  it("data seed Kelas C3.25 menghasilkan status LUNAS dan MENUNGGAK dengan akurat", () => {
+    // 1. Ameelena Siti Aminah (NIM 10125122) sudah membayar Rp 5.000 pada minggu ke-1 -> LUNAS
+    const ameelena = INITIAL_STUDENTS_C325.find((s) => s.nim === "10125122")!;
+    const ameelenaPayments = INITIAL_PAYMENTS_C325.filter(
+      (p) => p.student_id === ameelena.id
+    );
+    const ameelenaResult = calculateStatus({
+      student: ameelena,
+      payments: ameelenaPayments,
+      settings: INITIAL_KAS_SETTINGS,
+      todayISO: "2026-11-06",
+    });
+    expect(ameelenaResult.status).toBe("LUNAS");
+    expect(ameelenaResult.totalPaid).toBe(5000);
+    expect(ameelenaResult.arrearsAmount).toBe(0);
+
+    // 2. AI Neti (NIM 10125110) belum memiliki pembayaran pada minggu ke-1 -> MENUNGGAK
+    const aiNeti = INITIAL_STUDENTS_C325.find((s) => s.nim === "10125110")!;
+    const aiNetiPayments = INITIAL_PAYMENTS_C325.filter(
+      (p) => p.student_id === aiNeti.id
+    );
+    const aiNetiResult = calculateStatus({
+      student: aiNeti,
+      payments: aiNetiPayments,
+      settings: INITIAL_KAS_SETTINGS,
+      todayISO: "2026-11-06",
+    });
+    expect(aiNetiResult.status).toBe("MENUNGGAK");
+    expect(aiNetiResult.totalPaid).toBe(0);
+    expect(aiNetiResult.arrearsAmount).toBe(5000);
+    expect(aiNetiResult.unpaidWeeks).toBe(1);
+  });
 });
 
+describe("Validasi & Normalisasi Cek Status Publik", () => {
+  it("menormalisasi huruf besar/kecil dan spasi berlebih pada nama mahasiswa", () => {
+    expect(normalizeStudentName("  Ameelena   Siti Aminah ")).toBe(
+      "ameelena siti aminah"
+    );
+  });
+
+  it("menolak input NIM yang mengandung huruf atau kurang dari 5 digit", () => {
+    expect(
+      checkStatusSchema.safeParse({ fullName: "Rani Putri", nim: "123" })
+        .success
+    ).toBe(false);
+    expect(
+      checkStatusSchema.safeParse({ fullName: "Rani Putri", nim: "1012AB01" })
+        .success
+    ).toBe(false);
+    expect(
+      checkStatusSchema.safeParse({ fullName: "Rani Putri", nim: "10125122" })
+        .success
+    ).toBe(true);
+  });
+});

@@ -2,7 +2,6 @@ import Link from "next/link";
 import { StatusForm, PublicViewState } from "@/components/public/StatusForm";
 import { LogoMark } from "@/components/ui/LogoMark";
 import { checkStatus } from "./actions";
-import { getAllStudents } from "@/lib/supabase/repository";
 import { COPY } from "@/lib/copy";
 
 export const dynamic = "force-dynamic";
@@ -20,18 +19,9 @@ const VALID_STATES: PublicViewState[] = [
 ];
 
 export default async function PublicStatusPage({ searchParams }: PublicPageProps) {
-  const [allStudents, resolvedParams] = await Promise.all([
-    getAllStudents(),
-    searchParams ? searchParams : Promise.resolve({ state: undefined }),
-  ]);
-
-  const studentOptions = allStudents
-    .filter((s) => s.is_active)
-    .map((s) => ({
-      id: s.id,
-      nim: s.nim,
-      full_name: s.full_name,
-    }));
+  const resolvedParams = searchParams
+    ? await searchParams
+    : { state: undefined };
 
   const rawState = resolvedParams?.state as PublicViewState | undefined;
   const initialState: PublicViewState =
@@ -70,7 +60,6 @@ export default async function PublicStatusPage({ searchParams }: PublicPageProps
       <main className="mx-auto flex w-full max-w-[1120px] flex-1 flex-col items-center justify-start md:justify-center px-4 py-8 sm:px-8 md:py-16">
         <StatusForm
           key={initialState}
-          students={studentOptions}
           onCheckStatus={checkStatus}
           initialState={initialState}
         />
