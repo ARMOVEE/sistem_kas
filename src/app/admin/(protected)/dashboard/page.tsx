@@ -17,7 +17,7 @@ import { SummaryCards } from "@/components/admin/SummaryCards";
 import { IncomeChart } from "@/components/admin/IncomeChart";
 import { ExportButton } from "@/components/admin/ExportButton";
 import { DashboardBot } from "@/components/admin/DashboardBot";
-import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight, Home, Plus } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -145,6 +145,16 @@ export default async function AdminDashboardPage({
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
+
+          {/* Tombol Home Publik */}
+          <Link
+            href="/"
+            title="Ke halaman utama publik / portal mahasiswa"
+            className="inline-flex h-10 items-center gap-1.5 rounded-md border border-neutral-300 bg-neutral-0 px-3 text-xs font-semibold text-neutral-800 transition-colors hover:bg-neutral-25 hover:text-neutral-900 sm:text-sm"
+          >
+            <Home className="h-4 w-4 text-neutral-600" aria-hidden="true" />
+            <span>Home</span>
+          </Link>
 
           {/* Tombol Unduh Laporan */}
           <ExportButton period={period} refDate={refDateISO} />

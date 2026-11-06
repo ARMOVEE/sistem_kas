@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getVerifiedAdminSession } from "@/lib/supabase/auth";
 import { StatusForm, PublicViewState } from "@/components/public/StatusForm";
 import { LogoMark } from "@/components/ui/LogoMark";
 import { checkStatus } from "./actions";
@@ -27,6 +28,8 @@ export default async function PublicStatusPage({ searchParams }: PublicPageProps
   const initialState: PublicViewState =
     rawState && VALID_STATES.includes(rawState) ? rawState : "home";
 
+  const session = await getVerifiedAdminSession();
+
   return (
     <div className="flex min-h-screen flex-col bg-neutral-25 text-neutral-900">
       {/* Header App Bar */}
@@ -47,10 +50,10 @@ export default async function PublicStatusPage({ searchParams }: PublicPageProps
               Digitech University
             </span>
             <Link
-              href="/admin/login"
-              className="text-xs md:text-sm font-medium text-brand-600 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-sm"
+              href={session ? "/admin/dashboard" : "/admin/login"}
+              className="text-xs md:text-sm font-semibold text-brand-600 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-sm"
             >
-              Bendahara
+              {session ? "Dashboard" : "Bendahara"}
             </Link>
           </div>
         </div>

@@ -15,6 +15,7 @@ import {
   LogOut,
   Menu,
   X,
+  Home,
 } from "lucide-react";
 import { COPY } from "@/lib/copy";
 
@@ -24,6 +25,11 @@ interface SidebarProps {
 }
 
 const PRIMARY_NAV_ITEMS = [
+  {
+    href: "/",
+    label: "Home",
+    icon: Home,
+  },
   {
     href: "/admin/dashboard",
     label: COPY.admin.navDashboard,
@@ -118,7 +124,9 @@ export function Sidebar({ adminEmail, classNameLabel }: SidebarProps) {
             {PRIMARY_NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const isActive =
-                pathname === item.href || pathname.startsWith(`${item.href}/`);
+                item.href === "/"
+                  ? pathname === "/"
+                  : pathname === item.href || pathname.startsWith(`${item.href}/`);
 
               return (
                 <Link
@@ -247,6 +255,15 @@ export function Sidebar({ adminEmail, classNameLabel }: SidebarProps) {
             </div>
 
             <div className="flex flex-col gap-1">
+              <Link
+                href="/"
+                onClick={() => setIsMoreOpen(false)}
+                className="flex h-11 items-center gap-3 rounded-md px-3 text-sm font-medium text-neutral-700 hover:bg-neutral-25"
+              >
+                <Home className="h-5 w-5 shrink-0" aria-hidden="true" />
+                <span>Home</span>
+              </Link>
+
               <Link
                 href="/admin/expenses"
                 onClick={() => setIsMoreOpen(false)}
