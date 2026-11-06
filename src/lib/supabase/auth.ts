@@ -37,28 +37,63 @@ function getSessionSecret(): string {
   return ephemeralSecret;
 }
 
-function getLocalAdminExpectedCredentials(): {
+export type UserRole = "admin" | "tamu";
+
+export interface SessionTokenPayload {
   email: string;
-  salt: Buffer;
-  passwordHash: Buffer;
-} {
-  const email = process.env.LOCAL_ADMIN_EMAIL || "";
-  let rawPass = process.env.LOCAL_ADMIN_PASSWORD;
-  if (!rawPass) {
-    if (!ephemeralAdminPass) {
-      console.warn(
-        "LOCAL_ADMIN_PASSWORD not set. Generating ephemeral password for local sandbox."
-      );
-      ephemeralAdminPass = crypto.randomBytes(16).toString("hex");
-    }
-    rawPass = ephemeralAdminPass;
-  }
-  const salt = crypto.createHash("sha256").update(getSessionSecret()).digest();
-  const passwordHash = crypto.scryptSync(rawPass, salt, 64);
-  return { email, salt, passwordHash };
+  role: UserRole;
+  exp: number;
+  sid: string;
 }
 
-function signToken(payload: { email: string; exp: number; sid: string }): string {
+export interface AdminUserSession {
+  id: string;
+  email: string;
+  role: UserRole;
+  mode: "supabase" | "local";
+}
+
+const DEFAULT_ADMIN_EMAIL = "bendahara.c325@gmail.com";
+const DEFAULT_ADMIN_PASSWORD = "BendaharaC325#Digitech2026";
+const DEFAULT_TAMU_EMAIL = "tamu.c325@gmail.com";
+const DEFAULT_TAMU_PASSWORD = "TamuC325#LihatLaporan";
+
+function getExpectedCredentials(): {
+  adminEmails: string[];
+  adminPass: string;
+  tamuEmails: string[];
+  tamuPass: string;
+} {
+  const adminEmail = (process.env.ADMIN_EMAIL || DEFAULT_ADMIN_EMAIL).trim().toLowerCase();
+  const legacyEmail = (process.env.LOCAL_ADMIN_EMAIL || "").trim().toLowerCase();
+  const adminEmails = [adminEmail];
+  if (legacyEmail && legacyEmail !== adminEmail) {
+    adminEmails.push(legacyEmail);
+  }
+  // Juga dukung bendahara@c325.ac.id jika sebelumnya dipakai
+  if (!adminEmails.includes("bendahara@c325.ac.id")) {
+    adminEmails.push("bendahara@c325.ac.id");
+  }
+
+  const adminPass =
+    process.env.ADMIN_PASSWORD ||
+    process.env.LOCAL_ADMIN_PASSWORD ||
+    DEFAULT_ADMIN_PASSWORD;
+
+  const tamuEmail = (process.env.TAMU_EMAIL || DEFAULT_TAMU_EMAIL).trim().toLowerCase();
+  const tamuEmails = [tamuEmail];
+  const tamuPass = process.env.TAMU_PASSWORD || DEFAULT_TAMU_PASSWORD;
+
+  return { adminEmails, adminPass, tamuEmails, tamuPass };
+}
+
+function verifyPassword(inputPass: string, expectedPass: string, salt: Buffer): boolean {
+  const inputHash = crypto.scryptSync(inputPass, salt, 64);
+  const expectedHash = crypto.scryptSync(expectedPass, salt, 64);
+  return crypto.timingSafeEqual(inputHash, expectedHash);
+}
+
+function signToken(payload: SessionTokenPayload): string {
   const data = Buffer.from(JSON.stringify(payload)).toString("base64url");
   const hmac = crypto
     .createHmac("sha256", getSessionSecret())
@@ -69,7 +104,7 @@ function signToken(payload: { email: string; exp: number; sid: string }): string
 
 function verifyToken(
   token: string
-): { email: string; exp: number; sid: string } | null {
+): SessionTokenPayload | null {
   const parts = token.split(".");
   if (parts.length !== 2) return null;
   const [data, signature] = parts;
@@ -90,20 +125,18 @@ function verifyToken(
   try {
     const parsed = JSON.parse(
       Buffer.from(data, "base64url").toString("utf-8")
-    ) as { email: string; exp: number; sid: string };
+    ) as SessionTokenPayload;
     if (!parsed.exp || Date.now() > parsed.exp) {
       return null;
+    }
+    // Backward compatibility: default to admin jika role belum ada
+    if (!parsed.role) {
+      parsed.role = "admin";
     }
     return parsed;
   } catch {
     return null;
   }
-}
-
-export interface AdminUserSession {
-  id: string;
-  email: string;
-  mode: "supabase" | "local";
 }
 
 /**
@@ -139,6 +172,7 @@ export async function getVerifiedAdminSession(): Promise<AdminUserSession | null
       return {
         id: user.id,
         email: user.email || "admin",
+        role: "admin",
         mode: "supabase",
       };
     } catch {
@@ -155,8 +189,9 @@ export async function getVerifiedAdminSession(): Promise<AdminUserSession | null
   if (!verified) return null;
 
   return {
-    id: "admin-local",
+    id: verified.role === "admin" ? "admin-local" : "tamu-local",
     email: verified.email,
+    role: verified.role,
     mode: "local",
   };
 }
@@ -193,7 +228,7 @@ export async function loginAdminServer(
       await supabase.auth.signOut();
       return {
         success: false,
-        error: "Akun Anda tidak terdaftar sebagai Admin Bendahara.",
+        error: "Akun Anda tidak terdaftar sebagai Admin atau Tamu.",
       };
     }
 
@@ -202,29 +237,36 @@ export async function loginAdminServer(
   }
 
   // Mode simulasi lokal menggunakan memory-hard scrypt verification
-  const expected = getLocalAdminExpectedCredentials();
-  if (!expected.email) {
-    return {
-      success: false,
-      error: "Kredensial admin lokal belum dikonfigurasi di .env.local.",
-    };
+  const normalizedEmail = email.trim().toLowerCase();
+  const creds = getExpectedCredentials();
+  const salt = crypto.createHash("sha256").update(getSessionSecret()).digest();
+
+  let resolvedRole: UserRole | null = null;
+  let resolvedEmail = "";
+
+  if (creds.adminEmails.includes(normalizedEmail)) {
+    if (verifyPassword(password, creds.adminPass, salt)) {
+      resolvedRole = "admin";
+      resolvedEmail = creds.adminEmails[0]; // canonical admin email
+    }
+  } else if (creds.tamuEmails.includes(normalizedEmail)) {
+    if (verifyPassword(password, creds.tamuPass, salt)) {
+      resolvedRole = "tamu";
+      resolvedEmail = creds.tamuEmails[0]; // canonical tamu email
+    }
   }
 
-  const inputHash = crypto.scryptSync(password, expected.salt, 64);
-  const emailMatches =
-    email.trim().toLowerCase() === expected.email.trim().toLowerCase();
-  const passMatches = crypto.timingSafeEqual(inputHash, expected.passwordHash);
-
-  if (!emailMatches || !passMatches) {
+  if (!resolvedRole) {
     return {
       success: false,
-      error: "Email atau password tidak valid.",
+      error: "Email atau kata sandi tidak valid.",
     };
   }
 
   const exp = Date.now() + SESSION_TTL_SECONDS * 1000;
   const token = signToken({
-    email: expected.email,
+    email: resolvedEmail,
+    role: resolvedRole,
     exp,
     sid: crypto.randomUUID(),
   });
@@ -309,7 +351,13 @@ export async function assertAdminAndCsrf(formData?: FormData): Promise<AdminUser
 
   const session = await getVerifiedAdminSession();
   if (!session) {
-    throw new Error("Sesi berakhir atau tidak memiliki akses Admin Bendahara.");
+    throw new Error("Sesi berakhir atau tidak memiliki akses.");
+  }
+
+  if (session.role !== "admin") {
+    throw new Error(
+      "Akses ditolak: Akun Tamu hanya memiliki hak lihat (view-only). Hanya Admin Bendahara yang dapat mengubah atau menambah data kas."
+    );
   }
 
   return session;

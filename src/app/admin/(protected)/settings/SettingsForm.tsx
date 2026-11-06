@@ -11,11 +11,13 @@ import { AlertCircle, Loader2 } from "lucide-react";
 interface SettingsFormProps {
   initialSettings: KasSettings;
   elapsedWeeks: number;
+  isReadOnly?: boolean;
 }
 
 export function SettingsForm({
   initialSettings,
   elapsedWeeks,
+  isReadOnly = false,
 }: SettingsFormProps) {
   const [weeklyAmount, setWeeklyAmount] = useState(
     String(initialSettings.weekly_amount)
@@ -86,7 +88,7 @@ export function SettingsForm({
             required
             value={weeklyAmount}
             onChange={(e) => setWeeklyAmount(e.target.value)}
-            disabled={isPending}
+            disabled={isPending || isReadOnly}
             className="num mt-1.5 h-11 w-full rounded-md border border-neutral-300 bg-neutral-0 px-3.5 text-base text-neutral-900 focus:border-brand-600 focus:ring-3 focus:ring-brand-100 focus:outline-none disabled:bg-neutral-100 disabled:text-neutral-400"
           />
           <p className="mt-1.5 text-xs text-neutral-500">
@@ -109,7 +111,7 @@ export function SettingsForm({
             required
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
-            disabled={isPending}
+            disabled={isPending || isReadOnly}
             className="mt-1.5 h-11 w-full rounded-md border border-neutral-300 bg-neutral-0 px-3.5 text-base text-neutral-900 focus:border-brand-600 focus:ring-3 focus:ring-brand-100 focus:outline-none disabled:bg-neutral-100 disabled:text-neutral-400"
           />
           <p className="mt-1.5 text-xs text-neutral-500">
@@ -132,7 +134,7 @@ export function SettingsForm({
             required
             value={className}
             onChange={(e) => setClassName(e.target.value)}
-            disabled={isPending}
+            disabled={isPending || isReadOnly}
             className="mt-1.5 h-11 w-full rounded-md border border-neutral-300 bg-neutral-0 px-3.5 text-base text-neutral-900 focus:border-brand-600 focus:ring-3 focus:ring-brand-100 focus:outline-none disabled:bg-neutral-100 disabled:text-neutral-400"
           />
         </div>
@@ -150,7 +152,7 @@ export function SettingsForm({
             type="text"
             value={campusName}
             onChange={(e) => setCampusName(e.target.value)}
-            disabled={isPending}
+            disabled={isPending || isReadOnly}
             className="mt-1.5 h-11 w-full rounded-md border border-neutral-300 bg-neutral-0 px-3.5 text-base text-neutral-900 focus:border-brand-600 focus:ring-3 focus:ring-brand-100 focus:outline-none disabled:bg-neutral-100 disabled:text-neutral-400"
           />
         </div>
@@ -172,7 +174,7 @@ export function SettingsForm({
               required
               value={initialBalance}
               onChange={(e) => setInitialBalance(e.target.value)}
-              disabled={isPending}
+              disabled={isPending || isReadOnly}
               className="num mt-1.5 h-11 w-full rounded-md border border-neutral-300 bg-neutral-0 px-3.5 text-base text-neutral-900 focus:border-brand-600 focus:ring-3 focus:ring-brand-100 focus:outline-none disabled:bg-neutral-100 disabled:text-neutral-400"
             />
             <p className="mt-1.5 text-xs text-neutral-600">
@@ -194,7 +196,7 @@ export function SettingsForm({
               placeholder="Contoh: Saldo Pindahan Buku Kas Fisik Penutupan Oktober 2026"
               value={initialBalanceNote}
               onChange={(e) => setInitialBalanceNote(e.target.value)}
-              disabled={isPending}
+              disabled={isPending || isReadOnly}
               className="mt-1.5 h-10 w-full rounded-md border border-neutral-300 bg-neutral-0 px-3.5 text-sm text-neutral-900 focus:border-brand-600 focus:ring-3 focus:ring-brand-100 focus:outline-none disabled:bg-neutral-100 disabled:text-neutral-400"
             />
             <p className="mt-1 text-[11px] text-neutral-500">
@@ -216,31 +218,37 @@ export function SettingsForm({
           </div>
         )}
 
-        <div className="flex flex-wrap items-center gap-3 pt-1">
-          <button
-            type="submit"
-            disabled={isPending}
-            className="inline-flex h-11 min-w-[164px] items-center justify-center gap-2 rounded-md bg-brand-600 px-5 text-sm font-semibold text-neutral-0 transition-colors hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
-          >
-            {isPending ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                <span>Menyimpan...</span>
-              </>
-            ) : (
-              <span>Simpan perubahan</span>
-            )}
-          </button>
+        {isReadOnly ? (
+          <div className="rounded-md border border-neutral-200 bg-neutral-50 px-4 py-3 text-xs text-neutral-600">
+            <span className="font-semibold text-neutral-800">Mode Baca:</span> Anda login sebagai Tamu. Pengaturan kas hanya dapat diubah oleh Admin Bendahara.
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <button
+              type="submit"
+              disabled={isPending}
+              className="inline-flex h-11 min-w-[164px] items-center justify-center gap-2 rounded-md bg-brand-600 px-5 text-sm font-semibold text-neutral-0 transition-colors hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
+            >
+              {isPending ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  <span>Menyimpan...</span>
+                </>
+              ) : (
+                <span>Simpan perubahan</span>
+              )}
+            </button>
 
-          <button
-            type="button"
-            disabled={isPending}
-            onClick={handleReset}
-            className="inline-flex h-11 items-center justify-center rounded-md border border-neutral-300 bg-neutral-0 px-4 text-sm font-semibold text-neutral-700 transition-colors hover:bg-neutral-25 active:bg-neutral-100 disabled:opacity-50"
-          >
-            {COPY.admin.actionCancel}
-          </button>
-        </div>
+            <button
+              type="button"
+              disabled={isPending}
+              onClick={handleReset}
+              className="inline-flex h-11 items-center justify-center rounded-md border border-neutral-300 bg-neutral-0 px-4 text-sm font-semibold text-neutral-700 transition-colors hover:bg-neutral-25 active:bg-neutral-100 disabled:opacity-50"
+            >
+              {COPY.admin.actionCancel}
+            </button>
+          </div>
+        )}
       </form>
 
       {toastMessage && (

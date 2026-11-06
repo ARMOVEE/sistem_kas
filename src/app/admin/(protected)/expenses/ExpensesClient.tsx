@@ -29,6 +29,7 @@ interface ExpensesClientProps {
   initialExpenses: Expense[];
   todayISO: string;
   classNameLabel: string;
+  isReadOnly?: boolean;
 }
 
 const EXPENSE_CATEGORIES = [
@@ -63,6 +64,7 @@ export function ExpensesClient({
   initialExpenses,
   todayISO,
   classNameLabel,
+  isReadOnly = false,
 }: ExpensesClientProps) {
   const [search, setSearch] = useState("");
   const [periodFilter, setPeriodFilter] = useState<PeriodFilter>("MONTH");
@@ -304,20 +306,22 @@ export function ExpensesClient({
 
         <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
           <ExportButton period="month" refDate={todayISO} />
-          <Button
-            variant="primary"
-            onClick={() => {
-              setAddError(null);
-              setAmount("");
-              setDescription("");
-              setSpentAt(todayISO);
-              setCategory("Operasional");
-              setIsAddOpen(true);
-            }}
-          >
-            <Plus className="h-4 w-4 mr-1.5" aria-hidden="true" />
-            <span>Catat pengeluaran</span>
-          </Button>
+          {!isReadOnly && (
+            <Button
+              variant="primary"
+              onClick={() => {
+                setAddError(null);
+                setAmount("");
+                setDescription("");
+                setSpentAt(todayISO);
+                setCategory("Operasional");
+                setIsAddOpen(true);
+              }}
+            >
+              <Plus className="h-4 w-4 mr-1.5" aria-hidden="true" />
+              <span>Catat pengeluaran</span>
+            </Button>
+          )}
         </div>
       </div>
 
@@ -422,7 +426,7 @@ export function ExpensesClient({
               <TableHead isNumeric className="w-36">
                 Nominal
               </TableHead>
-              <TableHead className="w-28 text-right">Aksi</TableHead>
+              {!isReadOnly && <TableHead className="w-28 text-right">Aksi</TableHead>}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -447,30 +451,32 @@ export function ExpensesClient({
                   <TableCell isNumeric className="font-semibold text-neutral-900">
                     {formatRupiah(item.amount)}
                   </TableCell>
-                  <TableCell className="text-right">
-                    <div className="inline-flex items-center gap-3">
-                      <button
-                        type="button"
-                        onClick={() => openEditDialog(item)}
-                        className="text-xs font-medium text-brand-600 hover:text-brand-700 cursor-pointer"
-                      >
-                        Ubah
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDeletingExpense(item)}
-                        className="text-xs font-medium text-danger-700 hover:underline cursor-pointer"
-                      >
-                        Hapus
-                      </button>
-                    </div>
-                  </TableCell>
+                  {!isReadOnly && (
+                    <TableCell className="text-right">
+                      <div className="inline-flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => openEditDialog(item)}
+                          className="text-xs font-medium text-brand-600 hover:text-brand-700 cursor-pointer"
+                        >
+                          Ubah
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeletingExpense(item)}
+                          className="text-xs font-medium text-danger-700 hover:underline cursor-pointer"
+                        >
+                          Hapus
+                        </button>
+                      </div>
+                    </TableCell>
+                  )}
                 </TableRow>
               ))
             ) : (
               <TableRow>
                 <TableCell
-                  colSpan={5}
+                  colSpan={isReadOnly ? 4 : 5}
                   className="py-12 text-center text-sm text-neutral-500"
                 >
                   <div className="flex flex-col items-center justify-center gap-2">
@@ -511,22 +517,24 @@ export function ExpensesClient({
               </p>
               <div className="flex items-center justify-between pt-1 text-xs text-neutral-500 border-t border-neutral-100">
                 <span>{formatShortDateID(item.spent_at)}</span>
-                <div className="inline-flex items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => openEditDialog(item)}
-                    className="font-medium text-brand-600 hover:text-brand-700 cursor-pointer"
-                  >
-                    Ubah
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDeletingExpense(item)}
-                    className="font-medium text-danger-700 hover:underline cursor-pointer"
-                  >
-                    Hapus
-                  </button>
-                </div>
+                {!isReadOnly && (
+                  <div className="inline-flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => openEditDialog(item)}
+                      className="font-medium text-brand-600 hover:text-brand-700 cursor-pointer"
+                    >
+                      Ubah
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeletingExpense(item)}
+                      className="font-medium text-danger-700 hover:underline cursor-pointer"
+                    >
+                      Hapus
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           ))

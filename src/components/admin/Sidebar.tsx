@@ -19,10 +19,12 @@ import {
   Home,
 } from "lucide-react";
 import { COPY } from "@/lib/copy";
+import type { UserRole } from "@/lib/supabase/auth";
 
 interface SidebarProps {
   adminEmail: string;
   classNameLabel: string;
+  role?: UserRole;
 }
 
 const PRIMARY_NAV_ITEMS = [
@@ -76,7 +78,7 @@ const MOBILE_BOTTOM_ITEMS = [
   },
 ];
 
-export function Sidebar({ adminEmail, classNameLabel }: SidebarProps) {
+export function Sidebar({ adminEmail, classNameLabel, role = "admin" }: SidebarProps) {
   const pathname = usePathname();
   const [isMoreOpen, setIsMoreOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -93,6 +95,10 @@ export function Sidebar({ adminEmail, classNameLabel }: SidebarProps) {
     pathname.startsWith("/admin/arrears") ||
     pathname.startsWith("/admin/settings");
 
+  const isTamu = role === "tamu";
+  const userTitle = isTamu ? "Tamu" : "Bendahara";
+  const userInitial = isTamu ? "T" : adminEmail ? adminEmail.charAt(0).toUpperCase() : "B";
+
   return (
     <>
       {/* Desktop Sidebar (240px) & Tablet Icon Rail (72px) */}
@@ -101,7 +107,7 @@ export function Sidebar({ adminEmail, classNameLabel }: SidebarProps) {
         className="hidden sm:flex sm:w-[72px] lg:w-[240px] shrink-0 flex-col justify-between border-r border-neutral-200 bg-neutral-0 select-none"
       >
         <div className="flex flex-col">
-          {/* Brand Logo Header with Admin Badge */}
+          {/* Brand Logo Header with Role Badge */}
           <div className="flex h-16 items-center justify-center lg:justify-start px-3 lg:px-5 border-b border-neutral-100">
             <Link
               href="/admin/dashboard"
@@ -113,9 +119,15 @@ export function Sidebar({ adminEmail, classNameLabel }: SidebarProps) {
                 <span className="text-base font-semibold text-neutral-900">
                   {COPY.app.shortTitle}
                 </span>
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-success-50 text-success-700 border border-success-200">
-                  Admin
-                </span>
+                {isTamu ? (
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-brand-50 text-brand-700 border border-brand-200">
+                    Tamu
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-success-50 text-success-700 border border-success-200">
+                    Admin
+                  </span>
+                )}
               </div>
             </Link>
           </div>
@@ -186,27 +198,39 @@ export function Sidebar({ adminEmail, classNameLabel }: SidebarProps) {
             </span>
           </button>
 
-          {/* Bendahara Profile Card */}
+          {/* User Profile Card (Bendahara / Tamu) */}
           <div className="mt-2 pt-2 border-t border-neutral-100">
             {/* Desktop Full Card (240px) */}
             <div className="hidden lg:flex items-center gap-2.5 rounded-lg border border-neutral-200/80 bg-neutral-25 p-2 transition-all hover:bg-neutral-50">
               <div className="relative shrink-0">
-                <div className="flex h-8 w-8 items-center justify-center rounded-md bg-brand-600 text-xs font-bold text-white shadow-xs">
-                  {adminEmail ? adminEmail.charAt(0).toUpperCase() : "B"}
+                <div
+                  className={`flex h-8 w-8 items-center justify-center rounded-md text-xs font-bold text-white shadow-xs ${
+                    isTamu ? "bg-brand-500" : "bg-brand-600"
+                  }`}
+                >
+                  {userInitial}
                 </div>
                 <span
-                  className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-success-700 ring-2 ring-white"
-                  title="Online"
+                  className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-white ${
+                    isTamu ? "bg-brand-500" : "bg-success-700"
+                  }`}
+                  title={isTamu ? "Tamu (Hanya Lihat)" : "Bendahara (Online)"}
                 />
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-1">
                   <p className="truncate text-xs font-semibold text-neutral-900">
-                    Bendahara
+                    {userTitle}
                   </p>
-                  <span className="shrink-0 inline-flex items-center px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-success-50 text-success-700 border border-success-200">
-                    Aktif
-                  </span>
+                  {isTamu ? (
+                    <span className="shrink-0 inline-flex items-center px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-brand-50 text-brand-700 border border-brand-200">
+                      Hanya Lihat
+                    </span>
+                  ) : (
+                    <span className="shrink-0 inline-flex items-center px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-success-50 text-success-700 border border-success-200">
+                      Aktif
+                    </span>
+                  )}
                 </div>
                 <p
                   className="truncate text-[11px] text-neutral-500"
@@ -219,13 +243,19 @@ export function Sidebar({ adminEmail, classNameLabel }: SidebarProps) {
 
             {/* Tablet Icon Rail (72px) */}
             <div className="flex lg:hidden items-center justify-center py-1">
-              <div className="relative" title={`Bendahara: ${adminEmail} (Aktif)`}>
-                <div className="flex h-8 w-8 items-center justify-center rounded-md bg-brand-600 text-xs font-bold text-white shadow-xs">
-                  {adminEmail ? adminEmail.charAt(0).toUpperCase() : "B"}
+              <div className="relative" title={`${userTitle}: ${adminEmail} (${isTamu ? "Hanya Lihat" : "Aktif"})`}>
+                <div
+                  className={`flex h-8 w-8 items-center justify-center rounded-md text-xs font-bold text-white shadow-xs ${
+                    isTamu ? "bg-brand-500" : "bg-brand-600"
+                  }`}
+                >
+                  {userInitial}
                 </div>
                 <span
-                  className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-success-700 ring-2 ring-white"
-                  title="Online"
+                  className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-white ${
+                    isTamu ? "bg-brand-500" : "bg-success-700"
+                  }`}
+                  title={isTamu ? "Hanya Lihat" : "Online"}
                 />
               </div>
             </div>
@@ -308,12 +338,22 @@ export function Sidebar({ adminEmail, classNameLabel }: SidebarProps) {
                   <p className="text-sm font-semibold text-neutral-900">
                     {COPY.app.shortTitle} ({classNameLabel})
                   </p>
-                  <span className="inline-flex items-center px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-success-50 text-success-700 border border-success-200">
-                    Admin
-                  </span>
+                  {isTamu ? (
+                    <span className="inline-flex items-center px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-brand-50 text-brand-700 border border-brand-200">
+                      Tamu
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-success-50 text-success-700 border border-success-200">
+                      Admin
+                    </span>
+                  )}
                 </div>
                 <div className="flex items-center gap-1.5 mt-0.5">
-                  <span className="h-2 w-2 rounded-full bg-success-700 shrink-0" />
+                  <span
+                    className={`h-2 w-2 rounded-full shrink-0 ${
+                      isTamu ? "bg-brand-500" : "bg-success-700"
+                    }`}
+                  />
                   <p className="truncate text-xs text-neutral-500">
                     {adminEmail}
                   </p>

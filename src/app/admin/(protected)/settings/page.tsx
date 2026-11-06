@@ -1,4 +1,5 @@
 import { getKasSettings } from "@/lib/supabase/repository";
+import { getVerifiedAdminSession } from "@/lib/supabase/auth";
 import { getJakartaTodayISO } from "@/lib/utils/format";
 import { calculateElapsedWeeks } from "@/lib/kas/calculateStatus";
 import { SettingsForm } from "./SettingsForm";
@@ -6,11 +7,17 @@ import { SettingsForm } from "./SettingsForm";
 export const dynamic = "force-dynamic";
 
 export default async function AdminSettingsPage() {
-  const settings = await getKasSettings();
+  const [settings, session] = await Promise.all([
+    getKasSettings(),
+    getVerifiedAdminSession(),
+  ]);
+
   const elapsedWeeks = calculateElapsedWeeks(
     settings.start_date,
     getJakartaTodayISO()
   );
+
+  const isReadOnly = session?.role === "tamu";
 
   return (
     <div className="space-y-5 pb-16 sm:pb-0">
@@ -23,7 +30,11 @@ export default async function AdminSettingsPage() {
         </p>
       </div>
 
-      <SettingsForm initialSettings={settings} elapsedWeeks={elapsedWeeks} />
+      <SettingsForm
+        initialSettings={settings}
+        elapsedWeeks={elapsedWeeks}
+        isReadOnly={isReadOnly}
+      />
     </div>
   );
 }

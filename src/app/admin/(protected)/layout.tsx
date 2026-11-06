@@ -22,9 +22,28 @@ export default async function ProtectedAdminLayout({
       <Sidebar
         adminEmail={session.email}
         classNameLabel={settings.class_name}
+        role={session.role}
       />
       <main className="flex-1 overflow-x-hidden px-4 py-6 pb-24 sm:px-8 sm:py-8 sm:pb-8 lg:px-10">
-        <div className="mx-auto max-w-[1200px]">{children}</div>
+        <div className="mx-auto max-w-[1200px]">
+          {session.role === "tamu" && (
+            <div
+              role="status"
+              className="mb-6 flex items-center justify-between gap-3 rounded-xl border border-brand-200 bg-brand-50/80 px-4 py-3 text-sm text-brand-900 shadow-xs"
+            >
+              <div className="flex items-center gap-2.5">
+                <span className="inline-flex h-2.5 w-2.5 rounded-full bg-brand-600 animate-pulse shrink-0" />
+                <p className="text-xs sm:text-sm">
+                  <strong className="font-semibold text-brand-800">Mode Akses Tamu (Hanya Lihat):</strong> Anda dapat meninjau rekapan kas dan mengunduh laporan keuangan (PDF, Excel, Word). Hak untuk mengubah, menambah, atau menghapus data dikunci khusus untuk Admin Bendahara.
+                </p>
+              </div>
+              <span className="hidden sm:inline-flex shrink-0 items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-brand-100 text-brand-800 border border-brand-200">
+                View Only
+              </span>
+            </div>
+          )}
+          {children}
+        </div>
       </main>
     </div>
   );

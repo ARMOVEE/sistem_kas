@@ -35,6 +35,7 @@ export interface EnrichedStudentRow extends Student {
 interface StudentsClientProps {
   initialStudents: EnrichedStudentRow[];
   classNameLabel: string;
+  isReadOnly?: boolean;
 }
 
 type FilterTab = "ALL" | "LUNAS" | "MENUNGGAK" | "INACTIVE";
@@ -42,6 +43,7 @@ type FilterTab = "ALL" | "LUNAS" | "MENUNGGAK" | "INACTIVE";
 export function StudentsClient({
   initialStudents,
   classNameLabel,
+  isReadOnly = false,
 }: StudentsClientProps) {
   const [search, setSearch] = useState("");
   const [filterTab, setFilterTab] = useState<FilterTab>("ALL");
@@ -216,29 +218,31 @@ export function StudentsClient({
           {counts.activeCount} aktif
         </span>
 
-        <div className="hidden sm:flex items-center gap-2.5">
-          <Button
-            type="button"
-            variant="secondary"
-            size="md"
-            leftIcon={<Upload className="h-4 w-4" />}
-            onClick={() => {
-              setImportError(null);
-              setIsImportOpen(true);
-            }}
-          >
-            Impor CSV
-          </Button>
-          <Button
-            type="button"
-            variant="primary"
-            size="md"
-            leftIcon={<Plus className="h-4 w-4" />}
-            onClick={openAddDialog}
-          >
-            Tambah mahasiswa
-          </Button>
-        </div>
+        {!isReadOnly && (
+          <div className="hidden sm:flex items-center gap-2.5">
+            <Button
+              type="button"
+              variant="secondary"
+              size="md"
+              leftIcon={<Upload className="h-4 w-4" />}
+              onClick={() => {
+                setImportError(null);
+                setIsImportOpen(true);
+              }}
+            >
+              Impor CSV
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              size="md"
+              leftIcon={<Plus className="h-4 w-4" />}
+              onClick={openAddDialog}
+            >
+              Tambah mahasiswa
+            </Button>
+          </div>
+        )}
       </div>
 
       {/* Search & Filter Row */}
@@ -292,7 +296,7 @@ export function StudentsClient({
               <TableHead>Nama Mahasiswa</TableHead>
               <TableHead>Status Kas</TableHead>
               <TableHead isNumeric>Total Terbayar</TableHead>
-              <TableHead className="text-right">Aksi</TableHead>
+              {!isReadOnly && <TableHead className="text-right">Aksi</TableHead>}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -317,21 +321,23 @@ export function StudentsClient({
                   <TableCell isNumeric>
                     {formatRupiah(student.totalPaid)}
                   </TableCell>
-                  <TableCell className="text-right">
-                    <button
-                      type="button"
-                      onClick={() => openEditDialog(student)}
-                      className="text-sm font-medium text-brand-600 hover:text-brand-700 cursor-pointer"
-                    >
-                      Ubah &bull; Detail
-                    </button>
-                  </TableCell>
+                  {!isReadOnly && (
+                    <TableCell className="text-right">
+                      <button
+                        type="button"
+                        onClick={() => openEditDialog(student)}
+                        className="text-sm font-medium text-brand-600 hover:text-brand-700 cursor-pointer"
+                      >
+                        Ubah &bull; Detail
+                      </button>
+                    </TableCell>
+                  )}
                 </TableRow>
               ))
             ) : (
               <TableRow>
                 <TableCell
-                  colSpan={5}
+                  colSpan={isReadOnly ? 4 : 5}
                   className="py-10 text-center text-sm text-neutral-500"
                 >
                   Tidak ada data mahasiswa yang sesuai pencarian.
@@ -347,13 +353,8 @@ export function StudentsClient({
         {filteredStudents.length > 0 ? (
           filteredStudents.map((student) => {
             const isLunas = student.status === "LUNAS";
-            return (
-              <button
-                key={student.id}
-                type="button"
-                onClick={() => openEditDialog(student)}
-                className="flex w-full flex-col gap-2 p-4 text-left hover:bg-neutral-25 transition-colors cursor-pointer"
-              >
+            const itemContent = (
+              <>
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-base font-semibold text-neutral-900">
                     {student.full_name}
@@ -385,6 +386,24 @@ export function StudentsClient({
                     </span>
                   )}
                 </div>
+              </>
+            );
+
+            return isReadOnly ? (
+              <div
+                key={student.id}
+                className="flex w-full flex-col gap-2 p-4 text-left"
+              >
+                {itemContent}
+              </div>
+            ) : (
+              <button
+                key={student.id}
+                type="button"
+                onClick={() => openEditDialog(student)}
+                className="flex w-full flex-col gap-2 p-4 text-left hover:bg-neutral-25 transition-colors cursor-pointer"
+              >
+                {itemContent}
               </button>
             );
           })
@@ -396,14 +415,16 @@ export function StudentsClient({
       </div>
 
       {/* Mobile Floating Action Button (FAB) */}
-      <button
-        type="button"
-        onClick={openAddDialog}
-        className="fixed bottom-20 right-4 z-30 inline-flex h-12 items-center gap-1.5 rounded-full bg-brand-600 px-5 text-sm font-semibold text-neutral-0 shadow-elevated hover:bg-brand-700 active:bg-brand-800 sm:hidden cursor-pointer"
-      >
-        <Plus className="h-4 w-4" aria-hidden="true" />
-        <span>Mahasiswa</span>
-      </button>
+      {!isReadOnly && (
+        <button
+          type="button"
+          onClick={openAddDialog}
+          className="fixed bottom-20 right-4 z-30 inline-flex h-12 items-center gap-1.5 rounded-full bg-brand-600 px-5 text-sm font-semibold text-neutral-0 shadow-elevated hover:bg-brand-700 active:bg-brand-800 sm:hidden cursor-pointer"
+        >
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          <span>Mahasiswa</span>
+        </button>
+      )}
 
       {/* Dialog Tambah Mahasiswa */}
       <Dialog

@@ -29,6 +29,7 @@ interface PaymentsClientProps {
   initialPayments: Payment[];
   todayISO: string;
   weeklyAmount: number;
+  isReadOnly?: boolean;
 }
 
 type PeriodFilter = "ALL" | "MONTH" | "WEEK";
@@ -50,6 +51,7 @@ export function PaymentsClient({
   initialPayments,
   todayISO,
   weeklyAmount,
+  isReadOnly = false,
 }: PaymentsClientProps) {
   const [search, setSearch] = useState("");
   const [periodFilter, setPeriodFilter] = useState<PeriodFilter>("ALL");
@@ -306,17 +308,19 @@ export function PaymentsClient({
           {counts.allCount} trx
         </span>
 
-        <div className="hidden sm:flex items-center gap-2.5">
-          <Button
-            type="button"
-            variant="primary"
-            size="md"
-            leftIcon={<Plus className="h-4 w-4" />}
-            onClick={openAddDialog}
-          >
-            {COPY.admin.recordPaymentButton}
-          </Button>
-        </div>
+        {!isReadOnly && (
+          <div className="hidden sm:flex items-center gap-2.5">
+            <Button
+              type="button"
+              variant="primary"
+              size="md"
+              leftIcon={<Plus className="h-4 w-4" />}
+              onClick={openAddDialog}
+            >
+              {COPY.admin.recordPaymentButton}
+            </Button>
+          </div>
+        )}
       </div>
 
       {/* Search & Filter Row */}
@@ -368,7 +372,7 @@ export function PaymentsClient({
               <TableHead>Nama Mahasiswa</TableHead>
               <TableHead>Metode</TableHead>
               <TableHead isNumeric>Nominal</TableHead>
-              <TableHead className="text-right">Aksi</TableHead>
+              {!isReadOnly && <TableHead className="text-right">Aksi</TableHead>}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -403,31 +407,33 @@ export function PaymentsClient({
                     <TableCell isNumeric>
                       {formatRupiah(payment.amount)}
                     </TableCell>
-                    <TableCell className="text-right">
-                      <div className="inline-flex items-center gap-3">
-                        <button
-                          type="button"
-                          onClick={() => openEditDialog(payment)}
-                          className="text-sm font-medium text-brand-600 hover:text-brand-700 cursor-pointer"
-                        >
-                          Ubah
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setDeletingPayment(payment)}
-                          className="text-sm font-medium text-danger-700 hover:underline cursor-pointer"
-                        >
-                          {COPY.admin.actionDelete}
-                        </button>
-                      </div>
-                    </TableCell>
+                    {!isReadOnly && (
+                      <TableCell className="text-right">
+                        <div className="inline-flex items-center gap-3">
+                          <button
+                            type="button"
+                            onClick={() => openEditDialog(payment)}
+                            className="text-sm font-medium text-brand-600 hover:text-brand-700 cursor-pointer"
+                          >
+                            Ubah
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeletingPayment(payment)}
+                            className="text-sm font-medium text-danger-700 hover:underline cursor-pointer"
+                          >
+                            {COPY.admin.actionDelete}
+                          </button>
+                        </div>
+                      </TableCell>
+                    )}
                   </TableRow>
                 );
               })
             ) : (
               <TableRow>
                 <TableCell
-                  colSpan={5}
+                  colSpan={isReadOnly ? 4 : 5}
                   className="py-10 text-center text-sm text-neutral-500"
                 >
                   {COPY.admin.emptyDashboard}
@@ -476,13 +482,15 @@ export function PaymentsClient({
                     >
                       {formatRupiah(payment.amount)}
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => setDeletingPayment(payment)}
-                      className="text-xs font-medium text-danger-700 hover:underline cursor-pointer"
-                    >
-                      {COPY.admin.actionDelete}
-                    </button>
+                    {!isReadOnly && (
+                      <button
+                        type="button"
+                        onClick={() => setDeletingPayment(payment)}
+                        className="text-xs font-medium text-danger-700 hover:underline cursor-pointer"
+                      >
+                        {COPY.admin.actionDelete}
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>
@@ -496,14 +504,16 @@ export function PaymentsClient({
       </div>
 
       {/* Mobile Floating Action Button (FAB) */}
-      <button
-        type="button"
-        onClick={openAddDialog}
-        className="fixed bottom-20 right-4 z-30 inline-flex h-12 items-center gap-1.5 rounded-full bg-brand-600 px-5 text-sm font-semibold text-neutral-0 shadow-elevated hover:bg-brand-700 active:bg-brand-800 sm:hidden cursor-pointer"
-      >
-        <Plus className="h-4 w-4" aria-hidden="true" />
-        <span>{COPY.admin.recordPaymentButton}</span>
-      </button>
+      {!isReadOnly && (
+        <button
+          type="button"
+          onClick={openAddDialog}
+          className="fixed bottom-20 right-4 z-30 inline-flex h-12 items-center gap-1.5 rounded-full bg-brand-600 px-5 text-sm font-semibold text-neutral-0 shadow-elevated hover:bg-brand-700 active:bg-brand-800 sm:hidden cursor-pointer"
+        >
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          <span>{COPY.admin.recordPaymentButton}</span>
+        </button>
+      )}
 
       {/* Dialog Catat Pembayaran Baru */}
       <Dialog

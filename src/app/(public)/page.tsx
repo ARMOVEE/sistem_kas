@@ -44,7 +44,7 @@ export default async function PublicStatusPage({ searchParams }: PublicPageProps
             <span className="text-base font-semibold text-neutral-900">
               {COPY.app.shortTitle}
             </span>
-            {session ? (
+            {session && session.role === "admin" ? (
               <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-success-50 text-success-700 border border-success-200">
                 Admin
               </span>
@@ -61,7 +61,7 @@ export default async function PublicStatusPage({ searchParams }: PublicPageProps
               href={session ? "/admin/dashboard" : "/admin/login"}
               className="text-xs md:text-sm font-semibold text-brand-600 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-sm"
             >
-              {session ? "Dashboard" : "Bendahara"}
+              {session ? (session.role === "admin" ? "Dashboard" : "Lihat Kas") : "Masuk"}
             </Link>
           </div>
         </div>
