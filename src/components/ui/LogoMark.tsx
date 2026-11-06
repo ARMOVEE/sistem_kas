@@ -1,30 +1,25 @@
 import React from "react";
+import Image from "next/image";
 
-interface LogoMarkProps extends React.SVGProps<SVGSVGElement> {
+export interface LogoMarkProps {
   size?: number;
   className?: string;
 }
 
 /**
- * Komponen LogoMark sesuai komponen FigCraft (D2 & D3/D4):
- * Kotak navy brand.600 (#012061) 32x32 px dengan sudut radius.sm (6px)
- * dan aksen titik merah identitas red.500 (#FE0002) di tengah.
+ * Komponen LogoMark menggunakan gambar logo resmi yang diberikan pengguna
+ * disimpan di public/brand/logo-mark.png.
  */
-export function LogoMark({ size = 32, className = "", ...props }: LogoMarkProps) {
+export function LogoMark({ size = 36, className = "" }: LogoMarkProps) {
   return (
-    <svg
+    <Image
+      src="/brand/logo-mark.png"
+      alt="Logo C3.25 Manajemen"
       width={size}
       height={size}
-      viewBox="0 0 32 32"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={`shrink-0 ${className}`.trim()}
-      aria-label="Lambang Kas Kelas Digitech University"
-      {...props}
-    >
-      <rect width="32" height="32" rx="6" fill="#012061" />
-      <circle cx="16" cy="16" r="4" fill="#FE0002" />
-    </svg>
+      priority
+      className={`shrink-0 object-contain rounded-full ${className}`.trim()}
+    />
   );
 }
 

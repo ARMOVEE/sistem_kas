@@ -1,69 +1,76 @@
 "use client";
 
+import React, { useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useTransition } from "react";
 import { logoutAdminAction } from "@/app/admin/login/actions";
-import { Loader } from "@/components/ui/Loader";
+import { LogoMark } from "@/components/ui/LogoMark";
 import {
   LayoutDashboard,
   Users,
-  Receipt,
-  AlertTriangle,
+  Wallet,
+  AlertCircle,
   Settings,
   LogOut,
-  Wallet,
-  ExternalLink,
-  Sparkles,
+  Menu,
+  X,
 } from "lucide-react";
+import { COPY } from "@/lib/copy";
 
 interface SidebarProps {
   adminEmail: string;
   classNameLabel: string;
 }
 
-function maskEmail(email: string): string {
-  const [local, domain] = email.split("@");
-  if (!local || !domain) return "***";
-  const prefix = local.slice(0, 2);
-  return `${prefix}***@${domain}`;
-}
-
-const NAV_ITEMS = [
+const PRIMARY_NAV_ITEMS = [
   {
     href: "/admin/dashboard",
-    label: "Dashboard Analitik",
-    desc: "Rekap & Grafik Kas",
+    label: COPY.admin.navDashboard,
     icon: LayoutDashboard,
   },
   {
-    href: "/admin/payments",
-    label: "Catat Pembayaran",
-    desc: "Input & Riwayat Setoran",
-    icon: Receipt,
-  },
-  {
     href: "/admin/students",
-    label: "Data Mahasiswa",
-    desc: "36 Anggota Kelas",
+    label: COPY.admin.navStudents,
     icon: Users,
   },
   {
+    href: "/admin/payments",
+    label: COPY.admin.navPayments,
+    icon: Wallet,
+  },
+  {
     href: "/admin/arrears",
-    label: "Daftar Tunggakan",
-    desc: "Monitoring & CSV",
-    icon: AlertTriangle,
+    label: COPY.admin.navArrears,
+    icon: AlertCircle,
   },
   {
     href: "/admin/settings",
-    label: "Pengaturan Kas",
-    desc: "Tarif & Tanggal Mulai",
+    label: COPY.admin.navSettings,
     icon: Settings,
+  },
+];
+
+const MOBILE_BOTTOM_ITEMS = [
+  {
+    href: "/admin/dashboard",
+    label: COPY.admin.navDashboard,
+    icon: LayoutDashboard,
+  },
+  {
+    href: "/admin/students",
+    label: COPY.admin.navStudents,
+    icon: Users,
+  },
+  {
+    href: "/admin/payments",
+    label: COPY.admin.navPayments,
+    icon: Wallet,
   },
 ];
 
 export function Sidebar({ adminEmail, classNameLabel }: SidebarProps) {
   const pathname = usePathname();
+  const [isMoreOpen, setIsMoreOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   function handleLogout() {
@@ -73,116 +80,209 @@ export function Sidebar({ adminEmail, classNameLabel }: SidebarProps) {
     });
   }
 
+  const isMoreActive =
+    pathname.startsWith("/admin/arrears") ||
+    pathname.startsWith("/admin/settings");
+
   return (
-    <aside className="w-full shrink-0 p-3 sm:p-4 lg:w-72 lg:p-5">
-      {isPending && <Loader overlay label="Mengeluarkan sesi bendahara..." />}
-
-      <div className="neu-card flex h-full flex-col justify-between overflow-hidden p-4 lg:sticky lg:top-5 lg:min-h-[calc(100vh-2.5rem)]">
-        <div>
-          {/* Brand Header */}
-          <div className="flex items-center gap-3 rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-indigo-900 p-4 text-white shadow-md">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 text-indigo-300 ring-1 ring-white/20">
-              <Wallet className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <div>
-              <div className="flex items-center gap-1.5">
-                <p className="text-sm font-black tracking-tight">
-                  Kas {classNameLabel}
-                </p>
-                <Sparkles className="h-3.5 w-3.5 text-amber-300" />
-              </div>
-              <p className="text-[11px] font-medium text-indigo-200">
-                Executive Command Center
-              </p>
-            </div>
-          </div>
-
-          {/* Navigation Links */}
-          <div className="mt-5">
-            <p className="mb-2 hidden px-3 text-[10px] font-extrabold uppercase tracking-widest text-slate-400 lg:block">
-              Menu Utama Bendahara
-            </p>
-            <nav
-              aria-label="Navigasi Admin"
-              className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:space-y-1.5 lg:pb-0"
-            >
-              {NAV_ITEMS.map((item) => {
-                const Icon = item.icon;
-                const isActive =
-                  pathname === item.href ||
-                  pathname.startsWith(`${item.href}/`);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={`group flex shrink-0 items-center gap-3 rounded-2xl px-3.5 py-3 transition-all ${
-                      isActive
-                        ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-600/25"
-                        : "text-slate-700 hover:bg-white/80 hover:text-indigo-600"
-                    }`}
-                  >
-                    <div
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition ${
-                        isActive
-                          ? "bg-white/20 text-white"
-                          : "neu-card-sm text-slate-600 group-hover:text-indigo-600"
-                      }`}
-                    >
-                      <Icon className="h-4 w-4" aria-hidden="true" />
-                    </div>
-                    <div className="text-left">
-                      <p className="text-xs font-extrabold sm:text-sm">
-                        {item.label}
-                      </p>
-                      <p
-                        className={`hidden text-[11px] lg:block ${
-                          isActive ? "text-indigo-100" : "text-slate-400"
-                        }`}
-                      >
-                        {item.desc}
-                      </p>
-                    </div>
-                  </Link>
-                );
-              })}
-            </nav>
-          </div>
-        </div>
-
-        {/* Footer Info & Logout */}
-        <div className="mt-6 border-t border-slate-200/80 pt-4">
-          <div className="neu-inset mb-3 flex items-center justify-between px-3.5 py-2.5 text-xs">
-            <div>
-              <span className="block text-[10px] font-bold uppercase text-slate-400">
-                Bendahara Aktif
-              </span>
-              <span
-                className="font-mono font-bold text-slate-800"
-                title="Akun Bendahara Aktif"
-              >
-                {maskEmail(adminEmail)}
-              </span>
-            </div>
+    <>
+      {/* Desktop Sidebar (240px) & Tablet Icon Rail (72px) */}
+      <aside
+        aria-label="Navigasi Admin"
+        className="hidden sm:flex sm:w-[72px] lg:w-[240px] shrink-0 flex-col justify-between border-r border-neutral-200 bg-neutral-0 select-none"
+      >
+        <div className="flex flex-col">
+          {/* Brand Logo Header */}
+          <div className="flex h-16 items-center justify-center lg:justify-start px-3 lg:px-5 border-b border-neutral-100">
             <Link
-              href="/"
-              className="neu-card-sm inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-extrabold text-indigo-600 hover:text-indigo-700"
+              href="/admin/dashboard"
+              title={`${COPY.app.shortTitle} (${classNameLabel})`}
+              className="inline-flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-sm"
             >
-              Portal Publik
-              <ExternalLink className="h-3 w-3" />
+              <LogoMark size={36} />
+              <span className="hidden lg:inline text-base font-semibold text-neutral-900">
+                {COPY.app.shortTitle}
+              </span>
             </Link>
           </div>
 
+          {/* Nav Items */}
+          <nav className="mt-4 flex flex-col gap-1 px-2 lg:px-3">
+            {PRIMARY_NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const isActive =
+                pathname === item.href || pathname.startsWith(`${item.href}/`);
+
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  title={item.label}
+                  className={`relative flex h-11 items-center justify-center lg:justify-start gap-3 rounded-md px-3 text-sm transition-colors ${
+                    isActive
+                      ? "bg-brand-50 font-semibold text-brand-700"
+                      : "font-medium text-neutral-700 hover:bg-neutral-25 hover:text-neutral-900"
+                  }`}
+                >
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-full bg-red-500"
+                    />
+                  )}
+                  <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                  <span className="hidden lg:inline">{item.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+
+        {/* Bottom Logout */}
+        <div className="p-2 lg:p-3 border-t border-neutral-100">
+          <div className="hidden lg:block px-3 pb-2">
+            <p className="truncate text-xs font-medium text-neutral-500" title={adminEmail}>
+              {adminEmail}
+            </p>
+          </div>
           <button
             type="button"
             onClick={handleLogout}
             disabled={isPending}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-extrabold text-rose-700 transition hover:bg-rose-100 disabled:opacity-60"
+            title={COPY.admin.logoutButton}
+            className="flex h-11 w-full items-center justify-center lg:justify-start gap-3 rounded-md px-3 text-sm font-medium text-neutral-700 hover:bg-neutral-25 hover:text-danger-700 transition-colors cursor-pointer disabled:opacity-50"
           >
-            <LogOut className="h-4 w-4" aria-hidden="true" />
-            {isPending ? "Keluar..." : "Logout Bendahara"}
+            <LogOut className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <span className="hidden lg:inline">
+              {isPending ? "Keluar..." : COPY.admin.logoutButton}
+            </span>
           </button>
         </div>
-      </div>
-    </aside>
+      </aside>
+
+      {/* Mobile Bottom Navigation Bar (4 items: Dashboard, Mahasiswa, Pembayaran, Lainnya) */}
+      <nav
+        aria-label="Navigasi Bawah Mobile"
+        className="fixed bottom-0 left-0 right-0 z-40 flex h-16 items-center justify-around border-t border-neutral-200 bg-neutral-0 sm:hidden select-none"
+      >
+        {MOBILE_BOTTOM_ITEMS.map((item) => {
+          const Icon = item.icon;
+          const isActive =
+            pathname === item.href || pathname.startsWith(`${item.href}/`);
+
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={() => setIsMoreOpen(false)}
+              className={`relative flex h-full flex-1 flex-col items-center justify-center gap-1 text-xs ${
+                isActive
+                  ? "font-semibold text-brand-700"
+                  : "font-medium text-neutral-500 hover:text-neutral-900"
+              }`}
+            >
+              {isActive && (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-0 h-[3px] w-8 rounded-b-full bg-red-500"
+                />
+              )}
+              <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+              <span>{item.label}</span>
+            </Link>
+          );
+        })}
+
+        <button
+          type="button"
+          onClick={() => setIsMoreOpen((v) => !v)}
+          className={`relative flex h-full flex-1 flex-col items-center justify-center gap-1 text-xs cursor-pointer ${
+            isMoreActive || isMoreOpen
+              ? "font-semibold text-brand-700"
+              : "font-medium text-neutral-500 hover:text-neutral-900"
+          }`}
+        >
+          {(isMoreActive || isMoreOpen) && (
+            <span
+              aria-hidden="true"
+              className="absolute top-0 h-[3px] w-8 rounded-b-full bg-red-500"
+            />
+          )}
+          {isMoreOpen ? (
+            <X className="h-5 w-5 shrink-0" aria-hidden="true" />
+          ) : (
+            <Menu className="h-5 w-5 shrink-0" aria-hidden="true" />
+          )}
+          <span>{COPY.admin.navMore}</span>
+        </button>
+      </nav>
+
+      {/* Mobile Sheet for "Lainnya" (Tunggakan, Pengaturan, Keluar) */}
+      {isMoreOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-neutral-900/40 backdrop-blur-xs sm:hidden"
+          onClick={() => setIsMoreOpen(false)}
+        >
+          <div
+            className="absolute bottom-16 left-0 right-0 rounded-t-2xl border-t border-neutral-200 bg-neutral-0 p-4 shadow-elevated"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-3 flex items-center gap-2.5 px-2 pb-3 border-b border-neutral-100">
+              <LogoMark size={32} />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold text-neutral-900">
+                  {COPY.app.shortTitle} ({classNameLabel})
+                </p>
+                <p className="truncate text-xs text-neutral-500">
+                  {adminEmail}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-1">
+              <Link
+                href="/admin/arrears"
+                onClick={() => setIsMoreOpen(false)}
+                className={`flex h-11 items-center gap-3 rounded-md px-3 text-sm ${
+                  pathname.startsWith("/admin/arrears")
+                    ? "bg-brand-50 font-semibold text-brand-700"
+                    : "font-medium text-neutral-700 hover:bg-neutral-25"
+                }`}
+              >
+                <AlertCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
+                <span>{COPY.admin.navArrears}</span>
+              </Link>
+
+              <Link
+                href="/admin/settings"
+                onClick={() => setIsMoreOpen(false)}
+                className={`flex h-11 items-center gap-3 rounded-md px-3 text-sm ${
+                  pathname.startsWith("/admin/settings")
+                    ? "bg-brand-50 font-semibold text-brand-700"
+                    : "font-medium text-neutral-700 hover:bg-neutral-25"
+                }`}
+              >
+                <Settings className="h-5 w-5 shrink-0" aria-hidden="true" />
+                <span>{COPY.admin.navSettings}</span>
+              </Link>
+
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={isPending}
+                className="flex h-11 w-full items-center gap-3 rounded-md px-3 text-sm font-medium text-danger-700 hover:bg-danger-50 cursor-pointer"
+              >
+                <LogOut className="h-5 w-5 shrink-0" aria-hidden="true" />
+                <span>
+                  {isPending ? "Keluar..." : COPY.admin.logoutButton}
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
+
+export default Sidebar;

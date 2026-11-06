@@ -7,6 +7,7 @@ import {
   loginAdminServer,
   logoutAdminServer,
 } from "@/lib/supabase/auth";
+import { COPY } from "@/lib/copy";
 
 export async function loginAdminAction(
   formData: FormData
@@ -23,7 +24,7 @@ export async function loginAdminAction(
     if (!rate.allowed) {
       return {
         success: false,
-        error: `Terlalu banyak percobaan login. Tunggu ${rate.retryAfterSeconds} detik.`,
+        error: COPY.public.errorRateLimit,
       };
     }
 
@@ -34,15 +35,23 @@ export async function loginAdminAction(
     if (!parsed.success) {
       return {
         success: false,
-        error: parsed.error.issues[0]?.message || "Input login tidak valid.",
+        error: COPY.admin.loginFailed,
       };
     }
 
-    return await loginAdminServer(parsed.data.email, parsed.data.password);
+    const res = await loginAdminServer(parsed.data.email, parsed.data.password);
+    if (!res.success) {
+      return {
+        success: false,
+        error: COPY.admin.loginFailed,
+      };
+    }
+
+    return res;
   } catch {
     return {
       success: false,
-      error: "Terjadi kesalahan saat memproses login.",
+      error: COPY.public.errorGeneral,
     };
   }
 }
@@ -51,4 +60,3 @@ export async function logoutAdminAction(): Promise<{ success: boolean }> {
   await logoutAdminServer();
   return { success: true };
 }
-

@@ -36,7 +36,7 @@ export default async function PublicStatusPage({ searchParams }: PublicPageProps
             href="/"
             className="inline-flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-sm"
           >
-            <LogoMark size={32} />
+            <LogoMark size={36} />
             <span className="text-base font-semibold text-neutral-900">
               {COPY.app.shortTitle}
             </span>
