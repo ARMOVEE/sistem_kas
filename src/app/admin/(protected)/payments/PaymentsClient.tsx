@@ -1,22 +1,28 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import React, { useMemo, useState, useTransition } from "react";
 import { Payment, Student } from "@/types";
-import { formatDateID, formatRupiah } from "@/lib/utils/format";
-import { Loader } from "@/components/ui/Loader";
+import { formatRupiah, formatShortDateID } from "@/lib/utils/format";
+import { getPeriodBounds } from "@/lib/kas/period";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { Dialog } from "@/components/ui/Dialog";
+import { Toast } from "@/components/ui/Toast";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/Table";
 import {
   createPaymentAction,
   deletePaymentAction,
   updatePaymentAction,
 } from "./actions";
-import {
-  PlusCircle,
-  Search,
-  Edit3,
-  Trash2,
-  X,
-  AlertTriangle,
-} from "lucide-react";
+import { Plus, Search } from "lucide-react";
+import { COPY } from "@/lib/copy";
 
 interface PaymentsClientProps {
   students: Student[];
@@ -25,600 +31,710 @@ interface PaymentsClientProps {
   weeklyAmount: number;
 }
 
+type PeriodFilter = "ALL" | "MONTH" | "WEEK";
+
+function getPaymentMethod(note: string | null): "Transfer" | "Tunai" {
+  if (note && note.toLowerCase().includes("transfer")) {
+    return "Transfer";
+  }
+  return "Tunai";
+}
+
+function formatTrxId(index: number, total: number): string {
+  const num = Math.max(1, total - index);
+  return `TRX-${String(num).padStart(3, "0")}`;
+}
+
 export function PaymentsClient({
   students,
   initialPayments,
   todayISO,
   weeklyAmount,
 }: PaymentsClientProps) {
-  const activeStudents = students.filter((s) => s.is_active);
+  const [search, setSearch] = useState("");
+  const [periodFilter, setPeriodFilter] = useState<PeriodFilter>("ALL");
 
-  // Form tambah pembayaran
-  const [studentId, setStudentId] = useState(activeStudents[0]?.id || "");
+  // Dialog Catat Pembayaran Baru
+  const [isAddOpen, setIsAddOpen] = useState(false);
+  const [studentId, setStudentId] = useState("");
   const [amount, setAmount] = useState(String(weeklyAmount));
   const [paidAt, setPaidAt] = useState(todayISO);
+  const [method, setMethod] = useState<"Tunai" | "Transfer">("Tunai");
   const [note, setNote] = useState("");
+  const [addError, setAddError] = useState<string | null>(null);
 
-  // Filter daftar transaksi
-  const [search, setSearch] = useState("");
-  const [dateFrom, setDateFrom] = useState("");
-  const [dateTo, setDateTo] = useState("");
-
-  // Modal koreksi (edit) transaksi
+  // Dialog Ubah Pembayaran
   const [editingPayment, setEditingPayment] = useState<Payment | null>(null);
   const [editStudentId, setEditStudentId] = useState("");
   const [editAmount, setEditAmount] = useState("");
   const [editPaidAt, setEditPaidAt] = useState("");
   const [editNote, setEditNote] = useState("");
+  const [editError, setEditError] = useState<string | null>(null);
 
-  // Modal konfirmasi hapus transaksi
+  // Dialog Hapus Pembayaran
   const [deletingPayment, setDeletingPayment] = useState<Payment | null>(null);
 
-  const [feedback, setFeedback] = useState<{
-    type: "success" | "error";
+  // Toast
+  const [toast, setToast] = useState<{
+    isOpen: boolean;
     message: string;
-  } | null>(null);
+    variant: "success" | "error";
+  }>({
+    isOpen: false,
+    message: "",
+    variant: "success",
+  });
 
   const [isPending, startTransition] = useTransition();
 
-  const filteredPayments = initialPayments.filter((p) => {
-    const q = search.trim().toLowerCase();
-    const matchQuery =
-      !q ||
-      (p.student?.full_name || "").toLowerCase().includes(q) ||
-      (p.student?.nim || "").toLowerCase().includes(q) ||
-      (p.note || "").toLowerCase().includes(q);
+  const studentMap = useMemo(() => {
+    const map = new Map<string, Student>();
+    for (const s of students) {
+      map.set(s.id, s);
+    }
+    return map;
+  }, [students]);
 
-    const matchFrom = !dateFrom || p.paid_at >= dateFrom;
-    const matchTo = !dateTo || p.paid_at <= dateTo;
+  function getStudentName(p: Payment): string {
+    return (
+      p.student?.full_name ||
+      studentMap.get(p.student_id)?.full_name ||
+      "Mahasiswa"
+    );
+  }
 
-    return matchQuery && matchFrom && matchTo;
-  });
+  function getStudentNim(p: Payment): string {
+    return p.student?.nim || studentMap.get(p.student_id)?.nim || "-";
+  }
 
-  const totalFilteredAmount = filteredPayments.reduce(
-    (sum, p) => sum + p.amount,
-    0
+  const activeStudents = useMemo(
+    () =>
+      students
+        .filter((s) => s.is_active)
+        .sort((a, b) => a.full_name.localeCompare(b.full_name, "id")),
+    [students]
   );
 
-  function handleAddPayment(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setFeedback(null);
+  const periodBounds = useMemo(() => {
+    const weekRange = getPeriodBounds("week", todayISO);
+    const monthRange = getPeriodBounds("month", todayISO);
+    return {
+      weekStart: weekRange.startDate,
+      weekEnd: weekRange.endDate,
+      monthStart: monthRange.startDate,
+      monthEnd: monthRange.endDate,
+    };
+  }, [todayISO]);
+
+  const counts = useMemo(() => {
+    const monthCount = initialPayments.filter(
+      (p) =>
+        p.paid_at >= periodBounds.monthStart &&
+        p.paid_at <= periodBounds.monthEnd
+    ).length;
+    const weekCount = initialPayments.filter(
+      (p) =>
+        p.paid_at >= periodBounds.weekStart &&
+        p.paid_at <= periodBounds.weekEnd
+    ).length;
+    return {
+      allCount: initialPayments.length,
+      monthCount,
+      weekCount,
+    };
+  }, [initialPayments, periodBounds]);
+
+  const filteredPayments = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return initialPayments.filter((p) => {
+      const sName = (
+        p.student?.full_name ||
+        studentMap.get(p.student_id)?.full_name ||
+        ""
+      ).toLowerCase();
+      const sNim = (
+        p.student?.nim ||
+        studentMap.get(p.student_id)?.nim ||
+        ""
+      ).toLowerCase();
+      const matchQuery =
+        !q ||
+        sName.includes(q) ||
+        sNim.includes(q) ||
+        (p.note || "").toLowerCase().includes(q);
+      if (!matchQuery) return false;
+
+      if (periodFilter === "MONTH") {
+        return (
+          p.paid_at >= periodBounds.monthStart &&
+          p.paid_at <= periodBounds.monthEnd
+        );
+      }
+      if (periodFilter === "WEEK") {
+        return (
+          p.paid_at >= periodBounds.weekStart &&
+          p.paid_at <= periodBounds.weekEnd
+        );
+      }
+      return true;
+    });
+  }, [initialPayments, search, periodFilter, periodBounds, studentMap]);
+
+  function openAddDialog() {
+    setStudentId(activeStudents[0]?.id || "");
+    setAmount(String(weeklyAmount));
+    setPaidAt(todayISO);
+    setMethod("Tunai");
+    setNote("");
+    setAddError(null);
+    setIsAddOpen(true);
+  }
+
+  function handleCreatePayment() {
+    setAddError(null);
+    if (!studentId) {
+      setAddError("Pilih mahasiswa terlebih dahulu.");
+      return;
+    }
+
+    const combinedNote = note.trim()
+      ? `${note.trim()} (${method})`
+      : `Kas (${method})`;
 
     const formData = new FormData();
     formData.set("student_id", studentId);
     formData.set("amount", amount);
     formData.set("paid_at", paidAt);
-    formData.set("note", note);
+    formData.set("note", combinedNote);
 
     startTransition(async () => {
       const res = await createPaymentAction(formData);
       if (!res.success) {
-        setFeedback({
-          type: "error",
-          message: res.error || "Gagal mencatat pembayaran.",
-        });
+        setAddError(res.error || "Gagal mencatat pembayaran.");
         return;
       }
-      setNote("");
-      setFeedback({
-        type: "success",
-        message: "Pembayaran kas berhasil dicatat.",
+      setIsAddOpen(false);
+      setToast({
+        isOpen: true,
+        message: COPY.admin.paymentRecordedToast,
+        variant: "success",
       });
     });
   }
 
-  function openEditModal(payment: Payment) {
+  function openEditDialog(payment: Payment) {
     setEditingPayment(payment);
     setEditStudentId(payment.student_id);
     setEditAmount(String(payment.amount));
     setEditPaidAt(payment.paid_at);
     setEditNote(payment.note || "");
-    setFeedback(null);
+    setEditError(null);
   }
 
-  function handleConfirmEdit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  function handleUpdatePayment() {
     if (!editingPayment) return;
+    setEditError(null);
 
     const formData = new FormData();
     formData.set("id", editingPayment.id);
     formData.set("student_id", editStudentId);
     formData.set("amount", editAmount);
     formData.set("paid_at", editPaidAt);
-    formData.set("note", editNote);
+    formData.set("note", editNote.trim());
 
     startTransition(async () => {
       const res = await updatePaymentAction(formData);
       if (!res.success) {
-        setFeedback({
-          type: "error",
-          message: res.error || "Gagal memperbarui transaksi.",
-        });
+        setEditError(res.error || "Gagal memperbarui pembayaran.");
         return;
       }
       setEditingPayment(null);
-      setFeedback({
-        type: "success",
-        message: "Transaksi berhasil dikoreksi.",
+      setToast({
+        isOpen: true,
+        message: COPY.admin.paymentRecordedToast,
+        variant: "success",
       });
     });
   }
 
   function handleConfirmDelete() {
     if (!deletingPayment) return;
+
     const formData = new FormData();
     formData.set("id", deletingPayment.id);
 
     startTransition(async () => {
       const res = await deletePaymentAction(formData);
       if (!res.success) {
-        setFeedback({
-          type: "error",
-          message: res.error || "Gagal menghapus transaksi.",
+        setDeletingPayment(null);
+        setToast({
+          isOpen: true,
+          message: res.error || "Gagal menghapus pembayaran.",
+          variant: "error",
         });
         return;
       }
       setDeletingPayment(null);
-      setFeedback({
-        type: "success",
-        message: "Transaksi berhasil dihapus.",
+      setToast({
+        isOpen: true,
+        message: "Pembayaran telah dihapus.",
+        variant: "success",
       });
     });
   }
 
+  const filterPills: Array<{ id: PeriodFilter; label: string }> = [
+    { id: "ALL", label: `Semua (${counts.allCount})` },
+    { id: "MONTH", label: `Bulan ini (${counts.monthCount})` },
+    { id: "WEEK", label: `Minggu ini (${counts.weekCount})` },
+  ];
+
   return (
     <div className="space-y-6">
-      {isPending && <Loader overlay label="Menyimpan data pembayaran..." />}
-      {feedback && (
-        <div
-          role="status"
-          className={`flex items-center justify-between rounded-xl border px-4 py-3 text-sm font-medium ${
-            feedback.type === "success"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-              : "border-rose-200 bg-rose-50 text-rose-800"
-          }`}
-        >
-          <span>{feedback.message}</span>
-          <button
+      {/* Header Row */}
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl md:text-[30px] md:leading-[38px] font-semibold tracking-tight text-neutral-900">
+            {COPY.admin.navPayments}
+          </h1>
+          <p className="hidden sm:block mt-1 text-sm text-neutral-500">
+            Riwayat {counts.allCount} transaksi kas kelas
+          </p>
+        </div>
+
+        <span className="sm:hidden text-sm font-medium text-neutral-500">
+          {counts.allCount} trx
+        </span>
+
+        <div className="hidden sm:flex items-center gap-2.5">
+          <Button
             type="button"
-            onClick={() => setFeedback(null)}
-            className="ml-3 rounded p-1 hover:bg-black/5"
-            aria-label="Tutup pesan"
+            variant="primary"
+            size="md"
+            leftIcon={<Plus className="h-4 w-4" />}
+            onClick={openAddDialog}
           >
-            <X className="h-4 w-4" />
-          </button>
+            {COPY.admin.recordPaymentButton}
+          </Button>
         </div>
-      )}
+      </div>
 
-      {/* Form Catat Pembayaran Baru */}
-      <form
-        onSubmit={handleAddPayment}
-        className="neu-card p-6"
+      {/* Search & Filter Row */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="w-full sm:w-[320px]">
+          <Input
+            type="search"
+            placeholder="Cari mahasiswa..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            leftIcon={<Search className="h-4 w-4" />}
+            aria-label="Cari transaksi mahasiswa"
+          />
+        </div>
+
+        <div
+          role="tablist"
+          aria-label="Filter periode pembayaran"
+          className="flex flex-wrap items-center gap-2"
+        >
+          {filterPills.map((pill) => {
+            const isActive = periodFilter === pill.id;
+            return (
+              <button
+                key={pill.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setPeriodFilter(pill.id)}
+                className={`inline-flex items-center justify-center rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                  isActive
+                    ? "bg-brand-600 text-neutral-0"
+                    : "border border-neutral-200 bg-neutral-0 text-neutral-700 hover:bg-neutral-25"
+                }`}
+              >
+                {pill.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Desktop & Tablet Table */}
+      <div className="hidden sm:block rounded-lg border border-neutral-200 bg-neutral-0 overflow-hidden">
+        <Table>
+          <TableHeader>
+            <TableRow className="hover:bg-neutral-25">
+              <TableHead>ID / Tanggal</TableHead>
+              <TableHead>Nama Mahasiswa</TableHead>
+              <TableHead>Metode</TableHead>
+              <TableHead isNumeric>Nominal</TableHead>
+              <TableHead className="text-right">Aksi</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {filteredPayments.length > 0 ? (
+              filteredPayments.map((payment, idx) => {
+                const payMethod = getPaymentMethod(payment.note);
+                const isTransfer = payMethod === "Transfer";
+                return (
+                  <TableRow key={payment.id}>
+                    <TableCell className="text-neutral-500 font-normal">
+                      <span className="font-medium text-neutral-700">
+                        {formatTrxId(idx, filteredPayments.length)}
+                      </span>
+                      <span className="ml-2 text-xs text-neutral-500">
+                        {formatShortDateID(payment.paid_at)}
+                      </span>
+                    </TableCell>
+                    <TableCell className="font-semibold text-neutral-900">
+                      {getStudentName(payment)}
+                    </TableCell>
+                    <TableCell>
+                      <span
+                        className={`inline-flex h-7 items-center rounded-full border px-2.5 text-xs font-medium ${
+                          isTransfer
+                            ? "border-success-200 bg-success-50 text-success-700"
+                            : "border-warning-200 bg-warning-50 text-warning-700"
+                        }`}
+                      >
+                        {payMethod}
+                      </span>
+                    </TableCell>
+                    <TableCell isNumeric>
+                      {formatRupiah(payment.amount)}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="inline-flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => openEditDialog(payment)}
+                          className="text-sm font-medium text-brand-600 hover:text-brand-700 cursor-pointer"
+                        >
+                          Ubah
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeletingPayment(payment)}
+                          className="text-sm font-medium text-danger-700 hover:underline cursor-pointer"
+                        >
+                          {COPY.admin.actionDelete}
+                        </button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                );
+              })
+            ) : (
+              <TableRow>
+                <TableCell
+                  colSpan={5}
+                  className="py-10 text-center text-sm text-neutral-500"
+                >
+                  {COPY.admin.emptyDashboard}
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </div>
+
+      {/* Mobile List View */}
+      <div className="sm:hidden rounded-lg border border-neutral-200 bg-neutral-0 divide-y divide-neutral-200">
+        {filteredPayments.length > 0 ? (
+          filteredPayments.map((payment) => {
+            const payMethod = getPaymentMethod(payment.note);
+            const isTransfer = payMethod === "Transfer";
+            return (
+              <div
+                key={payment.id}
+                className="flex flex-col gap-2 p-4 hover:bg-neutral-25 transition-colors"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-base font-semibold text-neutral-900">
+                    {getStudentName(payment)}
+                  </span>
+                  <span
+                    className={`inline-flex h-6 items-center rounded-full border px-2.5 text-xs font-medium ${
+                      isTransfer
+                        ? "border-success-200 bg-success-50 text-success-700"
+                        : "border-warning-200 bg-warning-50 text-warning-700"
+                    }`}
+                  >
+                    {payMethod}
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-neutral-500">
+                    {formatShortDateID(payment.paid_at)}
+                  </span>
+                  <div className="flex items-center gap-3">
+                    <span
+                      className={`num font-semibold ${
+                        isTransfer ? "text-success-700" : "text-neutral-900"
+                      }`}
+                    >
+                      {formatRupiah(payment.amount)}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setDeletingPayment(payment)}
+                      className="text-xs font-medium text-danger-700 hover:underline cursor-pointer"
+                    >
+                      {COPY.admin.actionDelete}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })
+        ) : (
+          <div className="p-8 text-center text-sm text-neutral-500">
+            {COPY.admin.emptyDashboard}
+          </div>
+        )}
+      </div>
+
+      {/* Mobile Floating Action Button (FAB) */}
+      <button
+        type="button"
+        onClick={openAddDialog}
+        className="fixed bottom-20 right-4 z-30 inline-flex h-12 items-center gap-1.5 rounded-full bg-brand-600 px-5 text-sm font-semibold text-neutral-0 shadow-elevated hover:bg-brand-700 active:bg-brand-800 sm:hidden cursor-pointer"
       >
-        <div className="mb-4 flex items-center gap-2">
-          <PlusCircle className="h-5 w-5 text-indigo-600" />
-          <h2 className="text-base font-bold text-slate-900">
-            Input Pembayaran Kas Baru
-          </h2>
-        </div>
+        <Plus className="h-4 w-4" aria-hidden="true" />
+        <span>{COPY.admin.recordPaymentButton}</span>
+      </button>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
-          <div className="md:col-span-4">
-            <label
-              htmlFor="pay-student"
-              className="block text-xs font-semibold text-slate-700"
+      {/* Dialog Catat Pembayaran Baru */}
+      <Dialog
+        isOpen={isAddOpen}
+        onClose={() => setIsAddOpen(false)}
+        title={COPY.admin.recordPaymentButton}
+        description="Pilih mahasiswa, nominal setoran, dan tanggal pembayaran."
+        primaryAction={{
+          label: COPY.admin.recordPaymentButton,
+          onClick: handleCreatePayment,
+          isLoading: isPending,
+        }}
+        secondaryAction={{
+          label: COPY.admin.actionCancel,
+          onClick: () => setIsAddOpen(false),
+        }}
+      >
+        <div className="space-y-4">
+          {addError && (
+            <div
+              role="alert"
+              className="rounded-md border border-danger-200 bg-danger-50 px-3.5 py-2.5 text-xs font-medium text-danger-700"
             >
-              Pilih Mahasiswa
+              {addError}
+            </div>
+          )}
+
+          <div className="flex flex-col gap-1.5">
+            <label
+              htmlFor="select-student-payment"
+              className="text-sm font-medium text-neutral-900"
+            >
+              Mahasiswa
             </label>
             <select
-              id="pay-student"
-              required
+              id="select-student-payment"
               value={studentId}
               onChange={(e) => setStudentId(e.target.value)}
               disabled={isPending}
-              className="neu-inset mt-1.5 w-full px-3.5 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+              className="h-11 w-full rounded-md border border-neutral-450 bg-neutral-0 px-3.5 text-sm text-neutral-900 focus:border-brand-600 focus:outline-none focus:ring-3 focus:ring-brand-100"
             >
               {activeStudents.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.nim} — {s.full_name}
+                  {s.full_name} (NIM {s.nim})
                 </option>
               ))}
             </select>
           </div>
 
-          <div className="md:col-span-3">
-            <label
-              htmlFor="pay-amount"
-              className="block text-xs font-bold text-slate-700"
-            >
-              Nominal (Rp)
-            </label>
-            <input
-              id="pay-amount"
+          <div>
+            <Input
+              label="Nominal pembayaran (Rp)"
               type="number"
               min={500}
               step={500}
-              required
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               disabled={isPending}
-              className="neu-inset mt-1.5 w-full px-3.5 py-2.5 font-mono text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+              required
             />
             <div className="mt-2 flex flex-wrap gap-1.5">
-              {[1, 2, 3, 4].map((weeks) => {
-                const preset = weeklyAmount * weeks;
-                const isSelected = Number(amount) === preset;
+              {[1, 2, 4].map((weeks) => {
+                const presetVal = weeks * weeklyAmount;
                 return (
                   <button
                     key={weeks}
                     type="button"
-                    onClick={() => setAmount(String(preset))}
-                    className={`rounded-lg px-2 py-1 text-[11px] font-extrabold transition ${
-                      isSelected
-                        ? "bg-indigo-600 text-white shadow-xs"
-                        : "neu-card-sm text-slate-700 hover:text-indigo-600"
-                    }`}
+                    onClick={() => setAmount(String(presetVal))}
+                    className="rounded-sm border border-neutral-200 bg-neutral-25 px-2.5 py-1 text-xs font-medium text-neutral-700 hover:border-brand-600 hover:text-brand-700 cursor-pointer"
                   >
-                    {weeks} mgg ({formatRupiah(preset)})
+                    {weeks} Minggu ({formatRupiah(presetVal)})
                   </button>
                 );
               })}
             </div>
           </div>
 
-          <div className="md:col-span-2">
-            <label
-              htmlFor="pay-date"
-              className="block text-xs font-bold text-slate-700"
-            >
-              Tanggal Bayar
-            </label>
-            <input
-              id="pay-date"
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <Input
+              label="Tanggal bayar"
               type="date"
-              required
               value={paidAt}
               onChange={(e) => setPaidAt(e.target.value)}
               disabled={isPending}
-              className="neu-inset mt-1.5 w-full px-3 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+              required
             />
-          </div>
 
-          <div className="md:col-span-3">
-            <label
-              htmlFor="pay-note"
-              className="block text-xs font-bold text-slate-700"
-            >
-              Catatan (Opsional)
-            </label>
-            <input
-              id="pay-note"
-              type="text"
-              placeholder="Contoh: Kas Minggu 1 (Tunai)"
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              disabled={isPending}
-              className="neu-inset mt-1.5 w-full px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
-            />
-          </div>
-        </div>
-
-        <div className="mt-5 flex justify-end">
-          <button
-            type="submit"
-            disabled={isPending}
-            className="rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-3 text-sm font-extrabold text-white shadow-lg shadow-indigo-600/25 transition hover:from-indigo-700 hover:to-violet-700 disabled:opacity-60"
-          >
-            {isPending ? "Menyimpan..." : "Catat Pembayaran Sekarang"}
-          </button>
-        </div>
-      </form>
-
-      {/* Tabel Riwayat Transaksi */}
-      <div className="neu-card overflow-hidden">
-        <div className="flex flex-col justify-between gap-4 border-b border-slate-100 p-5 lg:flex-row lg:items-center">
-          <div>
-            <h2 className="text-base font-bold text-slate-900">
-              Daftar Transaksi ({filteredPayments.length} transaksi · Total{" "}
-              <span className="text-emerald-700">
-                {formatRupiah(totalFilteredAmount)}
-              </span>
-              )
-            </h2>
-            <p className="text-xs text-slate-500">
-              Koreksi atau penghapusan transaksi memerlukan konfirmasi.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative">
-              <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-slate-400" />
-              <input
-                type="search"
-                placeholder="Cari nama, NIM, catatan..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="rounded-xl border border-slate-300 py-1.5 pr-3 pl-9 text-xs sm:text-sm"
-              />
-            </div>
-
-            <div className="flex items-center gap-1.5 text-xs text-slate-600">
-              <span>Dari:</span>
-              <input
-                type="date"
-                aria-label="Filter dari tanggal"
-                value={dateFrom}
-                onChange={(e) => setDateFrom(e.target.value)}
-                className="rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs"
-              />
-              <span>s/d</span>
-              <input
-                type="date"
-                aria-label="Filter sampai tanggal"
-                value={dateTo}
-                onChange={(e) => setDateTo(e.target.value)}
-                className="rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs"
-              />
-              {(dateFrom || dateTo) && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setDateFrom("");
-                    setDateTo("");
-                  }}
-                  className="rounded-lg bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-200"
-                >
-                  Reset
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-xs font-bold uppercase text-slate-600">
-              <tr>
-                <th className="px-5 py-3">Tanggal</th>
-                <th className="px-5 py-3">NIM</th>
-                <th className="px-5 py-3">Nama Mahasiswa</th>
-                <th className="px-5 py-3">Catatan</th>
-                <th className="px-5 py-3 text-right">Nominal</th>
-                <th className="px-5 py-3 text-right">Aksi</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {filteredPayments.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={6}
-                    className="px-5 py-8 text-center text-sm text-slate-500"
-                  >
-                    Belum ada transaksi pembayaran pada filter ini.
-                  </td>
-                </tr>
-              ) : (
-                filteredPayments.map((payment) => (
-                  <tr key={payment.id} className="hover:bg-slate-50/80">
-                    <td className="px-5 py-3 whitespace-nowrap text-slate-700">
-                      {formatDateID(payment.paid_at)}
-                    </td>
-                    <td className="px-5 py-3 font-mono text-xs font-semibold text-slate-700">
-                      {payment.student?.nim || "-"}
-                    </td>
-                    <td className="px-5 py-3 font-semibold text-slate-900">
-                      {payment.student?.full_name || "Mahasiswa"}
-                    </td>
-                    <td className="px-5 py-3 text-xs text-slate-500">
-                      {payment.note || "-"}
-                    </td>
-                    <td className="px-5 py-3 text-right font-mono font-bold text-emerald-700">
-                      {formatRupiah(payment.amount)}
-                    </td>
-                    <td className="px-5 py-3 text-right">
-                      <div className="inline-flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => openEditModal(payment)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100"
-                        >
-                          <Edit3 className="h-3.5 w-3.5" />
-                          Koreksi
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setDeletingPayment(payment)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                          Hapus
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Dialog Konfirmasi Koreksi Transaksi */}
-      {editingPayment && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="edit-payment-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
-        >
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
-            <div className="mb-4 flex items-center justify-between">
-              <h3
-                id="edit-payment-title"
-                className="text-base font-bold text-slate-900"
+            <div className="flex flex-col gap-1.5">
+              <label
+                htmlFor="select-method-payment"
+                className="text-sm font-medium text-neutral-900"
               >
-                Konfirmasi Koreksi Pembayaran
-              </h3>
-              <button
-                type="button"
-                onClick={() => setEditingPayment(null)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleConfirmEdit} className="space-y-4">
-              <div>
-                <label
-                  htmlFor="edit-pay-student"
-                  className="block text-xs font-semibold text-slate-700"
-                >
-                  Mahasiswa
-                </label>
-                <select
-                  id="edit-pay-student"
-                  required
-                  value={editStudentId}
-                  onChange={(e) => setEditStudentId(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm"
-                >
-                  {students.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.nim} — {s.full_name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="edit-pay-amount"
-                  className="block text-xs font-semibold text-slate-700"
-                >
-                  Nominal (Rp)
-                </label>
-                <input
-                  id="edit-pay-amount"
-                  type="number"
-                  min={500}
-                  step={500}
-                  required
-                  value={editAmount}
-                  onChange={(e) => setEditAmount(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 font-mono text-sm"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="edit-pay-date"
-                  className="block text-xs font-semibold text-slate-700"
-                >
-                  Tanggal Bayar
-                </label>
-                <input
-                  id="edit-pay-date"
-                  type="date"
-                  required
-                  value={editPaidAt}
-                  onChange={(e) => setEditPaidAt(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="edit-pay-note"
-                  className="block text-xs font-semibold text-slate-700"
-                >
-                  Catatan
-                </label>
-                <input
-                  id="edit-pay-note"
-                  type="text"
-                  value={editNote}
-                  onChange={(e) => setEditNote(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-                />
-              </div>
-
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setEditingPayment(null)}
-                  className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={isPending}
-                  className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 disabled:opacity-60"
-                >
-                  Simpan Koreksi
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* Dialog Konfirmasi Hapus Transaksi */}
-      {deletingPayment && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="delete-payment-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
-        >
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
-            <div className="flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-600">
-                <AlertTriangle className="h-5 w-5" />
-              </div>
-              <div>
-                <h3
-                  id="delete-payment-title"
-                  className="text-base font-bold text-slate-900"
-                >
-                  Hapus Transaksi Pembayaran?
-                </h3>
-                <p className="mt-1 text-xs text-slate-600">
-                  Anda akan menghapus pembayaran sebesar{" "}
-                  <strong>{formatRupiah(deletingPayment.amount)}</strong> atas
-                  nama{" "}
-                  <strong>
-                    {deletingPayment.student?.full_name || "Mahasiswa"}
-                  </strong>{" "}
-                  pada tanggal{" "}
-                  <strong>{formatDateID(deletingPayment.paid_at)}</strong>.
-                  Tindakan ini akan memperbarui status tunggakan mahasiswa.
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-6 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setDeletingPayment(null)}
-                className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
-              >
-                Batal
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmDelete}
+                Metode
+              </label>
+              <select
+                id="select-method-payment"
+                value={method}
+                onChange={(e) =>
+                  setMethod(e.target.value as "Tunai" | "Transfer")
+                }
                 disabled={isPending}
-                className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-700 disabled:opacity-60"
+                className="h-12 md:h-11 w-full rounded-md border border-neutral-450 bg-neutral-0 px-3.5 text-sm text-neutral-900 focus:border-brand-600 focus:outline-none focus:ring-3 focus:ring-brand-100"
               >
-                {isPending ? "Menghapus..." : "Ya, Hapus Transaksi"}
-              </button>
+                <option value="Tunai">Tunai</option>
+                <option value="Transfer">Transfer</option>
+              </select>
             </div>
           </div>
+
+          <Input
+            label="Catatan (opsional)"
+            placeholder="Contoh: Kas Minggu ke-1 & 2"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            disabled={isPending}
+          />
         </div>
-      )}
+      </Dialog>
+
+      {/* Dialog Ubah Pembayaran */}
+      <Dialog
+        isOpen={Boolean(editingPayment)}
+        onClose={() => setEditingPayment(null)}
+        title="Koreksi pembayaran"
+        description="Perbarui nominal, tanggal, atau catatan transaksi."
+        primaryAction={{
+          label: COPY.admin.actionSave,
+          onClick: handleUpdatePayment,
+          isLoading: isPending,
+        }}
+        secondaryAction={{
+          label: COPY.admin.actionCancel,
+          onClick: () => setEditingPayment(null),
+        }}
+      >
+        {editingPayment && (
+          <div className="space-y-4">
+            {editError && (
+              <div
+                role="alert"
+                className="rounded-md border border-danger-200 bg-danger-50 px-3.5 py-2.5 text-xs font-medium text-danger-700"
+              >
+                {editError}
+              </div>
+            )}
+
+            <div className="flex flex-col gap-1.5">
+              <label
+                htmlFor="edit-student-payment"
+                className="text-sm font-medium text-neutral-900"
+              >
+                Mahasiswa
+              </label>
+              <select
+                id="edit-student-payment"
+                value={editStudentId}
+                onChange={(e) => setEditStudentId(e.target.value)}
+                disabled={isPending}
+                className="h-11 w-full rounded-md border border-neutral-450 bg-neutral-0 px-3.5 text-sm text-neutral-900 focus:border-brand-600 focus:outline-none focus:ring-3 focus:ring-brand-100"
+              >
+                {students.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.full_name} (NIM {s.nim})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <Input
+              label="Nominal pembayaran (Rp)"
+              type="number"
+              min={500}
+              step={500}
+              value={editAmount}
+              onChange={(e) => setEditAmount(e.target.value)}
+              disabled={isPending}
+              required
+            />
+
+            <Input
+              label="Tanggal bayar"
+              type="date"
+              value={editPaidAt}
+              onChange={(e) => setEditPaidAt(e.target.value)}
+              disabled={isPending}
+              required
+            />
+
+            <Input
+              label="Catatan"
+              value={editNote}
+              onChange={(e) => setEditNote(e.target.value)}
+              disabled={isPending}
+            />
+          </div>
+        )}
+      </Dialog>
+
+      {/* Dialog Konfirmasi Hapus Pembayaran (Sesuai DESAIN.md bab 11) */}
+      <Dialog
+        isOpen={Boolean(deletingPayment)}
+        onClose={() => setDeletingPayment(null)}
+        title={COPY.admin.deletePaymentTitle}
+        description={
+          deletingPayment
+            ? COPY.admin.deletePaymentConfirm(
+                formatRupiah(deletingPayment.amount),
+                getStudentName(deletingPayment)
+              )
+            : undefined
+        }
+        primaryAction={{
+          label: COPY.admin.actionDelete,
+          variant: "destructive",
+          onClick: handleConfirmDelete,
+          isLoading: isPending,
+        }}
+        secondaryAction={{
+          label: COPY.admin.actionCancel,
+          onClick: () => setDeletingPayment(null),
+        }}
+      />
+
+      <Toast
+        isOpen={toast.isOpen}
+        onClose={() => setToast((t) => ({ ...t, isOpen: false }))}
+        message={toast.message}
+        variant={toast.variant}
+      />
     </div>
   );
 }
 
+export default PaymentsClient;

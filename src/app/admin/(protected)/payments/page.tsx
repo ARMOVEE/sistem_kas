@@ -18,24 +18,11 @@ export default async function AdminPaymentsPage() {
   const todayISO = getJakartaTodayISO();
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-extrabold text-slate-900">
-          Catat Pembayaran Kas
-        </h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Input pembayaran tunai maupun transfer, filter riwayat transaksi, dan
-          koreksi data bila diperlukan.
-        </p>
-      </div>
-
-      <PaymentsClient
-        students={students}
-        initialPayments={payments}
-        todayISO={todayISO}
-        weeklyAmount={settings.weekly_amount}
-      />
-    </div>
+    <PaymentsClient
+      students={students}
+      initialPayments={payments}
+      todayISO={todayISO}
+      weeklyAmount={settings.weekly_amount}
+    />
   );
 }
-
