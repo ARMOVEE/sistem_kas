@@ -76,17 +76,26 @@ export async function getKasSettings(): Promise<KasSettings> {
         start_date: String(data.start_date),
         class_name: data.class_name || "Kelas C3.25",
         updated_at: String(data.updated_at),
+        initial_balance: Number(data.initial_balance || 0),
+        initial_balance_note: data.initial_balance_note || null,
       };
     }
   }
 
-  return readLocalDb().settings;
+  const localSettings = readLocalDb().settings;
+  return {
+    ...localSettings,
+    initial_balance: Number(localSettings.initial_balance || 0),
+    initial_balance_note: localSettings.initial_balance_note || null,
+  };
 }
 
 export async function updateKasSettingsRepo(input: {
   weekly_amount: number;
   start_date: string;
   class_name?: string;
+  initial_balance?: number;
+  initial_balance_note?: string | null;
 }): Promise<KasSettings> {
   const now = new Date().toISOString();
   if (isSupabaseConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY) {
@@ -96,6 +105,8 @@ export async function updateKasSettingsRepo(input: {
       weekly_amount: input.weekly_amount,
       start_date: input.start_date,
       class_name: input.class_name || "Kelas C3.25",
+      initial_balance: input.initial_balance ?? 0,
+      initial_balance_note: input.initial_balance_note ?? null,
       updated_at: now,
     };
     const { data, error } = await supabase
@@ -113,6 +124,8 @@ export async function updateKasSettingsRepo(input: {
       start_date: String(data.start_date),
       class_name: data.class_name || "Kelas C3.25",
       updated_at: String(data.updated_at),
+      initial_balance: Number(data.initial_balance || 0),
+      initial_balance_note: data.initial_balance_note || null,
     };
   }
 
@@ -122,6 +135,14 @@ export async function updateKasSettingsRepo(input: {
     weekly_amount: input.weekly_amount,
     start_date: input.start_date,
     class_name: input.class_name || db.settings.class_name || "Kelas C3.25",
+    initial_balance:
+      input.initial_balance !== undefined
+        ? input.initial_balance
+        : (db.settings.initial_balance || 0),
+    initial_balance_note:
+      input.initial_balance_note !== undefined
+        ? input.initial_balance_note
+        : (db.settings.initial_balance_note || null),
     updated_at: now,
   };
   writeLocalDb(db);

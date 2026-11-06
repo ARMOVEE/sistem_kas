@@ -28,8 +28,19 @@ export function SummaryCards({ summary }: SummaryCardsProps) {
             {formatRupiah(summary.totalAllTimeBalance)}
           </p>
         </div>
-        <p className="num mt-2 truncate text-xs font-medium text-neutral-600">
-          Kas riil saat ini (Semua waktu)
+        <p
+          className="num mt-2 truncate text-xs font-medium text-neutral-600"
+          title={
+            summary.initialBalance
+              ? `Termasuk saldo awal kas ${formatRupiah(summary.initialBalance)}`
+              : undefined
+          }
+        >
+          {summary.initialBalance ? (
+            <span>Termasuk saldo awal kas</span>
+          ) : (
+            <span>Kas riil saat ini (Semua waktu)</span>
+          )}
         </p>
       </div>
 

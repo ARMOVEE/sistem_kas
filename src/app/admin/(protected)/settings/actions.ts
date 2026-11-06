@@ -15,6 +15,8 @@ export async function updateKasSettingsAction(
       weekly_amount: formData.get("weekly_amount"),
       start_date: formData.get("start_date"),
       class_name: formData.get("class_name") || "Kelas C3.25",
+      initial_balance: formData.get("initial_balance") || 0,
+      initial_balance_note: formData.get("initial_balance_note") || null,
     });
 
     if (!parsed.success) {
@@ -30,6 +32,8 @@ export async function updateKasSettingsAction(
       weekly_amount: parsed.data.weekly_amount,
       start_date: parsed.data.start_date,
       class_name: parsed.data.class_name,
+      initial_balance: parsed.data.initial_balance,
+      initial_balance_note: parsed.data.initial_balance_note,
     });
 
     revalidatePath("/admin/settings");

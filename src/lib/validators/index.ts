@@ -60,6 +60,18 @@ export const kasSettingsSchema = z.object({
     .min(2, "Nama kelas minimal 2 karakter.")
     .max(80, "Nama kelas maksimal 80 karakter.")
     .default("Kelas C3.25"),
+  initial_balance: z.coerce
+    .number()
+    .int("Saldo awal harus berupa bilangan bulat.")
+    .min(0, "Saldo awal tidak boleh bernilai negatif.")
+    .max(500_000_000, "Saldo awal terlalu besar.")
+    .default(0),
+  initial_balance_note: z
+    .string()
+    .trim()
+    .max(250, "Catatan saldo awal maksimal 250 karakter.")
+    .optional()
+    .nullable(),
 });
 
 export const adminLoginSchema = z.object({

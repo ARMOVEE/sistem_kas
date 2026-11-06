@@ -5,6 +5,8 @@ export const INITIAL_KAS_SETTINGS: KasSettings = {
   weekly_amount: 5000,
   start_date: "2026-11-02",
   class_name: "Kelas C3.25",
+  initial_balance: 463500,
+  initial_balance_note: "Saldo Pindahan Buku Kas Fisik Penutupan Oktober 2026",
   updated_at: "2026-11-02T08:00:00.000Z",
 };
 

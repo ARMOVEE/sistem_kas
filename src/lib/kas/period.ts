@@ -349,7 +349,9 @@ export function buildDashboardSummary(params: {
   );
   const netBalancePeriod = totalIncomePeriod - totalExpensePeriod;
 
-  const totalAllTimeIncome = payments.reduce((sum, p) => sum + p.amount, 0);
+  const initialBalance = settings.initial_balance || 0;
+  const totalAllTimeIncome =
+    initialBalance + payments.reduce((sum, p) => sum + p.amount, 0);
   const totalAllTimeExpense = expenses.reduce((sum, e) => sum + e.amount, 0);
   const totalAllTimeBalance = totalAllTimeIncome - totalAllTimeExpense;
 
@@ -381,6 +383,7 @@ export function buildDashboardSummary(params: {
     totalAllTimeIncome,
     totalAllTimeExpense,
     totalAllTimeBalance,
+    initialBalance,
     activeStudentCount: students.filter((s) => s.is_active).length,
     lunasCount: arrearsSummary.lunasCount,
     menunggakCount: arrearsSummary.menunggakCount,

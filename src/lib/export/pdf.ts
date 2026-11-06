@@ -18,6 +18,15 @@ export async function generatePdfReport(
   const printer = new PdfPrinter(STANDARD_FONTS);
   const cashFlowRows = buildUnifiedCashFlowRows(payload);
 
+  const totalPdfIncome = cashFlowRows.reduce(
+    (sum, r) => sum + r.incomeAmount,
+    0
+  );
+  const totalPdfExpense = cashFlowRows.reduce(
+    (sum, r) => sum + r.expenseAmount,
+    0
+  );
+
   // 1. Unified Cash Flow Table Body (Buku Kas Umum: Pemasukan & Pengeluaran)
   const unifiedBody: TableCell[][] = [
     [
@@ -107,19 +116,19 @@ export async function generatePdfReport(
       {},
       {},
       {
-        text: formatRupiah(payload.summary.totalIncomePeriod),
+        text: formatRupiah(totalPdfIncome),
         bold: true,
         alignment: "right",
         fillColor: "#F1F5F9",
       },
       {
-        text: formatRupiah(payload.summary.totalExpensePeriod),
+        text: formatRupiah(totalPdfExpense),
         bold: true,
         alignment: "right",
         fillColor: "#F1F5F9",
       },
       {
-        text: formatRupiah(payload.summary.netBalancePeriod),
+        text: formatRupiah(totalPdfIncome - totalPdfExpense),
         bold: true,
         alignment: "right",
         fillColor: "#F1F5F9",
@@ -303,6 +312,17 @@ export async function generatePdfReport(
           body: [
             [{ text: "Institusi" }, { text: "Digitech University" }],
             [{ text: "Nama Kelas" }, { text: payload.className }],
+            ...(payload.settings.initial_balance && payload.settings.initial_balance > 0
+              ? [
+                  [
+                    { text: "Saldo Awal Kas Fisik" },
+                    {
+                      text: `${formatRupiah(payload.settings.initial_balance)} (${payload.settings.initial_balance_note || "Kas Fisik"})`,
+                      bold: true,
+                    },
+                  ],
+                ]
+              : []),
             [{ text: "Periode Rekap" }, { text: payload.summary.periodLabel }],
             [
               { text: "Status Mahasiswa Aktif" },

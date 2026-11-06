@@ -38,6 +38,8 @@ export interface KasSettings {
   start_date: string; // YYYY-MM-DD
   class_name: string;
   updated_at: string;
+  initial_balance?: number; // Saldo awal kas fisik (opening balance)
+  initial_balance_note?: string | null; // Catatan asal saldo awal
 }
 
 export interface StudentStatusResult {
@@ -84,6 +86,7 @@ export interface DashboardSummary {
   totalAllTimeIncome: number;
   totalAllTimeExpense: number;
   totalAllTimeBalance: number;
+  initialBalance?: number;
   activeStudentCount: number;
   lunasCount: number;
   menunggakCount: number;

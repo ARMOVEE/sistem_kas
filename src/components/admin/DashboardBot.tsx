@@ -975,6 +975,9 @@ export function DashboardBot({
         sender: "bot",
         text:
           `Rincian saldo kas ${settings.class_name} saat ini:\n\n` +
+          (summary.initialBalance
+            ? `• Saldo awal kas fisik: ${formatRupiah(summary.initialBalance)}\n`
+            : "") +
           `• Total pemasukan kas: ${formatRupiah(summary.totalAllTimeIncome)}\n` +
           `• Total pengeluaran kas: ${formatRupiah(summary.totalAllTimeExpense)}\n` +
           `• Sisa saldo kas bersih: ${formatRupiah(summary.totalAllTimeBalance)}\n\n` +

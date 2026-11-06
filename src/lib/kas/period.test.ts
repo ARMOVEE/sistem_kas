@@ -96,5 +96,10 @@ describe("computeArrearsList & buildDashboardSummary (Seed Data C3.25)", () => {
     expect(summary.totalIncomePeriod).toBe(
       INITIAL_PAYMENTS_C325.reduce((sum, p) => sum + p.amount, 0)
     );
+    expect(summary.totalAllTimeBalance).toBe(
+      (INITIAL_KAS_SETTINGS.initial_balance || 0) +
+        INITIAL_PAYMENTS_C325.reduce((sum, p) => sum + p.amount, 0)
+    );
+    expect(summary.initialBalance).toBe(INITIAL_KAS_SETTINGS.initial_balance);
   });
 });

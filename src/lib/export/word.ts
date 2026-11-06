@@ -138,6 +138,19 @@ export async function generateWordReport(
         createCell(payload.className),
       ],
     }),
+    ...(payload.settings.initial_balance && payload.settings.initial_balance > 0
+      ? [
+          new TableRow({
+            children: [
+              createCell("Saldo Awal Kas Fisik", { bold: true }),
+              createCell(
+                `${formatRupiah(payload.settings.initial_balance)} (${payload.settings.initial_balance_note || "Kas Fisik"})`,
+                { bold: true }
+              ),
+            ],
+          }),
+        ]
+      : []),
     new TableRow({
       children: [
         createCell("Periode Laporan", { bold: true }),
@@ -232,6 +245,15 @@ export async function generateWordReport(
           }),
         ];
 
+  const totalWordIncome = cashFlowRows.reduce(
+    (sum, r) => sum + r.incomeAmount,
+    0
+  );
+  const totalWordExpense = cashFlowRows.reduce(
+    (sum, r) => sum + r.expenseAmount,
+    0
+  );
+
   // Subtotal Row
   const subtotalRow = new TableRow({
     children: [
@@ -241,17 +263,17 @@ export async function generateWordReport(
         columnSpan: 3,
         fillColor: "F1F5F9",
       }),
-      createCell(formatRupiah(payload.summary.totalIncomePeriod), {
+      createCell(formatRupiah(totalWordIncome), {
         bold: true,
         align: AlignmentType.RIGHT,
         fillColor: "F1F5F9",
       }),
-      createCell(formatRupiah(payload.summary.totalExpensePeriod), {
+      createCell(formatRupiah(totalWordExpense), {
         bold: true,
         align: AlignmentType.RIGHT,
         fillColor: "F1F5F9",
       }),
-      createCell(formatRupiah(payload.summary.netBalancePeriod), {
+      createCell(formatRupiah(totalWordIncome - totalWordExpense), {
         bold: true,
         align: AlignmentType.RIGHT,
         fillColor: "F1F5F9",

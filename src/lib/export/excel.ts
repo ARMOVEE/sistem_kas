@@ -60,6 +60,16 @@ export async function generateExcelReport(
     fgColor: { argb: "FF012061" },
   };
 
+  if (payload.settings.initial_balance && payload.settings.initial_balance > 0) {
+    const rInitial = summarySheet.addRow([
+      "Saldo Awal Kas Fisik",
+      payload.settings.initial_balance,
+    ]);
+    rInitial.getCell(1).font = { bold: true };
+    rInitial.getCell(2).numFmt = currencyFormat;
+    rInitial.getCell(2).font = { bold: true };
+  }
+
   const rIncome = summarySheet.addRow([
     "Total Pemasukan Kas Periode",
     payload.summary.totalIncomePeriod,
@@ -166,6 +176,14 @@ export async function generateExcelReport(
   });
 
   const lastBkuRow = Math.max(2, cashFlowRows.length + 1);
+  const totalBkuIncome = cashFlowRows.reduce(
+    (sum, r) => sum + r.incomeAmount,
+    0
+  );
+  const totalBkuExpense = cashFlowRows.reduce(
+    (sum, r) => sum + r.expenseAmount,
+    0
+  );
 
   // Subtotal Row
   const totalBkuRow = bkuSheet.addRow({
@@ -177,21 +195,21 @@ export async function generateExcelReport(
       cashFlowRows.length > 0
         ? {
             formula: `SUM(E2:E${lastBkuRow})`,
-            result: payload.summary.totalIncomePeriod,
+            result: totalBkuIncome,
           }
         : 0,
     expense:
       cashFlowRows.length > 0
         ? {
             formula: `SUM(F2:F${lastBkuRow})`,
-            result: payload.summary.totalExpensePeriod,
+            result: totalBkuExpense,
           }
         : 0,
     balance:
       cashFlowRows.length > 0
         ? {
             formula: `E${lastBkuRow + 1}-F${lastBkuRow + 1}`,
-            result: payload.summary.netBalancePeriod,
+            result: totalBkuIncome - totalBkuExpense,
           }
         : 0,
   });

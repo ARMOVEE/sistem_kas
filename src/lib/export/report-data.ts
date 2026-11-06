@@ -50,6 +50,22 @@ export function buildUnifiedCashFlowRows(
 
   const rawEntries: RawEntry[] = [];
 
+  const initialBalance = payload.settings.initial_balance || 0;
+  if (initialBalance > 0) {
+    const startDate = payload.settings.start_date || payload.summary.startDate;
+    rawEntries.push({
+      sortKey: new Date(startDate).getTime() - 1000 || 0,
+      date: startDate,
+      type: "income",
+      description: "Saldo Awal Kas (Pindahan Kas Fisik)",
+      categoryOrNote:
+        payload.settings.initial_balance_note ||
+        "Saldo Penutupan Kas Fisik",
+      incomeAmount: initialBalance,
+      expenseAmount: 0,
+    });
+  }
+
   for (const tx of payload.summary.recentTransactions) {
     const studentName = tx.student?.full_name || "Mahasiswa";
     const nim = tx.student?.nim ? ` (${tx.student.nim})` : "";

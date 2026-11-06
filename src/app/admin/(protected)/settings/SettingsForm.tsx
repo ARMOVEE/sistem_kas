@@ -22,6 +22,12 @@ export function SettingsForm({
   );
   const [startDate, setStartDate] = useState(initialSettings.start_date);
   const [className, setClassName] = useState(initialSettings.class_name);
+  const [initialBalance, setInitialBalance] = useState(
+    String(initialSettings.initial_balance || 0)
+  );
+  const [initialBalanceNote, setInitialBalanceNote] = useState(
+    initialSettings.initial_balance_note || ""
+  );
   const [campusName, setCampusName] = useState("Digitech University");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -31,6 +37,8 @@ export function SettingsForm({
     setWeeklyAmount(String(initialSettings.weekly_amount));
     setStartDate(initialSettings.start_date);
     setClassName(initialSettings.class_name);
+    setInitialBalance(String(initialSettings.initial_balance || 0));
+    setInitialBalanceNote(initialSettings.initial_balance_note || "");
     setCampusName("Digitech University");
     setErrorMessage(null);
   }
@@ -43,6 +51,8 @@ export function SettingsForm({
     formData.set("class_name", className);
     formData.set("weekly_amount", weeklyAmount);
     formData.set("start_date", startDate);
+    formData.set("initial_balance", initialBalance);
+    formData.set("initial_balance_note", initialBalanceNote);
 
     startTransition(async () => {
       const res = await updateKasSettingsAction(formData);
@@ -143,6 +153,54 @@ export function SettingsForm({
             disabled={isPending}
             className="mt-1.5 h-11 w-full rounded-md border border-neutral-300 bg-neutral-0 px-3.5 text-base text-neutral-900 focus:border-brand-600 focus:ring-3 focus:ring-brand-100 focus:outline-none disabled:bg-neutral-100 disabled:text-neutral-400"
           />
+        </div>
+
+        {/* 5. Saldo awal kas fisik (Opening balance) */}
+        <div className="rounded-lg border border-brand-200 bg-brand-25/50 p-4 sm:p-5 space-y-4">
+          <div>
+            <label
+              htmlFor="setting-initial-balance"
+              className="block text-sm font-semibold text-brand-900"
+            >
+              Saldo awal kas fisik (Opening balance)
+            </label>
+            <input
+              id="setting-initial-balance"
+              type="number"
+              min={0}
+              step={500}
+              required
+              value={initialBalance}
+              onChange={(e) => setInitialBalance(e.target.value)}
+              disabled={isPending}
+              className="num mt-1.5 h-11 w-full rounded-md border border-neutral-300 bg-neutral-0 px-3.5 text-base text-neutral-900 focus:border-brand-600 focus:ring-3 focus:ring-brand-100 focus:outline-none disabled:bg-neutral-100 disabled:text-neutral-400"
+            />
+            <p className="mt-1.5 text-xs text-neutral-600">
+              Uang kas yang sudah terkumpul dari buku kas fisik / penutupan periode sebelumnya (terbaca saat ini:{" "}
+              <strong className="text-brand-700">{formatRupiah(Number(initialBalance) || 0)}</strong>).
+            </p>
+          </div>
+
+          <div>
+            <label
+              htmlFor="setting-initial-balance-note"
+              className="block text-xs font-semibold text-neutral-700"
+            >
+              Catatan asal saldo awal
+            </label>
+            <input
+              id="setting-initial-balance-note"
+              type="text"
+              placeholder="Contoh: Saldo Pindahan Buku Kas Fisik Penutupan Oktober 2026"
+              value={initialBalanceNote}
+              onChange={(e) => setInitialBalanceNote(e.target.value)}
+              disabled={isPending}
+              className="mt-1.5 h-10 w-full rounded-md border border-neutral-300 bg-neutral-0 px-3.5 text-sm text-neutral-900 focus:border-brand-600 focus:ring-3 focus:ring-brand-100 focus:outline-none disabled:bg-neutral-100 disabled:text-neutral-400"
+            />
+            <p className="mt-1 text-[11px] text-neutral-500">
+              Keterangan sumber uang ini untuk ditampilkan pada laporan buku kas umum.
+            </p>
+          </div>
         </div>
 
         {errorMessage && (
