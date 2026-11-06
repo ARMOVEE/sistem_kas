@@ -11,9 +11,7 @@ import {
 } from "@/lib/supabase/repository";
 import { calculateStatus } from "@/lib/kas/calculateStatus";
 import { CheckStatusActionResponse } from "@/components/public/StatusForm";
-
-const GENERIC_NOT_FOUND_MESSAGE =
-  "Data tidak ditemukan, periksa kembali nama dan NIM.";
+import { COPY } from "@/lib/copy";
 
 export async function checkStatus(
   formData: FormData
@@ -30,7 +28,8 @@ export async function checkStatus(
     if (!rate.allowed) {
       return {
         success: false,
-        error: `Terlalu banyak percobaan. Silakan tunggu ${rate.retryAfterSeconds} detik sebelum mencoba kembali.`,
+        errorCode: "RATE_LIMIT",
+        error: COPY.public.errorRateLimit,
       };
     }
 
@@ -43,10 +42,10 @@ export async function checkStatus(
     });
 
     if (!parsed.success) {
-      const firstIssue = parsed.error.issues[0]?.message;
       return {
         success: false,
-        error: firstIssue || GENERIC_NOT_FOUND_MESSAGE,
+        errorCode: "NOT_FOUND",
+        error: COPY.public.errorNotFound,
       };
     }
 
@@ -54,7 +53,8 @@ export async function checkStatus(
     if (!student) {
       return {
         success: false,
-        error: GENERIC_NOT_FOUND_MESSAGE,
+        errorCode: "NOT_FOUND",
+        error: COPY.public.errorNotFound,
       };
     }
 
@@ -64,7 +64,8 @@ export async function checkStatus(
     if (inputNormalized !== dbNormalized) {
       return {
         success: false,
-        error: GENERIC_NOT_FOUND_MESSAGE,
+        errorCode: "NOT_FOUND",
+        error: COPY.public.errorNotFound,
       };
     }
 
@@ -86,8 +87,8 @@ export async function checkStatus(
   } catch {
     return {
       success: false,
-      error: "Terjadi kesalahan pada server. Silakan coba lagi nanti.",
+      errorCode: "SERVER",
+      error: COPY.public.errorGeneral,
     };
   }
 }
-

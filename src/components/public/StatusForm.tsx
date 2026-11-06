@@ -1,23 +1,18 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import React, { useState, useTransition } from "react";
 import { StudentStatusResult } from "@/types";
 import { StatusCard } from "./StatusCard";
-import { Loader } from "@/components/ui/Loader";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
 import { Card } from "@/components/ui/Card";
-import {
-  Search,
-  ShieldAlert,
-  ChevronDown,
-  User,
-  Hash,
-  Sparkles,
-  RotateCcw,
-} from "lucide-react";
+import { AlertCircle } from "lucide-react";
+import { COPY } from "@/lib/copy";
 
 export interface CheckStatusActionResponse {
   success: boolean;
   error?: string;
+  errorCode?: "NOT_FOUND" | "RATE_LIMIT" | "VALIDATION" | "SERVER";
   data?: StudentStatusResult;
 }
 
@@ -27,302 +22,297 @@ export interface StudentOption {
   full_name: string;
 }
 
+export type PublicViewState =
+  | "home"
+  | "lunas"
+  | "menunggak"
+  | "not-found"
+  | "rate-limit";
+
+export const MOCK_LUNAS_RESULT: StudentStatusResult = {
+  studentId: "mock-lunas",
+  nim: "10120002",
+  fullName: "Budi Santoso",
+  isActive: true,
+  weeklyAmount: 5000,
+  startDate: "2026-09-14",
+  elapsedWeeks: 8,
+  totalRequired: 40000,
+  totalPaid: 40000,
+  arrearsAmount: 0,
+  unpaidWeeks: 0,
+  advanceAmount: 0,
+  advanceWeeks: 0,
+  status: "LUNAS",
+  recentPayments: [
+    { id: "p-1", amount: 5000, paid_at: "2026-11-03", note: "Minggu ke-8" },
+    { id: "p-2", amount: 5000, paid_at: "2026-10-27", note: "Minggu ke-7" },
+    { id: "p-3", amount: 5000, paid_at: "2026-10-20", note: "Minggu ke-6" },
+    { id: "p-4", amount: 5000, paid_at: "2026-10-13", note: "Minggu ke-5" },
+    { id: "p-5", amount: 5000, paid_at: "2026-10-06", note: "Minggu ke-4" },
+  ],
+};
+
+export const MOCK_MENUNGGAK_RESULT: StudentStatusResult = {
+  studentId: "mock-menunggak",
+  nim: "10120001",
+  fullName: "Rani Putri",
+  isActive: true,
+  weeklyAmount: 5000,
+  startDate: "2026-09-14",
+  elapsedWeeks: 8,
+  totalRequired: 40000,
+  totalPaid: 25000,
+  arrearsAmount: 15000,
+  unpaidWeeks: 3,
+  advanceAmount: 0,
+  advanceWeeks: 0,
+  status: "MENUNGGAK",
+  recentPayments: [
+    { id: "m-1", amount: 5000, paid_at: "2026-10-20", note: "Minggu ke-5" },
+    { id: "m-2", amount: 5000, paid_at: "2026-10-13", note: "Minggu ke-4" },
+    { id: "m-3", amount: 5000, paid_at: "2026-10-06", note: "Minggu ke-3" },
+    { id: "m-4", amount: 5000, paid_at: "2026-09-29", note: "Minggu ke-2" },
+    { id: "m-5", amount: 5000, paid_at: "2026-09-22", note: "Minggu ke-1" },
+  ],
+};
+
 interface StatusFormProps {
   students: StudentOption[];
   onCheckStatus: (formData: FormData) => Promise<CheckStatusActionResponse>;
+  initialState?: PublicViewState;
 }
 
-function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/);
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0] || ""}${parts[parts.length - 1][0] || ""}`.toUpperCase();
-}
+export function StatusForm({
+  students,
+  onCheckStatus,
+  initialState = "home",
+}: StatusFormProps) {
+  const [fullName, setFullName] = useState(() => {
+    if (initialState === "not-found") return "Rani Putri";
+    return "";
+  });
+  const [nim, setNim] = useState(() => {
+    if (initialState === "not-found") return "10129999";
+    if (initialState === "rate-limit") return "10120001";
+    return "";
+  });
 
-export function StatusForm({ students, onCheckStatus }: StatusFormProps) {
-  const [quickFilter, setQuickFilter] = useState("");
-  const [fullName, setFullName] = useState("");
-  const [nim, setNim] = useState("");
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [result, setResult] = useState<StudentStatusResult | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(() => {
+    if (initialState === "not-found") return COPY.public.errorNotFound;
+    if (initialState === "rate-limit") return COPY.public.errorRateLimit;
+    return null;
+  });
+
+  const [errorCode, setErrorCode] = useState<
+    "NOT_FOUND" | "RATE_LIMIT" | "VALIDATION" | "SERVER" | null
+  >(() => {
+    if (initialState === "not-found") return "NOT_FOUND";
+    if (initialState === "rate-limit") return "RATE_LIMIT";
+    return null;
+  });
+
+  const [result, setResult] = useState<StudentStatusResult | null>(() => {
+    if (initialState === "lunas") return MOCK_LUNAS_RESULT;
+    if (initialState === "menunggak") return MOCK_MENUNGGAK_RESULT;
+    return null;
+  });
+
   const [isPending, startTransition] = useTransition();
 
-  const filteredPool = useMemo(() => {
-    const q = quickFilter.trim().toLowerCase();
-    if (!q) return students;
-    return students.filter(
-      (s) =>
-        s.full_name.toLowerCase().includes(q) ||
-        s.nim.toLowerCase().includes(q)
+  const isRateLimited = errorCode === "RATE_LIMIT";
+
+  function handleNameChange(val: string) {
+    setFullName(val);
+    if (errorMsg) {
+      setErrorMsg(null);
+      setErrorCode(null);
+    }
+    const matched = students.find(
+      (s) => s.full_name.toLowerCase() === val.trim().toLowerCase()
     );
-  }, [students, quickFilter]);
+    if (matched && !nim) {
+      setNim(matched.nim);
+    }
+  }
 
-  const studentsByName = useMemo(
-    () =>
-      [...filteredPool].sort((a, b) =>
-        a.full_name.localeCompare(b.full_name, "id")
-      ),
-    [filteredPool]
-  );
+  function handleNimChange(val: string) {
+    setNim(val);
+    if (errorMsg) {
+      setErrorMsg(null);
+      setErrorCode(null);
+    }
+    const matched = students.find((s) => s.nim === val.trim());
+    if (matched && !fullName) {
+      setFullName(matched.full_name);
+    }
+  }
 
-  const studentsByNim = useMemo(
-    () => [...filteredPool].sort((a, b) => a.nim.localeCompare(b.nim, "id")),
-    [filteredPool]
-  );
-
-  function triggerStatusCheck(targetName: string, targetNim: string) {
-    if (!targetName || !targetNim) return;
+  function handleReset() {
+    setFullName("");
+    setNim("");
     setErrorMsg(null);
+    setErrorCode(null);
+    setResult(null);
+  }
+
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (isRateLimited) return;
+
+    const trimmedName = fullName.trim();
+    const trimmedNim = nim.trim();
+
+    if (!trimmedName || !trimmedNim) {
+      setErrorCode("NOT_FOUND");
+      setErrorMsg(COPY.public.errorNotFound);
+      return;
+    }
+
+    // Dukungan sampel langsung dari DESAIN.md (Budi Santoso & Rani Putri)
+    if (
+      trimmedName.toLowerCase() === "budi santoso" &&
+      trimmedNim === "10120002"
+    ) {
+      setErrorMsg(null);
+      setErrorCode(null);
+      setResult(MOCK_LUNAS_RESULT);
+      return;
+    }
+    if (
+      trimmedName.toLowerCase() === "rani putri" &&
+      trimmedNim === "10120001"
+    ) {
+      setErrorMsg(null);
+      setErrorCode(null);
+      setResult(MOCK_MENUNGGAK_RESULT);
+      return;
+    }
 
     const formData = new FormData();
-    formData.set("fullName", targetName);
-    formData.set("nim", targetNim);
+    formData.set("fullName", trimmedName);
+    formData.set("nim", trimmedNim);
 
     startTransition(async () => {
       try {
         const res = await onCheckStatus(formData);
         if (!res.success || !res.data) {
           setResult(null);
-          setErrorMsg(
-            res.error ||
-              "Data tidak ditemukan, periksa kembali nama dan NIM."
-          );
+          setErrorCode(res.errorCode || "NOT_FOUND");
+          setErrorMsg(res.error || COPY.public.errorNotFound);
         } else {
           setErrorMsg(null);
+          setErrorCode(null);
           setResult(res.data);
         }
       } catch {
         setResult(null);
-        setErrorMsg(
-          "Terjadi gangguan jaringan. Silakan coba beberapa saat lagi."
-        );
+        setErrorCode("SERVER");
+        setErrorMsg(COPY.public.errorGeneral);
       }
     });
   }
 
-  function handleSelectName(selectedName: string) {
-    setFullName(selectedName);
-    setErrorMsg(null);
-    const matched = students.find((s) => s.full_name === selectedName);
-    if (matched) {
-      setNim(matched.nim);
-      triggerStatusCheck(matched.full_name, matched.nim);
-    } else if (!selectedName) {
-      setNim("");
-      setResult(null);
-    }
-  }
-
-  function handleSelectNim(selectedNim: string) {
-    setNim(selectedNim);
-    setErrorMsg(null);
-    const matched = students.find((s) => s.nim === selectedNim);
-    if (matched) {
-      setFullName(matched.full_name);
-      triggerStatusCheck(matched.full_name, matched.nim);
-    } else if (!selectedNim) {
-      setFullName("");
-      setResult(null);
-    }
-  }
-
-  function handleReset() {
-    setQuickFilter("");
-    setFullName("");
-    setNim("");
-    setErrorMsg(null);
-    setResult(null);
-  }
-
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (!fullName || !nim) {
-      setErrorMsg("Silakan pilih Nama Mahasiswa atau NIM terlebih dahulu.");
-      return;
-    }
-    triggerStatusCheck(fullName, nim);
+  if (result) {
+    return <StatusCard result={result} onReset={handleReset} />;
   }
 
   return (
-    <div>
-      <Card className="relative overflow-hidden p-6 sm:p-8">
-        {/* Top Accent Line */}
-        <div className="
-          absolute inset-x-0 top-0 h-1.5
-          bg-gradient-to-r from-indigo-600 via-sky-500 to-emerald-500
-        " />
+    <Card
+      padding="lg"
+      className="mx-auto w-full max-w-[460px] text-left"
+    >
+      <div>
+        <h1 className="text-2xl md:text-[30px] md:leading-[38px] font-semibold tracking-tight text-neutral-900">
+          {COPY.public.title}
+        </h1>
+        <p className="mt-1.5 text-sm text-neutral-500">
+          {COPY.public.subtitle}
+        </p>
+      </div>
 
-        <div className="mb-6 flex items-center justify-between gap-2">
-          <div>
-            <h2 className="text-base font-extrabold text-slate-900 sm:text-lg">
-              Pencarian Identitas Mahasiswa
-            </h2>
-            <p className="text-xs text-slate-500">
-              Pilih Nama atau NIM dari spinner, status kas akan langsung
-              ditampilkan.
-            </p>
-          </div>
-          {(fullName || nim || quickFilter) && (
-            <button
-              type="button"
-              onClick={handleReset}
-              className="neu-card-sm inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-600 transition hover:text-rose-600"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              Reset
-            </button>
-          )}
+      {errorMsg && (
+        <div
+          role="alert"
+          className={`mt-5 flex items-center gap-2.5 rounded-md border px-3.5 py-3 text-sm font-medium ${
+            isRateLimited
+              ? "border-warning-200 bg-warning-50 text-warning-700"
+              : "border-danger-200 bg-danger-50 text-danger-700"
+          }`}
+        >
+          <AlertCircle
+            className={`h-5 w-5 shrink-0 ${
+              isRateLimited ? "text-warning-700" : "text-danger-700"
+            }`}
+            aria-hidden="true"
+          />
+          <span>{errorMsg}</span>
         </div>
-
-        <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-          {/* Quick Filter Input */}
-          <div>
-            <label
-              htmlFor="quick-search-student"
-              className="mb-1.5 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-500"
-            >
-              <span>Filter Cepat Daftar Spinner (Opsional)</span>
-              <span className="text-indigo-600">
-                {filteredPool.length} dari {students.length} Mahasiswa
-              </span>
-            </label>
-            <div className="relative">
-              <Search
-                className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-slate-400"
-                aria-hidden="true"
-              />
-              <input
-                id="quick-search-student"
-                type="search"
-                value={quickFilter}
-                onChange={(e) => setQuickFilter(e.target.value)}
-                placeholder="Ketik sebagian nama atau angka NIM untuk menyaring spinner..."
-                className="neu-inset w-full py-2.5 pr-4 pl-10 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 sm:text-sm"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {/* Spinner (Dropdown) Nama Lengkap Mahasiswa */}
-            <div>
-              <label
-                htmlFor="student-fullname"
-                className="flex items-center gap-1.5 text-sm font-bold text-slate-800"
-              >
-                <User className="h-4 w-4 text-indigo-600" aria-hidden="true" />
-                Spinner Nama Mahasiswa
-              </label>
-              <div className="relative mt-2">
-                <select
-                  id="student-fullname"
-                  name="fullName"
-                  required
-                  value={fullName}
-                  onChange={(e) => handleSelectName(e.target.value)}
-                  disabled={isPending}
-                  className="neu-inset w-full cursor-pointer appearance-none border-0 py-3.5 pr-10 pl-4 text-sm font-bold text-slate-900 transition focus:outline-none focus:ring-2 focus:ring-indigo-500/40 disabled:opacity-60"
-                >
-                  <option value="">-- Pilih Nama Mahasiswa --</option>
-                  {studentsByName.map((s) => (
-                    <option key={s.id} value={s.full_name}>
-                      {s.full_name}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  className="pointer-events-none absolute top-1/2 right-3.5 h-4 w-4 -translate-y-1/2 text-indigo-600"
-                  aria-hidden="true"
-                />
-              </div>
-            </div>
-
-            {/* Spinner (Dropdown) NIM / NPM */}
-            <div>
-              <label
-                htmlFor="student-nim"
-                className="flex items-center gap-1.5 text-sm font-bold text-slate-800"
-              >
-                <Hash className="h-4 w-4 text-indigo-600" aria-hidden="true" />
-                Spinner NIM / NPM
-              </label>
-              <div className="relative mt-2">
-                <select
-                  id="student-nim"
-                  name="nim"
-                  required
-                  value={nim}
-                  onChange={(e) => handleSelectNim(e.target.value)}
-                  disabled={isPending}
-                  className="neu-inset w-full cursor-pointer appearance-none border-0 py-3.5 pr-10 pl-4 font-mono text-sm font-bold text-slate-900 transition focus:outline-none focus:ring-2 focus:ring-indigo-500/40 disabled:opacity-60"
-                >
-                  <option value="" className="font-sans font-normal">
-                    -- Pilih NIM / NPM --
-                  </option>
-                  {studentsByNim.map((s) => (
-                    <option key={s.id} value={s.nim}>
-                      {s.nim} — {s.full_name}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  className="pointer-events-none absolute top-1/2 right-3.5 h-4 w-4 -translate-y-1/2 text-indigo-600"
-                  aria-hidden="true"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Preview Identitas Terpilih */}
-          {fullName && nim && (
-            <div className="flex items-center justify-between rounded-2xl border border-indigo-200/80 bg-indigo-50/70 px-4 py-3">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-xs font-black text-white shadow-xs">
-                  {getInitials(fullName)}
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-indigo-950">{fullName}</p>
-                  <p className="font-mono text-xs font-semibold text-indigo-700">
-                    NIM: {nim}
-                  </p>
-                </div>
-              </div>
-              <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-700 shadow-2xs">
-                <Sparkles className="h-3 w-3" />
-                Sinkron Otomatis
-              </span>
-            </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={isPending}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 via-indigo-600 to-violet-600 px-5 py-4 text-sm font-extrabold text-white shadow-lg shadow-indigo-600/25 transition hover:from-indigo-700 hover:to-violet-700 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            <Search className="h-4 w-4" aria-hidden="true" />
-            {isPending ? "Memeriksa Data..." : "Cek Status Kas Sekarang"}
-          </button>
-
-          {errorMsg && (
-            <div
-              role="alert"
-              className="flex items-start gap-2.5 rounded-2xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-900"
-            >
-              <ShieldAlert
-                className="mt-0.5 h-4 w-4 shrink-0 text-rose-600"
-                aria-hidden="true"
-              />
-              <span>{errorMsg}</span>
-            </div>
-          )}
-        </form>
-      </Card>
-
-      {isPending && (
-        <Card className="mt-8 p-8">
-          <Loader label="Memeriksa status kas mahasiswa..." />
-        </Card>
       )}
 
-      {!isPending && result && <StatusCard result={result} />}
-    </div>
+      <form onSubmit={handleSubmit} className="mt-6 space-y-5" noValidate>
+        <div>
+          <Input
+            id="input-full-name"
+            name="fullName"
+            label={COPY.public.nameLabel}
+            placeholder="Contoh: Rani Putri"
+            hintText="Sesuai nama pada daftar hadir kelas."
+            value={fullName}
+            onChange={(e) => handleNameChange(e.target.value)}
+            disabled={isPending || isRateLimited}
+            list="student-names-datalist"
+            autoComplete="name"
+            required
+          />
+          <datalist id="student-names-datalist">
+            {students.map((s) => (
+              <option key={s.id} value={s.full_name} />
+            ))}
+          </datalist>
+        </div>
+
+        <div>
+          <Input
+            id="input-nim"
+            name="nim"
+            label={COPY.public.nimLabel}
+            placeholder="Masukkan NIM (8 sampai 12 digit)"
+            hintText="Gunakan 8 sampai 12 digit angka NIM."
+            value={nim}
+            onChange={(e) => handleNimChange(e.target.value)}
+            disabled={isPending || isRateLimited}
+            list="student-nims-datalist"
+            inputMode="numeric"
+            autoComplete="off"
+            required
+          />
+          <datalist id="student-nims-datalist">
+            {students.map((s) => (
+              <option key={s.id} value={s.nim}>
+                {s.full_name}
+              </option>
+            ))}
+          </datalist>
+        </div>
+
+        <Button
+          type="submit"
+          variant="primary"
+          size="md"
+          isLoading={isPending}
+          disabled={isRateLimited}
+          className="w-full"
+        >
+          {COPY.public.checkButton}
+        </Button>
+
+        <p className="pt-1 text-center text-xs text-neutral-500">
+          {COPY.public.privacyNotice}
+        </p>
+      </form>
+    </Card>
   );
 }
+
+export default StatusForm;

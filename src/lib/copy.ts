@@ -69,3 +69,4 @@ export const COPY = {
 } as const;
 
 export default COPY;
+
