@@ -20,12 +20,12 @@ export default function IntroViewerPage() {
   }, [playAnimation]);
 
   return (
-    <div className="relative min-h-screen flex flex-col items-center justify-center bg-[#F7F9FC] dark:bg-[#0B1426] text-[#012061] dark:text-[#F2F5FA] p-6 select-none overflow-hidden">
+    <div className="relative min-h-screen flex flex-col items-center justify-center bg-white text-[#012061] p-6 select-none overflow-hidden">
       {/* Link Kembali di pojok kiri atas */}
       <div className="fixed top-5 left-5 z-20">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border border-neutral-300 dark:border-neutral-700 bg-white/90 dark:bg-neutral-800/90 text-neutral-700 dark:text-neutral-200 hover:text-brand-600 dark:hover:text-white shadow-xs transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border border-neutral-200 bg-white text-neutral-600 hover:text-brand-600 shadow-xs transition-colors"
         >
           <span>← Kembali ke Beranda</span>
         </Link>
@@ -37,7 +37,7 @@ export default function IntroViewerPage() {
           isPlaying ? "intro-play" : ""
         }`}
       >
-        <div className="rounded-3xl p-7 grid place-items-center bg-transparent dark:bg-white/5">
+        <div className="rounded-3xl p-7 grid place-items-center bg-transparent">
           <svg
             viewBox="0 0 399 501"
             className="w-32 sm:w-40 md:w-48 h-auto block overflow-visible"
@@ -119,10 +119,10 @@ export default function IntroViewerPage() {
         </div>
 
         <div className="flex flex-col items-center">
-          <h1 className="intro-word text-3xl sm:text-4xl font-bold tracking-tight text-[#012061] dark:text-[#F2F5FA] leading-tight m-0">
+          <h1 className="intro-word text-3xl sm:text-4xl font-bold tracking-tight text-[#012061] leading-tight m-0">
             Kas Kelas
           </h1>
-          <p className="intro-sub text-sm sm:text-base font-medium text-[#667085] dark:text-[#9AA6BC] mt-2 mb-0">
+          <p className="intro-sub text-sm sm:text-base font-medium text-[#667085] mt-2 mb-0">
             Digitech University
           </p>
         </div>
@@ -142,3 +142,4 @@ export default function IntroViewerPage() {
     </div>
   );
 }
+

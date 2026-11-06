@@ -3,22 +3,8 @@
 import { useEffect, useState, useCallback } from "react";
 
 /**
- * Event name untuk memicu pemutaran ulang intro dari mana saja
- */
-export const INTRO_REPLAY_EVENT = "play-digitech-intro";
-
-/**
- * Fungsi helper untuk memutar ulang animasi intro logo secara langsung tanpa reload
- */
-export function replayDigitechIntro() {
-  if (typeof window !== "undefined") {
-    window.dispatchEvent(new CustomEvent(INTRO_REPLAY_EVENT));
-  }
-}
-
-/**
  * Komponen intro splash screen animasi logo Digitech University.
- * Muncul saat web dimuat atau saat diputar ulang melalui tombol/fungsi.
+ * Tampil dengan latar belakang putih murni (#FFFFFF), tanpa tombol apapun.
  */
 export function IntroSplash() {
   const [mounted, setMounted] = useState(false);
@@ -31,7 +17,6 @@ export function IntroSplash() {
     setIsFadingOut(false);
     setIsPlaying(false);
 
-    // Force reflow agar animasi CSS dapat dimulai ulang dari awal
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         setIsPlaying(true);
@@ -48,30 +33,15 @@ export function IntroSplash() {
     return () => clearTimeout(unmountTimer);
   }, []);
 
-  // Pasang listener pemutaran ulang dan jalankan animasi pertama kali saat dimuat
   useEffect(() => {
     setMounted(true);
-
-    const handleReplay = () => {
-      startAnimation();
-    };
-
-    window.addEventListener(INTRO_REPLAY_EVENT, handleReplay);
-    (window as unknown as { replayDigitechIntro?: () => void }).replayDigitechIntro = handleReplay;
-
-    // Putar animasi saat pertama kali web dimuat
     startAnimation();
-
-    return () => {
-      window.removeEventListener(INTRO_REPLAY_EVENT, handleReplay);
-    };
   }, [startAnimation]);
 
-  // Kelola timer auto-dismiss dan tombol Escape
+  // Kelola durasi animasi dan transisi fade out
   useEffect(() => {
     if (!isPlaying || isFadingOut || isDone) return;
 
-    // Aksesibilitas prefers-reduced-motion
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
@@ -83,10 +53,10 @@ export function IntroSplash() {
       return () => clearTimeout(timer);
     }
 
-    // Auto dismiss setelah animasi selesai (~2.9 detik)
+    // Animasi selesai pada ~2.55s; mulai fade out lembut pada 2.8s
     const fadeTimer = setTimeout(() => {
       dismiss();
-    }, 2900);
+    }, 2800);
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -110,40 +80,20 @@ export function IntroSplash() {
       role="dialog"
       aria-modal="true"
       aria-label="Animasi Pembuka Logo Digitech University"
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#F7F9FC] dark:bg-[#0B1426] select-none transition-all duration-500 ease-out ${
+      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-white select-none transition-all duration-500 ease-out ${
         isFadingOut
           ? "opacity-0 scale-[1.02] pointer-events-none"
           : "opacity-100 scale-100 pointer-events-auto"
       }`}
     >
-      {/* Tombol aksi: Ulangi animasi dan Lewati */}
-      <div className="absolute top-5 right-5 z-10 flex items-center gap-2">
-        <button
-          type="button"
-          onClick={startAnimation}
-          aria-label="Ulangi animasi"
-          className="text-xs font-semibold px-3 py-1.5 rounded-full border border-neutral-300 dark:border-neutral-700 bg-white/90 dark:bg-neutral-800/90 text-neutral-700 dark:text-neutral-200 hover:text-neutral-900 dark:hover:text-white shadow-xs hover:border-neutral-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors cursor-pointer"
-        >
-          Ulangi animasi
-        </button>
-        <button
-          type="button"
-          onClick={dismiss}
-          aria-label="Lewati intro"
-          className="text-xs font-semibold px-3.5 py-1.5 rounded-full border border-brand-600 bg-brand-600 text-white hover:bg-brand-700 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors cursor-pointer"
-        >
-          Lewati
-        </button>
-      </div>
-
-      {/* Panggung Animasi Utama */}
+      {/* Panggung Animasi Utama: Latar belakang putih bersih tanpa tombol apapun */}
       <div
         className={`flex flex-col items-center justify-center gap-7 px-6 text-center ${
           isPlaying ? "intro-play" : ""
         }`}
       >
-        {/* Tile & SVG Logo Digitech */}
-        <div className="rounded-3xl p-6 sm:p-7 grid place-items-center bg-transparent dark:bg-white/5">
+        {/* SVG Logo Digitech */}
+        <div className="rounded-3xl p-6 sm:p-7 grid place-items-center bg-transparent">
           <svg
             viewBox="0 0 399 501"
             className="w-28 sm:w-36 md:w-44 h-auto block overflow-visible"
@@ -226,10 +176,10 @@ export function IntroSplash() {
 
         {/* Brand Text */}
         <div className="flex flex-col items-center">
-          <h1 className="intro-word text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-[#012061] dark:text-[#F2F5FA] leading-tight m-0">
+          <h1 className="intro-word text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-[#012061] leading-tight m-0">
             Kas Kelas
           </h1>
-          <p className="intro-sub text-sm sm:text-base font-medium text-[#667085] dark:text-[#9AA6BC] mt-2 mb-0">
+          <p className="intro-sub text-sm sm:text-base font-medium text-[#667085] mt-2 mb-0">
             Digitech University
           </p>
         </div>
