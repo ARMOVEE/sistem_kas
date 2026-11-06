@@ -27,12 +27,17 @@ export default async function AdminLoginPage() {
             className="inline-flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-sm"
           >
             <LogoMark size={36} />
-            <div className="flex flex-col leading-tight">
-              <span className="text-sm md:text-base font-semibold text-neutral-900">
-                {COPY.app.shortTitle}
-              </span>
-              <span className="text-xs text-neutral-500">
-                Digitech University
+            <div className="flex items-center gap-2">
+              <div className="flex flex-col leading-tight">
+                <span className="text-sm md:text-base font-semibold text-neutral-900">
+                  {COPY.app.shortTitle}
+                </span>
+                <span className="text-xs text-neutral-500">
+                  Digitech University
+                </span>
+              </div>
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-brand-50 text-brand-700 border border-brand-200">
+                Tamu
               </span>
             </div>
           </Link>

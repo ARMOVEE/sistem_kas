@@ -44,6 +44,15 @@ export default async function PublicStatusPage({ searchParams }: PublicPageProps
             <span className="text-base font-semibold text-neutral-900">
               {COPY.app.shortTitle}
             </span>
+            {session ? (
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-success-50 text-success-700 border border-success-200">
+                Admin
+              </span>
+            ) : (
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-brand-50 text-brand-700 border border-brand-200">
+                Tamu
+              </span>
+            )}
           </Link>
 
           <div className="flex items-center gap-3 sm:gap-4">

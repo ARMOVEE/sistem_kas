@@ -5,6 +5,7 @@ import { useState, useCallback, useRef } from "react";
 export interface DigitechHoverLogoProps {
   size?: number;
   showText?: boolean;
+  textClassName?: string;
   className?: string;
 }
 
@@ -17,6 +18,7 @@ export interface DigitechHoverLogoProps {
 export function DigitechHoverLogo({
   size = 22,
   showText = true,
+  textClassName = "",
   className = "",
 }: DigitechHoverLogoProps) {
   const [isAnimating, setIsAnimating] = useState(false);
@@ -132,7 +134,9 @@ export function DigitechHoverLogo({
       </svg>
 
       {showText && (
-        <span className="text-xs md:text-sm font-semibold text-neutral-600 group-hover:text-brand-600 transition-colors">
+        <span
+          className={`text-xs md:text-sm font-semibold text-neutral-700 group-hover:text-brand-700 transition-colors ${textClassName}`.trim()}
+        >
           Digitech University
         </span>
       )}

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { logoutAdminAction } from "@/app/admin/login/actions";
 import { LogoMark } from "@/components/ui/LogoMark";
+import { DigitechHoverLogo } from "@/components/ui/DigitechHoverLogo";
 import {
   LayoutDashboard,
   Users,
@@ -100,7 +101,7 @@ export function Sidebar({ adminEmail, classNameLabel }: SidebarProps) {
         className="hidden sm:flex sm:w-[72px] lg:w-[240px] shrink-0 flex-col justify-between border-r border-neutral-200 bg-neutral-0 select-none"
       >
         <div className="flex flex-col">
-          {/* Brand Logo Header */}
+          {/* Brand Logo Header with Admin Badge */}
           <div className="flex h-16 items-center justify-center lg:justify-start px-3 lg:px-5 border-b border-neutral-100">
             <Link
               href="/admin/dashboard"
@@ -108,9 +109,14 @@ export function Sidebar({ adminEmail, classNameLabel }: SidebarProps) {
               className="inline-flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-sm"
             >
               <LogoMark size={36} />
-              <span className="hidden lg:inline text-base font-semibold text-neutral-900">
-                {COPY.app.shortTitle}
-              </span>
+              <div className="hidden lg:flex items-center gap-2">
+                <span className="text-base font-semibold text-neutral-900">
+                  {COPY.app.shortTitle}
+                </span>
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-success-50 text-success-700 border border-success-200">
+                  Admin
+                </span>
+              </div>
             </Link>
           </div>
 
@@ -146,12 +152,17 @@ export function Sidebar({ adminEmail, classNameLabel }: SidebarProps) {
           </nav>
         </div>
 
-        {/* Bottom Actions: Home & Logout */}
+        {/* Campus Logo (Digitech University) right above the Home divider line */}
+        <div className="px-2 lg:px-3 pt-3 pb-2 flex items-center justify-center lg:justify-start">
+          <DigitechHoverLogo size={22} textClassName="hidden lg:inline text-xs font-semibold" />
+        </div>
+
+        {/* Bottom Actions: Home, Logout, and Bendahara Profile Card */}
         <div className="p-2 lg:p-3 border-t border-neutral-100 flex flex-col gap-1">
           <Link
             href="/"
             title="Ke Halaman Utama (Home)"
-            className="flex h-11 w-full items-center justify-center lg:justify-start gap-3 rounded-md px-3 text-sm font-medium text-neutral-700 hover:bg-neutral-25 hover:text-neutral-900 transition-colors"
+            className="flex h-10 w-full items-center justify-center lg:justify-start gap-3 rounded-md px-3 text-sm font-medium text-neutral-700 hover:bg-neutral-25 hover:text-neutral-900 transition-colors"
           >
             <Home className="h-5 w-5 shrink-0" aria-hidden="true" />
             <span className="hidden lg:inline">Home</span>
@@ -162,7 +173,7 @@ export function Sidebar({ adminEmail, classNameLabel }: SidebarProps) {
             onClick={handleLogout}
             disabled={isPending}
             title={COPY.admin.logoutButton}
-            className="flex h-11 w-full items-center justify-center lg:justify-start gap-3 rounded-md px-3 text-sm font-medium text-neutral-700 hover:bg-neutral-25 hover:text-danger-700 transition-colors cursor-pointer disabled:opacity-50"
+            className="flex h-10 w-full items-center justify-center lg:justify-start gap-3 rounded-md px-3 text-sm font-medium text-neutral-700 hover:bg-neutral-25 hover:text-danger-700 transition-colors cursor-pointer disabled:opacity-50"
           >
             <LogOut className="h-5 w-5 shrink-0" aria-hidden="true" />
             <span className="hidden lg:inline">
@@ -170,10 +181,49 @@ export function Sidebar({ adminEmail, classNameLabel }: SidebarProps) {
             </span>
           </button>
 
-          <div className="hidden lg:block px-3 pt-1">
-            <p className="truncate text-xs font-medium text-neutral-400" title={adminEmail}>
-              {adminEmail}
-            </p>
+          {/* Bendahara Profile Card */}
+          <div className="mt-2 pt-2 border-t border-neutral-100">
+            {/* Desktop Full Card (240px) */}
+            <div className="hidden lg:flex items-center gap-2.5 rounded-lg border border-neutral-200/80 bg-neutral-25 p-2 transition-all hover:bg-neutral-50">
+              <div className="relative shrink-0">
+                <div className="flex h-8 w-8 items-center justify-center rounded-md bg-brand-600 text-xs font-bold text-white shadow-xs">
+                  {adminEmail ? adminEmail.charAt(0).toUpperCase() : "B"}
+                </div>
+                <span
+                  className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-success-700 ring-2 ring-white"
+                  title="Online"
+                />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-1">
+                  <p className="truncate text-xs font-semibold text-neutral-900">
+                    Bendahara
+                  </p>
+                  <span className="shrink-0 inline-flex items-center px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-success-50 text-success-700 border border-success-200">
+                    Aktif
+                  </span>
+                </div>
+                <p
+                  className="truncate text-[11px] text-neutral-500"
+                  title={adminEmail}
+                >
+                  {adminEmail}
+                </p>
+              </div>
+            </div>
+
+            {/* Tablet Icon Rail (72px) */}
+            <div className="flex lg:hidden items-center justify-center py-1">
+              <div className="relative" title={`Bendahara: ${adminEmail} (Aktif)`}>
+                <div className="flex h-8 w-8 items-center justify-center rounded-md bg-brand-600 text-xs font-bold text-white shadow-xs">
+                  {adminEmail ? adminEmail.charAt(0).toUpperCase() : "B"}
+                </div>
+                <span
+                  className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-success-700 ring-2 ring-white"
+                  title="Online"
+                />
+              </div>
+            </div>
           </div>
         </div>
       </aside>
@@ -248,12 +298,20 @@ export function Sidebar({ adminEmail, classNameLabel }: SidebarProps) {
             <div className="mb-3 flex items-center gap-2.5 px-2 pb-3 border-b border-neutral-100">
               <LogoMark size={32} />
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-neutral-900">
-                  {COPY.app.shortTitle} ({classNameLabel})
-                </p>
-                <p className="truncate text-xs text-neutral-500">
-                  {adminEmail}
-                </p>
+                <div className="flex items-center gap-2">
+                  <p className="text-sm font-semibold text-neutral-900">
+                    {COPY.app.shortTitle} ({classNameLabel})
+                  </p>
+                  <span className="inline-flex items-center px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-success-50 text-success-700 border border-success-200">
+                    Admin
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5 mt-0.5">
+                  <span className="h-2 w-2 rounded-full bg-success-700 shrink-0" />
+                  <p className="truncate text-xs text-neutral-500">
+                    {adminEmail}
+                  </p>
+                </div>
               </div>
             </div>
 
@@ -298,6 +356,11 @@ export function Sidebar({ adminEmail, classNameLabel }: SidebarProps) {
               </Link>
 
               <div className="my-1 border-t border-neutral-100" />
+
+              {/* Logo Kampus Digitech University interaktif */}
+              <div className="px-2 py-1">
+                <DigitechHoverLogo size={20} textClassName="text-xs font-semibold" />
+              </div>
 
               <Link
                 href="/"
