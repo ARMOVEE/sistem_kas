@@ -68,3 +68,116 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* Intro Splash Animations */
+.intro-p {
+  transform-box: fill-box;
+}
+.intro-pillar {
+  transform-origin: 50% 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .intro-play .intro-pillar {
+    animation: introGrow 0.7s cubic-bezier(0.2, 0.85, 0.25, 1.1) both;
+  }
+  .intro-play .intro-pillar-r {
+    animation-delay: 0.06s;
+  }
+  .intro-play .intro-body-l {
+    animation: introInL 0.7s 0.3s cubic-bezier(0.2, 0.85, 0.25, 1.1) both;
+  }
+  .intro-play .intro-body-r {
+    animation: introInR 0.7s 0.36s cubic-bezier(0.2, 0.85, 0.25, 1.1) both;
+  }
+  .intro-play .intro-roof-l {
+    animation: introDropL 0.7s 0.72s cubic-bezier(0.2, 0.85, 0.25, 1.1) both;
+  }
+  .intro-play .intro-roof-r {
+    animation: introDropR 0.7s 0.8s cubic-bezier(0.2, 0.85, 0.25, 1.1) both;
+  }
+  .intro-play .intro-sheen {
+    animation: introSweep 0.9s 1.55s ease-in-out both;
+  }
+  .intro-play .intro-word {
+    animation: introRise 0.6s 1.7s ease-out both;
+  }
+  .intro-play .intro-sub {
+    animation: introRise 0.6s 1.95s ease-out both;
+  }
+}
+
+@keyframes introGrow {
+  from {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes introInL {
+  from {
+    transform: translate(-26px, 18px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes introInR {
+  from {
+    transform: translate(26px, 18px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes introDropL {
+  from {
+    transform: translate(-14px, -40px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes introDropR {
+  from {
+    transform: translate(14px, -40px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes introSweep {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(760px);
+  }
+}
+
+@keyframes introRise {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}

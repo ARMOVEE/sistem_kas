@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
+import { IntroSplash } from "@/components/ui/IntroSplash";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -23,6 +24,7 @@ export default function RootLayout({
   return (
     <html lang="id" className={jakarta.variable}>
       <body className="min-h-screen bg-neutral-25 text-neutral-900 font-sans antialiased selection:bg-brand-50 selection:text-brand-700">
+        <IntroSplash />
         {children}
       </body>
     </html>
