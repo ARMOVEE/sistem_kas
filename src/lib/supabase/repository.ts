@@ -2,7 +2,7 @@ import "server-only";
 import crypto from "crypto";
 import fs from "fs";
 import path from "path";
-import { KasSettings, Payment, Student } from "@/types";
+import { Expense, KasSettings, Payment, Student } from "@/types";
 import { createAdminSupabaseClient } from "./admin";
 import { isSupabaseConfigured } from "./client";
 import {
@@ -15,6 +15,7 @@ interface LocalDatabaseSchema {
   settings: KasSettings;
   students: Student[];
   payments: Payment[];
+  expenses: Expense[];
 }
 
 const LOCAL_DB_PATH = path.join(process.cwd(), ".local-db.json");
@@ -32,6 +33,7 @@ function readLocalDb(): LocalDatabaseSchema {
           },
           students: parsed.students,
           payments: parsed.payments,
+          expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
         };
       }
     }
@@ -43,6 +45,7 @@ function readLocalDb(): LocalDatabaseSchema {
     settings: { ...INITIAL_KAS_SETTINGS },
     students: INITIAL_STUDENTS_C325.map((s) => ({ ...s })),
     payments: INITIAL_PAYMENTS_C325.map((p) => ({ ...p })),
+    expenses: [],
   };
 
   writeLocalDb(initial);
@@ -445,4 +448,140 @@ export async function deletePaymentRepo(id: string): Promise<void> {
   db.payments = nextPayments;
   writeLocalDb(db);
 }
+
+// ============================================================
+// PENGELUARAN KAS (EXPENSES)
+// ============================================================
+
+export async function getAllExpenses(): Promise<Expense[]> {
+  if (isSupabaseConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    const supabase = createAdminSupabaseClient();
+    const { data, error } = await supabase
+      .from("expenses")
+      .select("*")
+      .order("spent_at", { ascending: false })
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      throw new Error("Gagal mengambil daftar pengeluaran kas.");
+    }
+    return (data || []) as Expense[];
+  }
+
+  const db = readLocalDb();
+  return (db.expenses || []).sort((a, b) => {
+    if (a.spent_at !== b.spent_at) return b.spent_at.localeCompare(a.spent_at);
+    return b.created_at.localeCompare(a.created_at);
+  });
+}
+
+export async function createExpenseRepo(input: {
+  amount: number;
+  spent_at: string;
+  category: string;
+  description: string;
+  created_by: string | null;
+}): Promise<Expense> {
+  if (isSupabaseConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    const supabase = createAdminSupabaseClient();
+    const { data, error } = await supabase
+      .from("expenses")
+      .insert({
+        amount: input.amount,
+        spent_at: input.spent_at,
+        category: input.category,
+        description: input.description,
+        created_by: input.created_by,
+      })
+      .select("*")
+      .single();
+
+    if (error) {
+      throw new Error("Gagal menyimpan pengeluaran kas.");
+    }
+    return data as Expense;
+  }
+
+  const db = readLocalDb();
+  const newExpense: Expense = {
+    id: `exp-${crypto.randomUUID().slice(0, 8)}`,
+    amount: input.amount,
+    spent_at: input.spent_at,
+    category: input.category,
+    description: input.description,
+    created_by: input.created_by,
+    created_at: new Date().toISOString(),
+  };
+
+  db.expenses = db.expenses || [];
+  db.expenses.push(newExpense);
+  writeLocalDb(db);
+  return newExpense;
+}
+
+export async function updateExpenseRepo(input: {
+  id: string;
+  amount: number;
+  spent_at: string;
+  category: string;
+  description: string;
+}): Promise<Expense> {
+  if (isSupabaseConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    const supabase = createAdminSupabaseClient();
+    const { data, error } = await supabase
+      .from("expenses")
+      .update({
+        amount: input.amount,
+        spent_at: input.spent_at,
+        category: input.category,
+        description: input.description,
+      })
+      .eq("id", input.id)
+      .select("*")
+      .single();
+
+    if (error) {
+      throw new Error("Gagal memperbarui pengeluaran kas.");
+    }
+    return data as Expense;
+  }
+
+  const db = readLocalDb();
+  db.expenses = db.expenses || [];
+  const idx = db.expenses.findIndex((e) => e.id === input.id);
+  if (idx === -1) {
+    throw new Error("Pengeluaran kas tidak ditemukan.");
+  }
+
+  db.expenses[idx] = {
+    ...db.expenses[idx],
+    amount: input.amount,
+    spent_at: input.spent_at,
+    category: input.category,
+    description: input.description,
+  };
+  writeLocalDb(db);
+  return db.expenses[idx];
+}
+
+export async function deleteExpenseRepo(id: string): Promise<void> {
+  if (isSupabaseConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    const supabase = createAdminSupabaseClient();
+    const { error } = await supabase.from("expenses").delete().eq("id", id);
+    if (error) {
+      throw new Error("Gagal menghapus pengeluaran kas.");
+    }
+    return;
+  }
+
+  const db = readLocalDb();
+  db.expenses = db.expenses || [];
+  const nextExpenses = db.expenses.filter((e) => e.id !== id);
+  if (nextExpenses.length === db.expenses.length) {
+    throw new Error("Pengeluaran kas tidak ditemukan.");
+  }
+  db.expenses = nextExpenses;
+  writeLocalDb(db);
+}
+
 

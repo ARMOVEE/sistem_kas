@@ -1,5 +1,6 @@
-import { ArrearItem, DashboardSummary, KasSettings, PeriodType } from "@/types";
+import { ArrearItem, DashboardSummary, Expense, KasSettings, PeriodType } from "@/types";
 import {
+  getAllExpenses,
   getAllPayments,
   getAllStudents,
   getKasSettings,
@@ -19,6 +20,7 @@ export interface ReportPayload {
   settings: KasSettings;
   summary: DashboardSummary;
   arrears: ArrearItem[];
+  expenses: Expense[];
 }
 
 export async function getReportPayload(
@@ -26,9 +28,10 @@ export async function getReportPayload(
   refDateISO: string
 ): Promise<ReportPayload> {
   const todayISO = getJakartaTodayISO();
-  const [students, payments, settings] = await Promise.all([
+  const [students, payments, expenses, settings] = await Promise.all([
     getAllStudents(),
     getAllPayments(),
+    getAllExpenses(),
     getKasSettings(),
   ]);
 
@@ -38,6 +41,7 @@ export async function getReportPayload(
     refDateISO,
     students,
     payments,
+    expenses,
     settings,
     todayISO,
   });
@@ -50,13 +54,14 @@ export async function getReportPayload(
   });
 
   return {
-    title: `LAPORAN REKAPITULASI KAS ${settings.class_name.toUpperCase()}`,
+    title: `LAPORAN KEUANGAN KAS ${settings.class_name.toUpperCase()}`,
     className: settings.class_name,
     printedAtLabel: formatDateID(todayISO),
-    fileSlug: `laporan-kas_${bounds.fileSlug}`,
+    fileSlug: `laporan-keuangan_${bounds.fileSlug}`,
     settings,
     summary,
     arrears: arrearsInfo.arrearItems,
+    expenses: summary.recentExpenses,
   };
 }
 

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PeriodType } from "@/types";
 import {
+  getAllExpenses,
   getAllPayments,
   getAllStudents,
   getKasSettings,
@@ -42,9 +43,10 @@ export default async function AdminDashboardPage({
   const refDateISO =
     rawDate && /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : todayISO;
 
-  const [students, payments, settings] = await Promise.all([
+  const [students, payments, expenses, settings] = await Promise.all([
     getAllStudents(),
     getAllPayments(),
+    getAllExpenses(),
     getKasSettings(),
   ]);
 
@@ -54,6 +56,7 @@ export default async function AdminDashboardPage({
     refDateISO,
     students,
     payments,
+    expenses,
     settings,
     todayISO,
   });
@@ -63,6 +66,7 @@ export default async function AdminDashboardPage({
     refDateISO: bounds.prevDate,
     students,
     payments,
+    expenses,
     settings,
     todayISO,
   });
@@ -75,6 +79,7 @@ export default async function AdminDashboardPage({
   });
 
   const recentFive = summary.recentTransactions.slice(0, 5);
+  const recentExpensesFive = summary.recentExpenses.slice(0, 5);
 
   return (
     <div className="space-y-6 pb-16 sm:pb-0">
@@ -159,50 +164,100 @@ export default async function AdminDashboardPage({
           todayISO={todayISO}
         />
 
-        {/* Kartu Transaksi Terbaru */}
+        {/* Kartu Transaksi & Pengeluaran Terbaru */}
         <section
-          aria-label="Transaksi terbaru"
+          aria-label="Aktivitas kas terbaru"
           className="flex flex-col justify-between rounded-lg border border-neutral-200 bg-neutral-0 p-5 md:p-6"
         >
           <div>
-            <div className="mb-4">
-              <h2 className="text-base font-semibold text-neutral-900 md:text-lg">
-                Transaksi terbaru
-              </h2>
-              <p className="mt-0.5 text-xs text-neutral-500">
-                5 pembayaran terakhir
-              </p>
-            </div>
-
-            {recentFive.length === 0 ? (
-              <div className="flex min-h-[200px] flex-col items-center justify-center rounded-md border border-dashed border-neutral-200 bg-neutral-50 px-4 py-8 text-center">
-                <p className="text-sm text-neutral-500">
-                  {COPY.admin.emptyDashboard}
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h2 className="text-base font-semibold text-neutral-900 md:text-lg">
+                  Aktivitas Kas Terbaru
+                </h2>
+                <p className="mt-0.5 text-xs text-neutral-500">
+                  Pembayaran dan pengeluaran terkini
                 </p>
               </div>
-            ) : (
-              <ul className="divide-y divide-neutral-100">
-                {recentFive.map((tx) => (
-                  <li
-                    key={tx.id}
-                    className="flex items-center justify-between gap-3 py-3 first:pt-1 last:pb-1"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-neutral-900">
-                        {tx.student?.full_name || "Mahasiswa"}
-                      </p>
-                      <p className="num mt-0.5 text-xs text-neutral-500">
-                        {tx.student?.nim || "-"} ·{" "}
-                        {formatShortDateID(tx.paid_at)}
-                      </p>
-                    </div>
-                    <span className="num shrink-0 text-sm font-semibold text-success-700">
-                      {formatRupiah(tx.amount)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
+              <Link
+                href="/admin/expenses"
+                className="text-xs font-semibold text-brand-600 hover:text-brand-700"
+              >
+                Pengeluaran &rarr;
+              </Link>
+            </div>
+
+            {/* Pemasukan Terbaru */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between text-xs font-medium text-neutral-500 pb-1 border-b border-neutral-100">
+                <span>Pemasukan terbaru</span>
+                <Link href="/admin/payments" className="hover:text-neutral-900">
+                  Lihat ({payments.length})
+                </Link>
+              </div>
+              {recentFive.length === 0 ? (
+                <p className="py-2 text-xs text-neutral-400 italic">
+                  Belum ada pembayaran di periode ini.
+                </p>
+              ) : (
+                <ul className="divide-y divide-neutral-100">
+                  {recentFive.slice(0, 3).map((tx) => (
+                    <li
+                      key={tx.id}
+                      className="flex items-center justify-between gap-3 py-2"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-semibold text-neutral-900">
+                          {tx.student?.full_name || "Mahasiswa"}
+                        </p>
+                        <p className="num text-[11px] text-neutral-500">
+                          {formatShortDateID(tx.paid_at)}
+                        </p>
+                      </div>
+                      <span className="num shrink-0 text-xs font-semibold text-success-700">
+                        +{formatRupiah(tx.amount)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            {/* Pengeluaran Terbaru */}
+            <div className="mt-5 space-y-2">
+              <div className="flex items-center justify-between text-xs font-medium text-neutral-500 pb-1 border-b border-neutral-100">
+                <span>Pengeluaran terbaru</span>
+                <Link href="/admin/expenses" className="hover:text-neutral-900">
+                  Lihat ({expenses.length})
+                </Link>
+              </div>
+              {recentExpensesFive.length === 0 ? (
+                <p className="py-2 text-xs text-neutral-400 italic">
+                  Belum ada pengeluaran kas tercatat.
+                </p>
+              ) : (
+                <ul className="divide-y divide-neutral-100">
+                  {recentExpensesFive.slice(0, 3).map((exp) => (
+                    <li
+                      key={exp.id}
+                      className="flex items-center justify-between gap-3 py-2"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-semibold text-neutral-900">
+                          {exp.description}
+                        </p>
+                        <p className="num text-[11px] text-neutral-500">
+                          {exp.category} · {formatShortDateID(exp.spent_at)}
+                        </p>
+                      </div>
+                      <span className="num shrink-0 text-xs font-semibold text-neutral-700">
+                        -{formatRupiah(exp.amount)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </div>
         </section>
       </div>

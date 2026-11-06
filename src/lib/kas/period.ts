@@ -2,6 +2,7 @@ import {
   ArrearItem,
   ChartBucket,
   DashboardSummary,
+  Expense,
   KasSettings,
   Payment,
   PeriodType,
@@ -315,21 +316,42 @@ export function buildDashboardSummary(params: {
   refDateISO: string;
   students: Student[];
   payments: Payment[];
+  expenses?: Expense[];
   settings: KasSettings;
   todayISO?: string;
 }): DashboardSummary {
-  const { period, refDateISO, students, payments, settings, todayISO } = params;
+  const {
+    period,
+    refDateISO,
+    students,
+    payments,
+    expenses = [],
+    settings,
+    todayISO,
+  } = params;
   const bounds = getPeriodBounds(period, refDateISO);
 
   const periodPayments = payments.filter(
     (p) => p.paid_at >= bounds.startDate && p.paid_at <= bounds.endDate
   );
 
+  const periodExpenses = expenses.filter(
+    (e) => e.spent_at >= bounds.startDate && e.spent_at <= bounds.endDate
+  );
+
   const totalIncomePeriod = periodPayments.reduce(
     (sum, p) => sum + p.amount,
     0
   );
+  const totalExpensePeriod = periodExpenses.reduce(
+    (sum, e) => sum + e.amount,
+    0
+  );
+  const netBalancePeriod = totalIncomePeriod - totalExpensePeriod;
+
   const totalAllTimeIncome = payments.reduce((sum, p) => sum + p.amount, 0);
+  const totalAllTimeExpense = expenses.reduce((sum, e) => sum + e.amount, 0);
+  const totalAllTimeBalance = totalAllTimeIncome - totalAllTimeExpense;
 
   const chartData = buildChartBuckets(
     period,
@@ -353,13 +375,19 @@ export function buildDashboardSummary(params: {
     endDate: bounds.endDate,
     totalIncomePeriod,
     transactionCountPeriod: periodPayments.length,
+    totalExpensePeriod,
+    expenseCountPeriod: periodExpenses.length,
+    netBalancePeriod,
     totalAllTimeIncome,
+    totalAllTimeExpense,
+    totalAllTimeBalance,
     activeStudentCount: students.filter((s) => s.is_active).length,
     lunasCount: arrearsSummary.lunasCount,
     menunggakCount: arrearsSummary.menunggakCount,
     totalArrears: arrearsSummary.totalArrears,
     chartData,
     recentTransactions: periodPayments,
+    recentExpenses: periodExpenses,
   };
 }
 

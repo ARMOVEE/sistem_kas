@@ -12,13 +12,28 @@ export function SummaryCards({ summary }: SummaryCardsProps) {
       : 0;
 
   return (
-    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-      {/* 1. Total Pemasukan Kas */}
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-5">
+      {/* 1. Saldo Kas Bersih */}
+      <div className="col-span-2 sm:col-span-1 flex flex-col justify-between rounded-lg border border-brand-200 bg-brand-25/40 p-4 md:p-5">
+        <div>
+          <p className="text-xs font-semibold text-brand-700">
+            Saldo Kas Bersih
+          </p>
+          <p className="num mt-1.5 text-xl font-bold tracking-tight text-neutral-900 sm:text-2xl md:text-[28px] md:leading-[34px]">
+            {formatRupiah(summary.totalAllTimeBalance)}
+          </p>
+        </div>
+        <p className="num mt-2 text-xs font-medium text-neutral-600">
+          Kas riil saat ini
+        </p>
+      </div>
+
+      {/* 2. Total Pemasukan Kas */}
       <div className="flex flex-col justify-between rounded-lg border border-neutral-200 bg-neutral-0 p-4 md:p-5">
         <div>
           <p className="text-xs font-medium text-neutral-500">
-            <span className="hidden sm:inline">Total pemasukan kas</span>
-            <span className="sm:hidden">Total pemasukan</span>
+            <span className="hidden sm:inline">Pemasukan kas</span>
+            <span className="sm:hidden">Pemasukan</span>
           </p>
           <p className="num mt-1.5 text-xl font-bold tracking-tight text-neutral-900 sm:text-2xl md:text-[28px] md:leading-[34px]">
             {formatRupiah(summary.totalIncomePeriod)}
@@ -34,23 +49,28 @@ export function SummaryCards({ summary }: SummaryCardsProps) {
         </p>
       </div>
 
-      {/* 2. Transaksi Pembayaran */}
+      {/* 3. Total Pengeluaran Kas */}
       <div className="flex flex-col justify-between rounded-lg border border-neutral-200 bg-neutral-0 p-4 md:p-5">
         <div>
           <p className="text-xs font-medium text-neutral-500">
-            <span className="hidden sm:inline">Transaksi pembayaran</span>
-            <span className="sm:hidden">Transaksi</span>
+            <span className="hidden sm:inline">Pengeluaran kas</span>
+            <span className="sm:hidden">Pengeluaran</span>
           </p>
           <p className="num mt-1.5 text-xl font-bold tracking-tight text-neutral-900 sm:text-2xl md:text-[28px] md:leading-[34px]">
-            {summary.transactionCountPeriod}
+            {formatRupiah(summary.totalExpensePeriod)}
           </p>
         </div>
-        <p className="mt-2 truncate text-xs font-medium text-neutral-500">
-          {summary.periodLabel}
+        <p className="num mt-2 text-xs font-medium text-neutral-600">
+          <span className="hidden sm:inline">
+            Total keluar {formatRupiah(summary.totalAllTimeExpense)}
+          </span>
+          <span className="sm:hidden">
+            {formatRupiah(summary.totalAllTimeExpense)}
+          </span>
         </p>
       </div>
 
-      {/* 3. Mahasiswa Lunas */}
+      {/* 4. Mahasiswa Lunas */}
       <div className="flex flex-col justify-between rounded-lg border border-neutral-200 bg-neutral-0 p-4 md:p-5">
         <div>
           <p className="text-xs font-medium text-neutral-500">
@@ -69,7 +89,7 @@ export function SummaryCards({ summary }: SummaryCardsProps) {
         </p>
       </div>
 
-      {/* 4. Mahasiswa Menunggak */}
+      {/* 5. Mahasiswa Menunggak */}
       <div className="flex flex-col justify-between rounded-lg border border-neutral-200 bg-neutral-0 p-4 md:p-5">
         <div>
           <p className="text-xs font-medium text-neutral-500">

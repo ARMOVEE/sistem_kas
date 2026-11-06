@@ -41,8 +41,9 @@ interface ChatMessage {
 
 const QUICK_PROMPTS = [
   "Ringkas kondisi kas",
+  "Berapa sisa saldo kas?",
+  "Pengeluaran kas bulan ini",
   "Siapa yang menunggak?",
-  "Berapa total kas terkumpul?",
   "Tunggakan lebih dari 3 minggu",
   "Saran untuk bendahara",
 ];
@@ -75,8 +76,9 @@ export function DashboardBot({
       timestamp: getTimeString(),
       quickActions: [
         { label: "Ringkas kondisi kas", prompt: "Ringkas kondisi kas" },
+        { label: "Saldo kas bersih", prompt: "Berapa sisa saldo kas?" },
+        { label: "Pengeluaran kas", prompt: "Pengeluaran kas bulan ini" },
         { label: "Daftar tunggakan", prompt: "Siapa yang menunggak?" },
-        { label: "Total kas saat ini", prompt: "Berapa total kas terkumpul?" },
       ],
     }),
     [settings.class_name]
@@ -125,20 +127,23 @@ export function DashboardBot({
         id,
         sender: "bot",
         text: `Berikut ikhtisar kondisi kas ${settings.class_name} saat ini:\n\n` +
-          `• Total kas keseluruhan: ${formatRupiah(summary.totalAllTimeIncome)}\n` +
-          `• Pemasukan periode ${summary.periodLabel}: ${formatRupiah(summary.totalIncomePeriod)} (${summary.transactionCountPeriod} transaksi)\n` +
+          `• Saldo kas bersih: ${formatRupiah(summary.totalAllTimeBalance)}\n` +
+          `• Total pemasukan: ${formatRupiah(summary.totalAllTimeIncome)} (periode ini: ${formatRupiah(summary.totalIncomePeriod)})\n` +
+          `• Total pengeluaran: ${formatRupiah(summary.totalAllTimeExpense)} (periode ini: ${formatRupiah(summary.totalExpensePeriod)})\n` +
           `• Mahasiswa lunas: ${summary.lunasCount} orang (${lunasPct}% dari ${summary.activeStudentCount} aktif)\n` +
           `• Mahasiswa menunggak: ${summary.menunggakCount} orang (total tunggakan ${formatRupiah(summary.totalArrears)})`,
         timestamp: ts,
         highlight: {
           type: "stats",
           data: [
-            { label: "Total Kas", value: formatRupiah(summary.totalAllTimeIncome) },
+            { label: "Saldo Bersih", value: formatRupiah(summary.totalAllTimeBalance) },
+            { label: "Pemasukan", value: formatRupiah(summary.totalAllTimeIncome) },
+            { label: "Pengeluaran", value: formatRupiah(summary.totalAllTimeExpense) },
             { label: "Tunggakan", value: formatRupiah(summary.totalArrears) },
-            { label: "Tingkat Lunas", value: `${lunasPct}%` },
           ],
         },
         quickActions: [
+          { label: "Kelola Pengeluaran", href: "/admin/expenses" },
           { label: "Lihat Daftar Tunggakan", href: "/admin/arrears" },
           { label: "Catat Pembayaran Baru", href: "/admin/payments" },
         ],
@@ -155,22 +160,56 @@ export function DashboardBot({
       return {
         id,
         sender: "bot",
-        text: `Total kas yang sudah terkumpul hingga saat ini adalah ${formatRupiah(
-          summary.totalAllTimeIncome
-        )} dari seluruh pencatatan pembayaran aktif. Pemasukan khusus pada periode ${
-          summary.periodLabel
-        } adalah ${formatRupiah(summary.totalIncomePeriod)}.`,
+        text: `Rincian saldo kas ${settings.class_name} saat ini:\n\n` +
+          `• Total pemasukan kas: ${formatRupiah(summary.totalAllTimeIncome)}\n` +
+          `• Total pengeluaran kas: ${formatRupiah(summary.totalAllTimeExpense)}\n` +
+          `• Sisa saldo kas bersih: ${formatRupiah(summary.totalAllTimeBalance)}\n\n` +
+          `Pada periode ${summary.periodLabel}, pemasukan tercatat ${formatRupiah(
+            summary.totalIncomePeriod
+          )} dan pengeluaran ${formatRupiah(summary.totalExpensePeriod)}.`,
         timestamp: ts,
         highlight: {
           type: "success",
           data: [
-            { label: "Kas Terkumpul", value: formatRupiah(summary.totalAllTimeIncome) },
-            { label: "Periode Ini", value: formatRupiah(summary.totalIncomePeriod) },
+            { label: "Saldo Bersih", value: formatRupiah(summary.totalAllTimeBalance) },
+            { label: "Total Masuk", value: formatRupiah(summary.totalAllTimeIncome) },
+            { label: "Total Keluar", value: formatRupiah(summary.totalAllTimeExpense) },
           ],
         },
         quickActions: [
-          { label: "Unduh Laporan Excel / PDF", prompt: "Bagaimana cara unduh laporan?" },
+          { label: "Kelola Pengeluaran", href: "/admin/expenses" },
           { label: "Lihat Semua Pembayaran", href: "/admin/payments" },
+        ],
+      };
+    }
+
+    // 2b. Pengeluaran kas
+    if (
+      q.includes("pengeluaran") ||
+      q.includes("biaya") ||
+      q.includes("belanja") ||
+      q.includes("keluar")
+    ) {
+      return {
+        id,
+        sender: "bot",
+        text: `Data pengeluaran kas ${settings.class_name}:\n\n` +
+          `• Pengeluaran periode ${summary.periodLabel}: ${formatRupiah(summary.totalExpensePeriod)} (${summary.expenseCountPeriod} transaksi)\n` +
+          `• Total seluruh pengeluaran: ${formatRupiah(summary.totalAllTimeExpense)}\n` +
+          `• Saldo kas bersih tersisa: ${formatRupiah(summary.totalAllTimeBalance)}\n\n` +
+          `Laporan pengeluaran dapat diunduh lengkap bersama rekapan pemasukan dalam format Word dan Excel.`,
+        timestamp: ts,
+        highlight: {
+          type: "stats",
+          data: [
+            { label: "Pengeluaran Periode", value: formatRupiah(summary.totalExpensePeriod) },
+            { label: "Total Pengeluaran", value: formatRupiah(summary.totalAllTimeExpense) },
+            { label: "Sisa Saldo Kas", value: formatRupiah(summary.totalAllTimeBalance) },
+          ],
+        },
+        quickActions: [
+          { label: "Kelola Pengeluaran", href: "/admin/expenses" },
+          { label: "Catat Pengeluaran Baru", href: "/admin/expenses" },
         ],
       };
     }

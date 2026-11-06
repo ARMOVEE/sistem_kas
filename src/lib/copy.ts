@@ -44,6 +44,7 @@ export const COPY = {
     navDashboard: "Dashboard",
     navStudents: "Mahasiswa",
     navPayments: "Pembayaran",
+    navExpenses: "Pengeluaran",
     navArrears: "Tunggakan",
     navSettings: "Pengaturan",
     navMore: "Lainnya",

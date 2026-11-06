@@ -6,10 +6,10 @@ import { generatePdfReport } from "./pdf";
 import { ReportPayload } from "./report-data";
 
 const samplePayload: ReportPayload = {
-  title: "LAPORAN REKAPITULASI KAS KELAS C3.25",
+  title: "LAPORAN KEUANGAN KAS KELAS C3.25",
   className: "Kelas C3.25",
   printedAtLabel: "5 November 2026",
-  fileSlug: "laporan-kas_bulan-2026-11",
+  fileSlug: "laporan-keuangan_bulan-2026-11",
   settings: {
     id: 1,
     weekly_amount: 5000,
@@ -25,7 +25,12 @@ const samplePayload: ReportPayload = {
     endDate: "2026-11-30",
     totalIncomePeriod: 15000,
     transactionCountPeriod: 2,
+    totalExpensePeriod: 5000,
+    expenseCountPeriod: 1,
+    netBalancePeriod: 10000,
     totalAllTimeIncome: 15000,
+    totalAllTimeExpense: 5000,
+    totalAllTimeBalance: 10000,
     activeStudentCount: 36,
     lunasCount: 2,
     menunggakCount: 34,
@@ -55,6 +60,17 @@ const samplePayload: ReportPayload = {
         student: { nim: "10125109", full_name: "Ustman Adjhari" },
       },
     ],
+    recentExpenses: [
+      {
+        id: "exp-1",
+        amount: 5000,
+        spent_at: "2026-11-04",
+        category: "Fotokopi",
+        description: "Fotokopi materi kuliah",
+        created_by: "admin-local",
+        created_at: "2026-11-04T09:00:00Z",
+      },
+    ],
   },
   arrears: [
     {
@@ -72,10 +88,21 @@ const samplePayload: ReportPayload = {
       lastPaymentDate: null,
     },
   ],
+  expenses: [
+    {
+      id: "exp-1",
+      amount: 5000,
+      spent_at: "2026-11-04",
+      category: "Fotokopi",
+      description: "Fotokopi materi kuliah",
+      created_by: "admin-local",
+      created_at: "2026-11-04T09:00:00Z",
+    },
+  ],
 };
 
 describe("Export Report Generators (Excel, Word, PDF)", () => {
-  it("menghasilkan buffer Excel (.xlsx) valid dengan 3 sheet dan rumus SUM yang cocok dengan dashboard", async () => {
+  it("menghasilkan buffer Excel (.xlsx) valid dengan 4 sheet dan rumus SUM yang cocok dengan dashboard", async () => {
     const buf = await generateExcelReport(samplePayload);
     expect(Buffer.isBuffer(buf)).toBe(true);
     expect(buf.byteLength).toBeGreaterThan(1000);
@@ -87,15 +114,23 @@ describe("Export Report Generators (Excel, Word, PDF)", () => {
     await wb.xlsx.load(buf as unknown as ExcelJS.Buffer);
 
     const sheetNames = wb.worksheets.map((ws) => ws.name);
-    expect(sheetNames).toEqual(["Ringkasan", "Transaksi", "Tunggakan"]);
+    expect(sheetNames).toEqual(["Ringkasan", "Pemasukan", "Pengeluaran", "Tunggakan"]);
 
-    const txSheet = wb.getWorksheet("Transaksi")!;
+    const txSheet = wb.getWorksheet("Pemasukan")!;
     const totalTxCell = txSheet.getRow(4).getCell(5).value as {
       formula: string;
       result: number;
     };
     expect(totalTxCell.formula).toBe("SUM(E2:E3)");
     expect(totalTxCell.result).toBe(samplePayload.summary.totalIncomePeriod);
+
+    const expSheet = wb.getWorksheet("Pengeluaran")!;
+    const totalExpCell = expSheet.getRow(3).getCell(5).value as {
+      formula: string;
+      result: number;
+    };
+    expect(totalExpCell.formula).toBe("SUM(E2:E2)");
+    expect(totalExpCell.result).toBe(samplePayload.summary.totalExpensePeriod);
 
     const arrearsSheet = wb.getWorksheet("Tunggakan")!;
     const totalArrearsCell = arrearsSheet.getRow(3).getCell(7).value as {

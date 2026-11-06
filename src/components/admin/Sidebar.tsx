@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   Users,
   Wallet,
+  Receipt,
   AlertCircle,
   Settings,
   LogOut,
@@ -37,6 +38,11 @@ const PRIMARY_NAV_ITEMS = [
     href: "/admin/payments",
     label: COPY.admin.navPayments,
     icon: Wallet,
+  },
+  {
+    href: "/admin/expenses",
+    label: COPY.admin.navExpenses,
+    icon: Receipt,
   },
   {
     href: "/admin/arrears",
@@ -81,6 +87,7 @@ export function Sidebar({ adminEmail, classNameLabel }: SidebarProps) {
   }
 
   const isMoreActive =
+    pathname.startsWith("/admin/expenses") ||
     pathname.startsWith("/admin/arrears") ||
     pathname.startsWith("/admin/settings");
 
@@ -240,6 +247,19 @@ export function Sidebar({ adminEmail, classNameLabel }: SidebarProps) {
             </div>
 
             <div className="flex flex-col gap-1">
+              <Link
+                href="/admin/expenses"
+                onClick={() => setIsMoreOpen(false)}
+                className={`flex h-11 items-center gap-3 rounded-md px-3 text-sm ${
+                  pathname.startsWith("/admin/expenses")
+                    ? "bg-brand-50 font-semibold text-brand-700"
+                    : "font-medium text-neutral-700 hover:bg-neutral-25"
+                }`}
+              >
+                <Receipt className="h-5 w-5 shrink-0" aria-hidden="true" />
+                <span>{COPY.admin.navExpenses}</span>
+              </Link>
+
               <Link
                 href="/admin/arrears"
                 onClick={() => setIsMoreOpen(false)}

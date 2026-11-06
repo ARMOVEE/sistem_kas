@@ -24,7 +24,7 @@ export async function generateExcelReport(
   const currencyFormat = '"Rp"#,##0';
 
   // ==========================================================
-  // SHEET 1: RINGKASAN
+  // SHEET 1: RINGKASAN ARUS KAS
   // ==========================================================
   const summarySheet = workbook.addWorksheet("Ringkasan");
   summarySheet.columns = [
@@ -51,6 +51,7 @@ export async function generateExcelReport(
   ]);
   summarySheet.addRow([]);
 
+  // Pemasukan Periode
   const rIncome = summarySheet.addRow([
     "Total Pemasukan Periode",
     payload.summary.totalIncomePeriod,
@@ -59,15 +60,56 @@ export async function generateExcelReport(
   rIncome.getCell(2).numFmt = currencyFormat;
   rIncome.getCell(2).font = { bold: true };
 
-  const rAllTime = summarySheet.addRow([
-    "Total Kas Keseluruhan",
+  // Pengeluaran Periode
+  const rExpense = summarySheet.addRow([
+    "Total Pengeluaran Periode",
+    payload.summary.totalExpensePeriod,
+  ]);
+  rExpense.getCell(1).font = { bold: true };
+  rExpense.getCell(2).numFmt = currencyFormat;
+  rExpense.getCell(2).font = { bold: true };
+
+  // Saldo Bersih Periode
+  const rNet = summarySheet.addRow([
+    "Surplus / Defisit Periode (Net)",
+    payload.summary.netBalancePeriod,
+  ]);
+  rNet.getCell(1).font = { bold: true };
+  rNet.getCell(2).numFmt = currencyFormat;
+  rNet.getCell(2).font = { bold: true };
+
+  summarySheet.addRow([]);
+
+  // Saldo Kumulatif All-Time
+  const rAllTimeIncome = summarySheet.addRow([
+    "Total Kas Masuk Keseluruhan",
     payload.summary.totalAllTimeIncome,
   ]);
-  rAllTime.getCell(2).numFmt = currencyFormat;
+  rAllTimeIncome.getCell(2).numFmt = currencyFormat;
+
+  const rAllTimeExpense = summarySheet.addRow([
+    "Total Kas Keluar Keseluruhan",
+    payload.summary.totalAllTimeExpense,
+  ]);
+  rAllTimeExpense.getCell(2).numFmt = currencyFormat;
+
+  const rFinalBalance = summarySheet.addRow([
+    "SALDO KAS BERSIH SAAT INI",
+    payload.summary.totalAllTimeBalance,
+  ]);
+  rFinalBalance.getCell(1).font = { bold: true };
+  rFinalBalance.getCell(2).numFmt = currencyFormat;
+  rFinalBalance.getCell(2).font = { bold: true };
+
+  summarySheet.addRow([]);
 
   summarySheet.addRow([
-    "Jumlah Transaksi Periode",
+    "Jumlah Transaksi Pemasukan",
     payload.summary.transactionCountPeriod,
+  ]);
+  summarySheet.addRow([
+    "Jumlah Transaksi Pengeluaran",
+    payload.summary.expenseCountPeriod,
   ]);
   summarySheet.addRow([
     "Jumlah Mahasiswa Aktif",
@@ -91,9 +133,9 @@ export async function generateExcelReport(
   rArrears.getCell(2).font = { bold: true };
 
   // ==========================================================
-  // SHEET 2: TRANSAKSI (Memakai rumus SUM sesuai PRD 6.7)
+  // SHEET 2: PEMASUKAN KAS (Memakai rumus SUM)
   // ==========================================================
-  const txSheet = workbook.addWorksheet("Transaksi");
+  const txSheet = workbook.addWorksheet("Pemasukan");
   txSheet.columns = [
     { header: "No", key: "no", width: 6 },
     { header: "Tanggal Bayar", key: "paid_at", width: 18 },
@@ -137,7 +179,50 @@ export async function generateExcelReport(
   totalTxRow.getCell("amount").numFmt = currencyFormat;
 
   // ==========================================================
-  // SHEET 3: TUNGGAKAN (Memakai rumus SUM sesuai PRD 6.7)
+  // SHEET 3: PENGELUARAN KAS (Memakai rumus SUM)
+  // ==========================================================
+  const expSheet = workbook.addWorksheet("Pengeluaran");
+  expSheet.columns = [
+    { header: "No", key: "no", width: 6 },
+    { header: "Tanggal", key: "spent_at", width: 18 },
+    { header: "Kategori", key: "category", width: 22 },
+    { header: "Keperluan / Keterangan", key: "description", width: 36 },
+    { header: "Nominal (Rp)", key: "amount", width: 18 },
+  ];
+
+  styleHeaderRow(expSheet.getRow(1));
+
+  const expenses = payload.expenses || [];
+  expenses.forEach((exp, index) => {
+    const row = expSheet.addRow({
+      no: index + 1,
+      spent_at: formatDateID(exp.spent_at),
+      category: exp.category,
+      description: exp.description,
+      amount: exp.amount,
+    });
+    row.getCell("amount").numFmt = currencyFormat;
+  });
+
+  const lastExpRow = Math.max(2, expenses.length + 1);
+  const totalExpRow = expSheet.addRow({
+    no: "",
+    spent_at: "",
+    category: "",
+    description: "TOTAL PENGELUARAN PERIODE",
+    amount:
+      expenses.length > 0
+        ? {
+            formula: `SUM(E2:E${lastExpRow})`,
+            result: payload.summary.totalExpensePeriod,
+          }
+        : 0,
+  });
+  totalExpRow.font = { bold: true };
+  totalExpRow.getCell("amount").numFmt = currencyFormat;
+
+  // ==========================================================
+  // SHEET 4: TUNGGAKAN (Memakai rumus SUM)
   // ==========================================================
   const arrearsSheet = workbook.addWorksheet("Tunggakan");
   arrearsSheet.columns = [

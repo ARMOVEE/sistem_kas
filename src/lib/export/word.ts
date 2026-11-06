@@ -40,7 +40,7 @@ function createCell(text: string, bold = false, isHeader = false): TableCell {
 export async function generateWordReport(
   payload: ReportPayload
 ): Promise<Buffer> {
-  // Tabel Ringkasan
+  // 1. Tabel Ringkasan Arus Kas
   const summaryRows: TableRow[] = [
     new TableRow({
       children: [
@@ -65,20 +65,26 @@ export async function generateWordReport(
     }),
     new TableRow({
       children: [
-        createCell("Total Pemasukan Periode", true),
+        createCell("Total Pemasukan Kas Periode", true),
         createCell(formatRupiah(payload.summary.totalIncomePeriod), true),
       ],
     }),
     new TableRow({
       children: [
-        createCell("Total Kas Keseluruhan", true),
-        createCell(formatRupiah(payload.summary.totalAllTimeIncome)),
+        createCell("Total Pengeluaran Kas Periode", true),
+        createCell(formatRupiah(payload.summary.totalExpensePeriod), true),
       ],
     }),
     new TableRow({
       children: [
-        createCell("Jumlah Transaksi Periode", true),
-        createCell(`${payload.summary.transactionCountPeriod} transaksi`),
+        createCell("Surplus / Defisit Periode (Net)", true),
+        createCell(formatRupiah(payload.summary.netBalancePeriod), true),
+      ],
+    }),
+    new TableRow({
+      children: [
+        createCell("SALDO KAS BERSIH SAAT INI", true),
+        createCell(formatRupiah(payload.summary.totalAllTimeBalance), true),
       ],
     }),
     new TableRow({
@@ -91,13 +97,13 @@ export async function generateWordReport(
     }),
     new TableRow({
       children: [
-        createCell("Total Tunggakan Kelas", true),
+        createCell("Total Tunggakan Kas Kelas", true),
         createCell(formatRupiah(payload.summary.totalArrears), true),
       ],
     }),
   ];
 
-  // Tabel Transaksi
+  // 2. Tabel Pemasukan
   const txHeader = new TableRow({
     children: [
       createCell("No", true, true),
@@ -128,7 +134,7 @@ export async function generateWordReport(
           new TableRow({
             children: [
               createCell("-"),
-              createCell("Tidak ada transaksi pada periode ini"),
+              createCell("Tidak ada transaksi pemasukan pada periode ini"),
               createCell("-"),
               createCell("-"),
               createCell("Rp 0"),
@@ -137,7 +143,44 @@ export async function generateWordReport(
           }),
         ];
 
-  // Tabel Tunggakan
+  // 3. Tabel Pengeluaran
+  const expHeader = new TableRow({
+    children: [
+      createCell("No", true, true),
+      createCell("Tanggal", true, true),
+      createCell("Kategori", true, true),
+      createCell("Keperluan / Keterangan", true, true),
+      createCell("Nominal", true, true),
+    ],
+  });
+
+  const expRows =
+    payload.expenses && payload.expenses.length > 0
+      ? payload.expenses.map(
+          (exp, idx) =>
+            new TableRow({
+              children: [
+                createCell(String(idx + 1)),
+                createCell(formatDateID(exp.spent_at)),
+                createCell(exp.category),
+                createCell(exp.description),
+                createCell(formatRupiah(exp.amount)),
+              ],
+            })
+        )
+      : [
+          new TableRow({
+            children: [
+              createCell("-"),
+              createCell("Tidak ada pengeluaran pada periode ini"),
+              createCell("-"),
+              createCell("-"),
+              createCell("Rp 0"),
+            ],
+          }),
+        ];
+
+  // 4. Tabel Tunggakan
   const arrearHeader = new TableRow({
     children: [
       createCell("No", true, true),
@@ -216,7 +259,7 @@ export async function generateWordReport(
             spacing: { before: 200, after: 120 },
             children: [
               new TextRun({
-                text: "1. Ringkasan Rekapitulasi",
+                text: "1. Ringkasan Arus Kas",
                 bold: true,
                 size: 24,
                 color: "012061",
@@ -232,7 +275,7 @@ export async function generateWordReport(
             spacing: { before: 300, after: 120 },
             children: [
               new TextRun({
-                text: "2. Daftar Transaksi Pemasukan",
+                text: "2. Daftar Transaksi Pemasukan Kas",
                 bold: true,
                 size: 24,
                 color: "012061",
@@ -248,7 +291,23 @@ export async function generateWordReport(
             spacing: { before: 300, after: 120 },
             children: [
               new TextRun({
-                text: "3. Daftar Tunggakan Mahasiswa",
+                text: "3. Daftar Pengeluaran Kas",
+                bold: true,
+                size: 24,
+                color: "012061",
+              }),
+            ],
+          }),
+          new Table({
+            width: { size: 100, type: WidthType.PERCENTAGE },
+            rows: [expHeader, ...expRows],
+          }),
+
+          new Paragraph({
+            spacing: { before: 300, after: 120 },
+            children: [
+              new TextRun({
+                text: "4. Daftar Tunggakan Mahasiswa",
                 bold: true,
                 size: 24,
                 color: "012061",

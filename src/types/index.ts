@@ -22,6 +22,16 @@ export interface Payment {
   };
 }
 
+export interface Expense {
+  id: string;
+  amount: number;
+  spent_at: string; // YYYY-MM-DD
+  category: string;
+  description: string;
+  created_by: string | null;
+  created_at: string;
+}
+
 export interface KasSettings {
   id: number;
   weekly_amount: number;
@@ -68,13 +78,19 @@ export interface DashboardSummary {
   endDate: string;
   totalIncomePeriod: number;
   transactionCountPeriod: number;
+  totalExpensePeriod: number;
+  expenseCountPeriod: number;
+  netBalancePeriod: number;
   totalAllTimeIncome: number;
+  totalAllTimeExpense: number;
+  totalAllTimeBalance: number;
   activeStudentCount: number;
   lunasCount: number;
   menunggakCount: number;
   totalArrears: number;
   chartData: ChartBucket[];
   recentTransactions: Payment[];
+  recentExpenses: Expense[];
 }
 
 export interface ArrearItem {
@@ -85,4 +101,3 @@ export interface ArrearItem {
   unpaidWeeks: number;
   lastPaymentDate: string | null;
 }
-

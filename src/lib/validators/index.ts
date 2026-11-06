@@ -70,3 +70,27 @@ export const adminLoginSchema = z.object({
     .max(128, "Password maksimal 128 karakter."),
 });
 
+export const expenseSchema = z.object({
+  amount: z.coerce
+    .number()
+    .int("Nominal harus berupa bilangan bulat.")
+    .min(500, "Nominal pengeluaran minimal Rp 500.")
+    .max(50_000_000, "Nominal pengeluaran terlalu besar."),
+  spent_at: z
+    .string()
+    .trim()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Format tanggal pengeluaran tidak valid (YYYY-MM-DD)."),
+  category: z
+    .string()
+    .trim()
+    .min(2, "Kategori minimal 2 karakter.")
+    .max(60, "Kategori maksimal 60 karakter.")
+    .default("Operasional"),
+  description: z
+    .string()
+    .trim()
+    .min(3, "Keterangan pengeluaran minimal 3 karakter.")
+    .max(250, "Keterangan pengeluaran maksimal 250 karakter."),
+});
+
+
