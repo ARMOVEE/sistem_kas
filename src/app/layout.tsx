@@ -1,10 +1,18 @@
 import type { Metadata } from "next";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "Sistem Kas Kelas C3.25 — Portal Transparansi & Bendahara",
+  title: "Kas Kelas Digitech University - Portal Informasi Iuran Kas",
   description:
-    "Platform manajemen dan pengecekan uang kas mahasiswa Kelas C3.25 secara real-time, transparan, dan terintegrasi.",
+    "Platform transparansi dan pengecekan iuran kas mahasiswa Digitech University secara langsung, akurat, dan terpercaya.",
 };
 
 export default function RootLayout({
@@ -13,8 +21,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id">
-      <body className="min-h-screen text-slate-900 antialiased selection:bg-indigo-600 selection:text-white">
+    <html lang="id" className={jakarta.variable}>
+      <body className="min-h-screen bg-neutral-25 text-neutral-900 font-sans antialiased selection:bg-brand-50 selection:text-brand-700">
         {children}
       </body>
     </html>

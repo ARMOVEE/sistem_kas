@@ -8,7 +8,7 @@ export default function NotFoundPage() {
         <FileQuestion className="h-7 w-7" aria-hidden="true" />
       </div>
       <h1 className="mt-4 text-2xl font-extrabold text-slate-900">
-        404 — Halaman Tidak Ditemukan
+        404: Halaman Tidak Ditemukan
       </h1>
       <p className="mt-2 max-w-md text-sm text-slate-600">
         Maaf, halaman yang Anda cari tidak tersedia atau telah dipindahkan.

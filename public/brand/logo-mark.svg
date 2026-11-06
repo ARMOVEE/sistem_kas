@@ -1,0 +1,8 @@
+<svg width="100" height="120" viewBox="0 0 100 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M50 8L12 32L50 56V8Z" fill="#A40022"/>
+  <path d="M50 8L88 32L50 56V8Z" fill="#FE0002"/>
+  <path d="M12 38V82L50 106V58L12 38Z" fill="#012061"/>
+  <path d="M88 38V82L50 106V58L88 38Z" fill="#2F5596"/>
+  <path d="M50 58L28 72V92L50 80L72 92V72L50 58Z" fill="#FFFFFF" opacity="0.9"/>
+  <path d="M50 63L36 72L50 81L64 72L50 63Z" fill="#012061"/>
+</svg>
