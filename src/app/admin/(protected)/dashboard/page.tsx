@@ -269,6 +269,7 @@ export default async function AdminDashboardPage({
         settings={settings}
         students={students}
         payments={payments}
+        expenses={expenses}
       />
 
       {/* Mobile Floating Action Button (FAB) */}
