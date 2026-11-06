@@ -181,3 +181,35 @@ body {
     opacity: 1;
   }
 }
+
+/* Digitech Interactive Hover Logo */
+.hover-logo-group .hover-p {
+  transform-box: fill-box;
+}
+.hover-logo-group .hover-pillar {
+  transform-origin: 50% 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hover-logo-group.animating .hover-pillar {
+    animation: introGrow 0.5s cubic-bezier(0.2, 0.85, 0.25, 1.1) both;
+  }
+  .hover-logo-group.animating .hover-pillar-r {
+    animation-delay: 0.04s;
+  }
+  .hover-logo-group.animating .hover-body-l {
+    animation: introInL 0.5s 0.15s cubic-bezier(0.2, 0.85, 0.25, 1.1) both;
+  }
+  .hover-logo-group.animating .hover-body-r {
+    animation: introInR 0.5s 0.18s cubic-bezier(0.2, 0.85, 0.25, 1.1) both;
+  }
+  .hover-logo-group.animating .hover-roof-l {
+    animation: introDropL 0.5s 0.35s cubic-bezier(0.2, 0.85, 0.25, 1.1) both;
+  }
+  .hover-logo-group.animating .hover-roof-r {
+    animation: introDropR 0.5s 0.4s cubic-bezier(0.2, 0.85, 0.25, 1.1) both;
+  }
+  .hover-logo-group.animating .hover-sheen {
+    animation: introSweep 0.7s 0.7s ease-in-out both;
+  }
+}

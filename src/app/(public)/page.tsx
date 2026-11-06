@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getVerifiedAdminSession } from "@/lib/supabase/auth";
 import { StatusForm, PublicViewState } from "@/components/public/StatusForm";
 import { LogoMark } from "@/components/ui/LogoMark";
+import { DigitechHoverLogo } from "@/components/ui/DigitechHoverLogo";
 import { checkStatus } from "./actions";
 import { COPY } from "@/lib/copy";
 
@@ -45,10 +46,8 @@ export default async function PublicStatusPage({ searchParams }: PublicPageProps
             </span>
           </Link>
 
-          <div className="flex items-center gap-4">
-            <span className="text-xs md:text-sm text-neutral-500">
-              Digitech University
-            </span>
+          <div className="flex items-center gap-3 sm:gap-4">
+            <DigitechHoverLogo size={22} />
             <Link
               href={session ? "/admin/dashboard" : "/admin/login"}
               className="text-xs md:text-sm font-semibold text-brand-600 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-sm"
