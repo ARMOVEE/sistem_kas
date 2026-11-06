@@ -55,8 +55,8 @@ export default async function PublicStatusPage({ searchParams }: PublicPageProps
             )}
           </Link>
 
-          <div className="flex items-center gap-3 sm:gap-4">
-            <DigitechHoverLogo size={22} />
+          <div className="flex items-center gap-2 sm:gap-4">
+            <DigitechHoverLogo size={22} textClassName="hidden sm:inline" />
             <Link
               href={session ? "/admin/dashboard" : "/admin/login"}
               className="text-xs md:text-sm font-semibold text-brand-600 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-sm"

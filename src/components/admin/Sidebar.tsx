@@ -152,13 +152,18 @@ export function Sidebar({ adminEmail, classNameLabel }: SidebarProps) {
           </nav>
         </div>
 
-        {/* Campus Logo (Digitech University) right above the Home divider line */}
-        <div className="px-2 lg:px-3 pt-3 pb-2 flex items-center justify-center lg:justify-start">
-          <DigitechHoverLogo size={22} textClassName="hidden lg:inline text-xs font-semibold" />
-        </div>
+        {/* Bottom Section: Digitech Campus Logo, Divider Line, Home, Logout & Bendahara Profile */}
+        <div className="flex flex-col">
+          {/* Campus Logo (Digitech University) right above the Home divider line */}
+          <div className="px-2 lg:px-3 pb-1.5 flex items-center justify-center lg:justify-start">
+            <DigitechHoverLogo size={22} textClassName="hidden lg:inline text-xs font-semibold" />
+          </div>
 
-        {/* Bottom Actions: Home, Logout, and Bendahara Profile Card */}
-        <div className="p-2 lg:p-3 border-t border-neutral-100 flex flex-col gap-1">
+          {/* Garis Pembatas Menu Home */}
+          <div className="border-t border-neutral-100" />
+
+          {/* Bottom Actions: Home, Logout, and Bendahara Profile Card */}
+          <div className="p-2 lg:p-3 flex flex-col gap-1">
           <Link
             href="/"
             title="Ke Halaman Utama (Home)"
@@ -226,7 +231,8 @@ export function Sidebar({ adminEmail, classNameLabel }: SidebarProps) {
             </div>
           </div>
         </div>
-      </aside>
+      </div>
+    </aside>
 
       {/* Mobile Bottom Navigation Bar (4 items: Dashboard, Mahasiswa, Pembayaran, Lainnya) */}
       <nav
@@ -355,12 +361,12 @@ export function Sidebar({ adminEmail, classNameLabel }: SidebarProps) {
                 <span>{COPY.admin.navSettings}</span>
               </Link>
 
-              <div className="my-1 border-t border-neutral-100" />
-
-              {/* Logo Kampus Digitech University interaktif */}
-              <div className="px-2 py-1">
+              {/* Logo Kampus Digitech University interaktif - tepat di atas pembatas garis Home */}
+              <div className="px-2 pt-2 pb-1">
                 <DigitechHoverLogo size={20} textClassName="text-xs font-semibold" />
               </div>
+
+              <div className="my-1 border-t border-neutral-100" />
 
               <Link
                 href="/"
