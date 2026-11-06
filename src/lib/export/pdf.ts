@@ -19,12 +19,17 @@ export async function generatePdfReport(
 
   const txBody = [
     [
-      { text: "No", bold: true },
-      { text: "Tanggal", bold: true },
-      { text: "NIM", bold: true },
-      { text: "Nama Mahasiswa", bold: true },
-      { text: "Nominal", bold: true },
-      { text: "Catatan", bold: true },
+      { text: "No", bold: true, color: "#FFFFFF", fillColor: "#012061" },
+      { text: "Tanggal", bold: true, color: "#FFFFFF", fillColor: "#012061" },
+      { text: "NIM", bold: true, color: "#FFFFFF", fillColor: "#012061" },
+      {
+        text: "Nama Mahasiswa",
+        bold: true,
+        color: "#FFFFFF",
+        fillColor: "#012061",
+      },
+      { text: "Nominal", bold: true, color: "#FFFFFF", fillColor: "#012061" },
+      { text: "Catatan", bold: true, color: "#FFFFFF", fillColor: "#012061" },
     ],
     ...(payload.summary.recentTransactions.length > 0
       ? payload.summary.recentTransactions.map((tx, idx) => [
@@ -49,11 +54,26 @@ export async function generatePdfReport(
 
   const arrearBody = [
     [
-      { text: "No", bold: true },
-      { text: "NIM", bold: true },
-      { text: "Nama Mahasiswa", bold: true },
-      { text: "Minggu Menunggak", bold: true },
-      { text: "Total Tunggakan", bold: true },
+      { text: "No", bold: true, color: "#FFFFFF", fillColor: "#012061" },
+      { text: "NIM", bold: true, color: "#FFFFFF", fillColor: "#012061" },
+      {
+        text: "Nama Mahasiswa",
+        bold: true,
+        color: "#FFFFFF",
+        fillColor: "#012061",
+      },
+      {
+        text: "Minggu Menunggak",
+        bold: true,
+        color: "#FFFFFF",
+        fillColor: "#012061",
+      },
+      {
+        text: "Total Tunggakan",
+        bold: true,
+        color: "#FFFFFF",
+        fillColor: "#012061",
+      },
     ],
     ...(payload.arrears.length > 0
       ? payload.arrears.map((item, idx) => [
@@ -70,18 +90,28 @@ export async function generatePdfReport(
     defaultStyle: {
       font: "Helvetica",
       fontSize: 9,
+      color: "#0B1220",
     },
     pageMargins: [40, 40, 40, 40],
     content: [
+      {
+        text: "KAS KELAS DIGITECH UNIVERSITY",
+        fontSize: 10,
+        bold: true,
+        color: "#012061",
+        alignment: "center",
+      },
       {
         text: payload.title,
         fontSize: 14,
         bold: true,
         alignment: "center",
+        margin: [0, 2, 0, 0],
       },
       {
         text: `Periode: ${payload.summary.periodLabel} · Tanggal Cetak: ${payload.printedAtLabel}`,
         fontSize: 10,
+        color: "#42526B",
         alignment: "center",
         margin: [0, 4, 0, 16],
       },
@@ -89,17 +119,26 @@ export async function generatePdfReport(
         text: "1. Ringkasan Rekapitulasi",
         fontSize: 11,
         bold: true,
+        color: "#012061",
         margin: [0, 0, 0, 6],
       },
       {
         table: {
           widths: ["45%", "55%"],
           body: [
+            ["Institusi", "Digitech University"],
             ["Nama Kelas", payload.className],
             ["Periode Rekap", payload.summary.periodLabel],
             [
               "Total Pemasukan Periode",
-              { text: formatRupiah(payload.summary.totalIncomePeriod), bold: true },
+              {
+                text: formatRupiah(payload.summary.totalIncomePeriod),
+                bold: true,
+              },
+            ],
+            [
+              "Total Kas Keseluruhan",
+              formatRupiah(payload.summary.totalAllTimeIncome),
             ],
             [
               "Jumlah Transaksi Periode",
@@ -121,6 +160,7 @@ export async function generatePdfReport(
         text: "2. Daftar Transaksi Pemasukan",
         fontSize: 11,
         bold: true,
+        color: "#012061",
         margin: [0, 0, 0, 6],
       },
       {
@@ -135,6 +175,7 @@ export async function generatePdfReport(
         text: "3. Daftar Tunggakan Mahasiswa",
         fontSize: 11,
         bold: true,
+        color: "#012061",
         margin: [0, 0, 0, 6],
       },
       {
@@ -166,4 +207,3 @@ export async function generatePdfReport(
     }
   });
 }
-

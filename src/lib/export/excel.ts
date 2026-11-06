@@ -2,6 +2,18 @@ import ExcelJS from "exceljs";
 import { ReportPayload } from "./report-data";
 import { formatDateID } from "@/lib/utils/format";
 
+function styleHeaderRow(row: ExcelJS.Row) {
+  row.font = { bold: true, color: { argb: "FFFFFFFF" } };
+  row.eachCell((cell) => {
+    cell.fill = {
+      type: "pattern",
+      pattern: "solid",
+      fgColor: { argb: "FF012061" },
+    };
+    cell.alignment = { vertical: "middle" };
+  });
+}
+
 export async function generateExcelReport(
   payload: ReportPayload
 ): Promise<Buffer> {
@@ -16,15 +28,16 @@ export async function generateExcelReport(
   // ==========================================================
   const summarySheet = workbook.addWorksheet("Ringkasan");
   summarySheet.columns = [
-    { header: "Keterangan", key: "label", width: 36 },
+    { header: "Keterangan", key: "label", width: 38 },
     { header: "Nilai", key: "value", width: 28 },
   ];
 
   summarySheet.mergeCells("A1:B1");
   const titleCell = summarySheet.getCell("A1");
   titleCell.value = payload.title;
-  titleCell.font = { bold: true, size: 13 };
+  titleCell.font = { bold: true, size: 13, color: { argb: "FF012061" } };
 
+  summarySheet.addRow(["Institusi", "Digitech University"]);
   summarySheet.addRow(["Kelas", payload.className]);
   summarySheet.addRow(["Periode Rekap", payload.summary.periodLabel]);
   summarySheet.addRow(["Tanggal Cetak", payload.printedAtLabel]);
@@ -46,9 +59,19 @@ export async function generateExcelReport(
   rIncome.getCell(2).numFmt = currencyFormat;
   rIncome.getCell(2).font = { bold: true };
 
+  const rAllTime = summarySheet.addRow([
+    "Total Kas Keseluruhan",
+    payload.summary.totalAllTimeIncome,
+  ]);
+  rAllTime.getCell(2).numFmt = currencyFormat;
+
   summarySheet.addRow([
     "Jumlah Transaksi Periode",
     payload.summary.transactionCountPeriod,
+  ]);
+  summarySheet.addRow([
+    "Jumlah Mahasiswa Aktif",
+    payload.summary.activeStudentCount,
   ]);
   summarySheet.addRow([
     "Jumlah Mahasiswa Lunas",
@@ -80,7 +103,7 @@ export async function generateExcelReport(
     { header: "Catatan", key: "note", width: 30 },
   ];
 
-  txSheet.getRow(1).font = { bold: true };
+  styleHeaderRow(txSheet.getRow(1));
 
   const transactions = payload.summary.recentTransactions;
   transactions.forEach((tx, index) => {
@@ -127,7 +150,7 @@ export async function generateExcelReport(
     { header: "Sisa Tunggakan (Rp)", key: "arrears", width: 20 },
   ];
 
-  arrearsSheet.getRow(1).font = { bold: true };
+  styleHeaderRow(arrearsSheet.getRow(1));
 
   payload.arrears.forEach((item, index) => {
     const row = arrearsSheet.addRow({
@@ -166,4 +189,3 @@ export async function generateExcelReport(
   const arrayBuffer = await workbook.xlsx.writeBuffer();
   return Buffer.from(arrayBuffer);
 }
-

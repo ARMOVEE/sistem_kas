@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import ExcelJS from "exceljs";
 import { generateExcelReport } from "./excel";
 import { generateWordReport } from "./word";
 import { generatePdfReport } from "./pdf";
@@ -74,13 +75,35 @@ const samplePayload: ReportPayload = {
 };
 
 describe("Export Report Generators (Excel, Word, PDF)", () => {
-  it("menghasilkan buffer Excel (.xlsx) yang valid", async () => {
+  it("menghasilkan buffer Excel (.xlsx) valid dengan 3 sheet dan rumus SUM yang cocok dengan dashboard", async () => {
     const buf = await generateExcelReport(samplePayload);
     expect(Buffer.isBuffer(buf)).toBe(true);
     expect(buf.byteLength).toBeGreaterThan(1000);
     // Magic bytes PK (ZIP/XLSX)
     expect(buf[0]).toBe(0x50);
     expect(buf[1]).toBe(0x4b);
+
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(buf as unknown as ExcelJS.Buffer);
+
+    const sheetNames = wb.worksheets.map((ws) => ws.name);
+    expect(sheetNames).toEqual(["Ringkasan", "Transaksi", "Tunggakan"]);
+
+    const txSheet = wb.getWorksheet("Transaksi")!;
+    const totalTxCell = txSheet.getRow(4).getCell(5).value as {
+      formula: string;
+      result: number;
+    };
+    expect(totalTxCell.formula).toBe("SUM(E2:E3)");
+    expect(totalTxCell.result).toBe(samplePayload.summary.totalIncomePeriod);
+
+    const arrearsSheet = wb.getWorksheet("Tunggakan")!;
+    const totalArrearsCell = arrearsSheet.getRow(3).getCell(7).value as {
+      formula: string;
+      result: number;
+    };
+    expect(totalArrearsCell.formula).toBe("SUM(G2:G2)");
+    expect(totalArrearsCell.result).toBe(samplePayload.summary.totalArrears);
   });
 
   it("menghasilkan buffer Word (.docx) yang valid", async () => {
@@ -100,4 +123,3 @@ describe("Export Report Generators (Excel, Word, PDF)", () => {
     expect(buf.subarray(0, 4).toString("ascii")).toBe("%PDF");
   });
 });
-

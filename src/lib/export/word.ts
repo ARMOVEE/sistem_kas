@@ -1,9 +1,9 @@
 import {
   AlignmentType,
-  BorderStyle,
   Document,
   Packer,
   Paragraph,
+  ShadingType,
   Table,
   TableCell,
   TableRow,
@@ -13,11 +13,25 @@ import {
 import { ReportPayload } from "./report-data";
 import { formatDateID, formatRupiah } from "@/lib/utils/format";
 
-function createCell(text: string, bold = false): TableCell {
+function createCell(text: string, bold = false, isHeader = false): TableCell {
   return new TableCell({
+    shading: isHeader
+      ? {
+          fill: "012061",
+          type: ShadingType.CLEAR,
+          color: "auto",
+        }
+      : undefined,
     children: [
       new Paragraph({
-        children: [new TextRun({ text, bold, size: 20 })],
+        children: [
+          new TextRun({
+            text,
+            bold: bold || isHeader,
+            size: 20,
+            color: isHeader ? "FFFFFF" : "0B1220",
+          }),
+        ],
       }),
     ],
   });
@@ -28,6 +42,15 @@ export async function generateWordReport(
 ): Promise<Buffer> {
   // Tabel Ringkasan
   const summaryRows: TableRow[] = [
+    new TableRow({
+      children: [
+        createCell("Institusi", true),
+        createCell("Digitech University"),
+      ],
+    }),
+    new TableRow({
+      children: [createCell("Nama Kelas", true), createCell(payload.className)],
+    }),
     new TableRow({
       children: [
         createCell("Periode Laporan", true),
@@ -44,6 +67,12 @@ export async function generateWordReport(
       children: [
         createCell("Total Pemasukan Periode", true),
         createCell(formatRupiah(payload.summary.totalIncomePeriod), true),
+      ],
+    }),
+    new TableRow({
+      children: [
+        createCell("Total Kas Keseluruhan", true),
+        createCell(formatRupiah(payload.summary.totalAllTimeIncome)),
       ],
     }),
     new TableRow({
@@ -71,12 +100,12 @@ export async function generateWordReport(
   // Tabel Transaksi
   const txHeader = new TableRow({
     children: [
-      createCell("No", true),
-      createCell("Tanggal", true),
-      createCell("NIM", true),
-      createCell("Nama Mahasiswa", true),
-      createCell("Nominal", true),
-      createCell("Catatan", true),
+      createCell("No", true, true),
+      createCell("Tanggal", true, true),
+      createCell("NIM", true, true),
+      createCell("Nama Mahasiswa", true, true),
+      createCell("Nominal", true, true),
+      createCell("Catatan", true, true),
     ],
   });
 
@@ -111,11 +140,11 @@ export async function generateWordReport(
   // Tabel Tunggakan
   const arrearHeader = new TableRow({
     children: [
-      createCell("No", true),
-      createCell("NIM", true),
-      createCell("Nama Mahasiswa", true),
-      createCell("Minggu Belum Bayar", true),
-      createCell("Total Tunggakan", true),
+      createCell("No", true, true),
+      createCell("NIM", true, true),
+      createCell("Nama Mahasiswa", true, true),
+      createCell("Minggu Belum Bayar", true, true),
+      createCell("Total Tunggakan", true, true),
     ],
   });
 
@@ -153,9 +182,21 @@ export async function generateWordReport(
             alignment: AlignmentType.CENTER,
             children: [
               new TextRun({
+                text: "KAS KELAS DIGITECH UNIVERSITY",
+                bold: true,
+                size: 22,
+                color: "012061",
+              }),
+            ],
+          }),
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            children: [
+              new TextRun({
                 text: payload.title,
                 bold: true,
                 size: 28,
+                color: "0B1220",
               }),
             ],
           }),
@@ -166,6 +207,7 @@ export async function generateWordReport(
               new TextRun({
                 text: `Periode: ${payload.summary.periodLabel} · Dicetak: ${payload.printedAtLabel}`,
                 size: 20,
+                color: "42526B",
               }),
             ],
           }),
@@ -173,7 +215,12 @@ export async function generateWordReport(
           new Paragraph({
             spacing: { before: 200, after: 120 },
             children: [
-              new TextRun({ text: "1. Ringkasan Rekapitulasi", bold: true, size: 24 }),
+              new TextRun({
+                text: "1. Ringkasan Rekapitulasi",
+                bold: true,
+                size: 24,
+                color: "012061",
+              }),
             ],
           }),
           new Table({
@@ -188,6 +235,7 @@ export async function generateWordReport(
                 text: "2. Daftar Transaksi Pemasukan",
                 bold: true,
                 size: 24,
+                color: "012061",
               }),
             ],
           }),
@@ -203,6 +251,7 @@ export async function generateWordReport(
                 text: "3. Daftar Tunggakan Mahasiswa",
                 bold: true,
                 size: 24,
+                color: "012061",
               }),
             ],
           }),
