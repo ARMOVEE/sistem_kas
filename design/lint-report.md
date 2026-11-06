@@ -60,3 +60,4 @@
 - [x] Satu momen animasi kartu status diperhatikan dan prefers-reduced-motion dihormati.
 - [x] Merah brand hanya muncul di logo mark, penanda navigasi aktif 3 px, dan garis hari ini di grafik.
 - [x] Tidak ada pola pantangan dari bab 14.
+
