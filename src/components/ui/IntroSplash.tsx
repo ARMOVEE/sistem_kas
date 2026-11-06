@@ -3,15 +3,41 @@
 import { useEffect, useState, useCallback } from "react";
 
 /**
+ * Event name untuk memicu pemutaran ulang intro dari mana saja
+ */
+export const INTRO_REPLAY_EVENT = "play-digitech-intro";
+
+/**
+ * Fungsi helper untuk memutar ulang animasi intro logo secara langsung tanpa reload
+ */
+export function replayDigitechIntro() {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(INTRO_REPLAY_EVENT));
+  }
+}
+
+/**
  * Komponen intro splash screen animasi logo Digitech University.
- * Berjalan otomatis satu kali per sesi browser (sessionStorage)
- * saat pengguna pertama kali memuat web.
+ * Muncul saat web dimuat atau saat diputar ulang melalui tombol/fungsi.
  */
 export function IntroSplash() {
   const [mounted, setMounted] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isFadingOut, setIsFadingOut] = useState(false);
   const [isDone, setIsDone] = useState(false);
+
+  const startAnimation = useCallback(() => {
+    setIsDone(false);
+    setIsFadingOut(false);
+    setIsPlaying(false);
+
+    // Force reflow agar animasi CSS dapat dimulai ulang dari awal
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        setIsPlaying(true);
+      });
+    });
+  }, []);
 
   const dismiss = useCallback(() => {
     setIsFadingOut(true);
@@ -22,65 +48,58 @@ export function IntroSplash() {
     return () => clearTimeout(unmountTimer);
   }, []);
 
+  // Pasang listener pemutaran ulang dan jalankan animasi pertama kali saat dimuat
   useEffect(() => {
     setMounted(true);
 
-    try {
-      const searchParams = new URLSearchParams(window.location.search);
-      const forceIntro =
-        searchParams.get("intro") === "true" ||
-        searchParams.get("replay") === "true";
-      const alreadySeen = sessionStorage.getItem("digitech_intro_seen");
+    const handleReplay = () => {
+      startAnimation();
+    };
 
-      if (alreadySeen && !forceIntro) {
-        setIsDone(true);
-        return;
-      }
+    window.addEventListener(INTRO_REPLAY_EVENT, handleReplay);
+    (window as unknown as { replayDigitechIntro?: () => void }).replayDigitechIntro = handleReplay;
 
-      // Tandai sudah dilihat di sesi ini
-      sessionStorage.setItem("digitech_intro_seen", "true");
-      setIsPlaying(true);
+    // Putar animasi saat pertama kali web dimuat
+    startAnimation();
 
-      // Cek preferensi aksesibilitas gerakan
-      const prefersReducedMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      ).matches;
-      if (prefersReducedMotion) {
-        const timer = setTimeout(() => {
-          dismiss();
-        }, 700);
-        return () => clearTimeout(timer);
-      }
+    return () => {
+      window.removeEventListener(INTRO_REPLAY_EVENT, handleReplay);
+    };
+  }, [startAnimation]);
 
-      // Animasi selesai pada ~2.55s; mulai fade out halus pada 2.9s
-      const fadeTimer = setTimeout(() => {
+  // Kelola timer auto-dismiss dan tombol Escape
+  useEffect(() => {
+    if (!isPlaying || isFadingOut || isDone) return;
+
+    // Aksesibilitas prefers-reduced-motion
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    if (prefersReducedMotion) {
+      const timer = setTimeout(() => {
         dismiss();
-      }, 2900);
-
-      // Dukungan tombol Escape untuk lewati cepat
-      const handleKeyDown = (e: KeyboardEvent) => {
-        if (e.key === "Escape") {
-          dismiss();
-        }
-      };
-      window.addEventListener("keydown", handleKeyDown);
-
-      // Fungsi bantuan di window untuk memutar ulang bila diperlukan
-      (window as unknown as { replayDigitechIntro?: () => void }).replayDigitechIntro = () => {
-        setIsDone(false);
-        setIsFadingOut(false);
-        setIsPlaying(true);
-        setTimeout(() => dismiss(), 2900);
-      };
-
-      return () => {
-        clearTimeout(fadeTimer);
-        window.removeEventListener("keydown", handleKeyDown);
-      };
-    } catch {
-      setIsDone(true);
+      }, 700);
+      return () => clearTimeout(timer);
     }
-  }, [dismiss]);
+
+    // Auto dismiss setelah animasi selesai (~2.9 detik)
+    const fadeTimer = setTimeout(() => {
+      dismiss();
+    }, 2900);
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        dismiss();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      clearTimeout(fadeTimer);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isPlaying, isFadingOut, isDone, dismiss]);
 
   if (!mounted || isDone) {
     return null;
@@ -97,15 +116,25 @@ export function IntroSplash() {
           : "opacity-100 scale-100 pointer-events-auto"
       }`}
     >
-      {/* Tombol Lewati untuk aksesibilitas */}
-      <button
-        type="button"
-        onClick={dismiss}
-        aria-label="Lewati intro"
-        className="absolute top-5 right-5 z-10 text-xs font-semibold px-3.5 py-1.5 rounded-full border border-neutral-200 dark:border-neutral-700 bg-white/90 dark:bg-neutral-800/90 text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white shadow-xs hover:border-neutral-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors cursor-pointer"
-      >
-        Lewati
-      </button>
+      {/* Tombol aksi: Ulangi animasi dan Lewati */}
+      <div className="absolute top-5 right-5 z-10 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={startAnimation}
+          aria-label="Ulangi animasi"
+          className="text-xs font-semibold px-3 py-1.5 rounded-full border border-neutral-300 dark:border-neutral-700 bg-white/90 dark:bg-neutral-800/90 text-neutral-700 dark:text-neutral-200 hover:text-neutral-900 dark:hover:text-white shadow-xs hover:border-neutral-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors cursor-pointer"
+        >
+          Ulangi animasi
+        </button>
+        <button
+          type="button"
+          onClick={dismiss}
+          aria-label="Lewati intro"
+          className="text-xs font-semibold px-3.5 py-1.5 rounded-full border border-brand-600 bg-brand-600 text-white hover:bg-brand-700 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors cursor-pointer"
+        >
+          Lewati
+        </button>
+      </div>
 
       {/* Panggung Animasi Utama */}
       <div

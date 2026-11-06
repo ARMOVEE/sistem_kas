@@ -30,3 +30,4 @@ export function DigitechLogo({ className = "", size = 36 }: DigitechLogoProps) {
 }
 
 export default DigitechLogo;
+

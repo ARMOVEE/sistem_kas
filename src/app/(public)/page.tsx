@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getVerifiedAdminSession } from "@/lib/supabase/auth";
 import { StatusForm, PublicViewState } from "@/components/public/StatusForm";
 import { LogoMark } from "@/components/ui/LogoMark";
+import { ReplayIntroButton } from "@/components/ui/ReplayIntroButton";
 import { checkStatus } from "./actions";
 import { COPY } from "@/lib/copy";
 
@@ -45,8 +46,9 @@ export default async function PublicStatusPage({ searchParams }: PublicPageProps
             </span>
           </Link>
 
-          <div className="flex items-center gap-4">
-            <span className="text-xs md:text-sm text-neutral-500">
+          <div className="flex items-center gap-3 sm:gap-4">
+            <ReplayIntroButton />
+            <span className="hidden sm:inline text-xs md:text-sm text-neutral-500">
               Digitech University
             </span>
             <Link
