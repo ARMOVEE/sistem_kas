@@ -54,9 +54,9 @@ export interface AdminUserSession {
 }
 
 const DEFAULT_ADMIN_EMAIL = "bendahara.c325@gmail.com";
-const DEFAULT_ADMIN_PASSWORD = "BendaharaC325#Digitech2026";
+const DEFAULT_ADMIN_PASSWORD = "Digitech_bendaharaAdmin";
 const DEFAULT_TAMU_EMAIL = "tamu.c325@gmail.com";
-const DEFAULT_TAMU_PASSWORD = "TamuC325#LihatLaporan";
+const DEFAULT_TAMU_PASSWORD = "Digitech_TamuC325";
 
 function getExpectedCredentials(): {
   adminEmails: string[];
