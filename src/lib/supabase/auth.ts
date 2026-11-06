@@ -284,11 +284,13 @@ export async function assertAdminAndCsrf(formData?: FormData): Promise<AdminUser
   const reqHeaders = await headers();
   const origin = reqHeaders.get("origin");
   const host = reqHeaders.get("host");
+  const forwardedHost = reqHeaders.get("x-forwarded-host");
+  const expectedHost = forwardedHost || host;
 
-  if (origin && host) {
+  if (origin && expectedHost) {
     try {
       const originUrl = new URL(origin);
-      if (originUrl.host !== host) {
+      if (originUrl.host !== expectedHost && originUrl.host !== host) {
         throw new Error("Permintaan lintas domain (CSRF) ditolak.");
       }
     } catch {

@@ -30,12 +30,16 @@ export function LoginForm({ localHintEmail }: LoginFormProps) {
     formData.set("password", password);
 
     startTransition(async () => {
-      const res = await loginAdminAction(formData);
-      if (!res.success) {
-        setErrorMsg(res.error || COPY.admin.loginFailed);
-        return;
+      try {
+        const res = await loginAdminAction(formData);
+        if (!res.success) {
+          setErrorMsg(res.error || COPY.admin.loginFailed);
+          return;
+        }
+        window.location.href = "/admin/dashboard";
+      } catch {
+        setErrorMsg(COPY.public.errorGeneral);
       }
-      window.location.href = "/admin/dashboard";
     });
   }
 
