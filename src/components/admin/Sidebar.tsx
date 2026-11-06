@@ -26,11 +26,6 @@ interface SidebarProps {
 
 const PRIMARY_NAV_ITEMS = [
   {
-    href: "/",
-    label: "Home",
-    icon: Home,
-  },
-  {
     href: "/admin/dashboard",
     label: COPY.admin.navDashboard,
     icon: LayoutDashboard,
@@ -124,9 +119,7 @@ export function Sidebar({ adminEmail, classNameLabel }: SidebarProps) {
             {PRIMARY_NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const isActive =
-                item.href === "/"
-                  ? pathname === "/"
-                  : pathname === item.href || pathname.startsWith(`${item.href}/`);
+                pathname === item.href || pathname.startsWith(`${item.href}/`);
 
               return (
                 <Link
@@ -153,13 +146,17 @@ export function Sidebar({ adminEmail, classNameLabel }: SidebarProps) {
           </nav>
         </div>
 
-        {/* Bottom Logout */}
-        <div className="p-2 lg:p-3 border-t border-neutral-100">
-          <div className="hidden lg:block px-3 pb-2">
-            <p className="truncate text-xs font-medium text-neutral-500" title={adminEmail}>
-              {adminEmail}
-            </p>
-          </div>
+        {/* Bottom Actions: Home & Logout */}
+        <div className="p-2 lg:p-3 border-t border-neutral-100 flex flex-col gap-1">
+          <Link
+            href="/"
+            title="Ke Halaman Utama (Home)"
+            className="flex h-11 w-full items-center justify-center lg:justify-start gap-3 rounded-md px-3 text-sm font-medium text-neutral-700 hover:bg-neutral-25 hover:text-neutral-900 transition-colors"
+          >
+            <Home className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <span className="hidden lg:inline">Home</span>
+          </Link>
+
           <button
             type="button"
             onClick={handleLogout}
@@ -172,6 +169,12 @@ export function Sidebar({ adminEmail, classNameLabel }: SidebarProps) {
               {isPending ? "Keluar..." : COPY.admin.logoutButton}
             </span>
           </button>
+
+          <div className="hidden lg:block px-3 pt-1">
+            <p className="truncate text-xs font-medium text-neutral-400" title={adminEmail}>
+              {adminEmail}
+            </p>
+          </div>
         </div>
       </aside>
 
@@ -256,15 +259,6 @@ export function Sidebar({ adminEmail, classNameLabel }: SidebarProps) {
 
             <div className="flex flex-col gap-1">
               <Link
-                href="/"
-                onClick={() => setIsMoreOpen(false)}
-                className="flex h-11 items-center gap-3 rounded-md px-3 text-sm font-medium text-neutral-700 hover:bg-neutral-25"
-              >
-                <Home className="h-5 w-5 shrink-0" aria-hidden="true" />
-                <span>Home</span>
-              </Link>
-
-              <Link
                 href="/admin/expenses"
                 onClick={() => setIsMoreOpen(false)}
                 className={`flex h-11 items-center gap-3 rounded-md px-3 text-sm ${
@@ -301,6 +295,17 @@ export function Sidebar({ adminEmail, classNameLabel }: SidebarProps) {
               >
                 <Settings className="h-5 w-5 shrink-0" aria-hidden="true" />
                 <span>{COPY.admin.navSettings}</span>
+              </Link>
+
+              <div className="my-1 border-t border-neutral-100" />
+
+              <Link
+                href="/"
+                onClick={() => setIsMoreOpen(false)}
+                className="flex h-11 items-center gap-3 rounded-md px-3 text-sm font-medium text-neutral-700 hover:bg-neutral-25"
+              >
+                <Home className="h-5 w-5 shrink-0" aria-hidden="true" />
+                <span>Home</span>
               </Link>
 
               <button
