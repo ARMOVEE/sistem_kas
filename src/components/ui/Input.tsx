@@ -58,7 +58,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             aria-describedby={
               hasError ? errorId : hintText ? hintId : undefined
             }
-            className={`w-full rounded-md border bg-neutral-0 text-base md:text-sm text-neutral-900 placeholder:text-neutral-400 transition-colors duration-150 h-12 md:h-11 ${
+            className={`w-full rounded-md border bg-neutral-0 text-base md:text-sm text-neutral-900 placeholder:text-neutral-400 transition-colors duration-150 h-12 md:h-11 [&::-ms-reveal]:hidden [&::-ms-clear]:hidden ${
               leftIcon ? "pl-10" : "pl-3.5"
             } ${rightIcon ? "pr-10" : "pr-3.5"} ${
               hasError
