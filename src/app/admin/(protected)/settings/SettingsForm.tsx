@@ -72,13 +72,13 @@ export function SettingsForm({
         onSubmit={handleSubmit}
         className="space-y-5 rounded-lg border border-neutral-200 bg-neutral-0 p-5 sm:p-7"
       >
-        {/* 1. Nominal kas per minggu */}
+        {/* 1. Nominal kas per bulan */}
         <div>
           <label
             htmlFor="setting-weekly-amount"
             className="block text-sm font-semibold text-neutral-900"
           >
-            Nominal kas per minggu
+            Nominal kas per bulan
           </label>
           <input
             id="setting-weekly-amount"
@@ -92,8 +92,8 @@ export function SettingsForm({
             className="num mt-1.5 h-11 w-full rounded-md border border-neutral-300 bg-neutral-0 px-3.5 text-base text-neutral-900 focus:border-brand-600 focus:ring-3 focus:ring-brand-100 focus:outline-none disabled:bg-neutral-100 disabled:text-neutral-400"
           />
           <p className="mt-1.5 text-xs text-neutral-500">
-            Iuran wajib per mahasiswa yang harus dibayar setiap minggu (saat ini{" "}
-            {formatRupiah(Number(weeklyAmount) || 0)}).
+            Iuran wajib per mahasiswa yang harus dibayar setiap bulan (saat ini{" "}
+            {formatRupiah(Number(weeklyAmount) || 0)} / bulan).
           </p>
         </div>
 
@@ -115,8 +115,8 @@ export function SettingsForm({
             className="mt-1.5 h-11 w-full rounded-md border border-neutral-300 bg-neutral-0 px-3.5 text-base text-neutral-900 focus:border-brand-600 focus:ring-3 focus:ring-brand-100 focus:outline-none disabled:bg-neutral-100 disabled:text-neutral-400"
           />
           <p className="mt-1.5 text-xs text-neutral-500">
-            Penghitungan minggu kas dimulai dari tanggal ini (
-            {formatDateID(startDate)}, minggu berjalan ke-{elapsedWeeks}).
+            Penghitungan bulan kas dimulai dari tanggal ini (
+            {formatDateID(startDate)}, bulan berjalan ke-{elapsedWeeks}).
           </p>
         </div>
 

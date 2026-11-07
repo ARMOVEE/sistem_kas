@@ -10,6 +10,28 @@ function parseISODateUTC(dateStr: string): number {
 }
 
 /**
+ * Hitung jumlah bulan kas berjalan berdasarkan bulan kalender sejak tanggal mulai:
+ * Jika hari_ini < tanggal_mulai, maka bulan_berjalan = 0.
+ * Bulan pertama (mis. November 2026) = 1, Desember 2026 = 2, dst.
+ */
+export function calculateElapsedMonths(
+  startDateISO: string,
+  todayISO: string = getJakartaTodayISO()
+): number {
+  const startUtc = parseISODateUTC(startDateISO);
+  const todayUtc = parseISODateUTC(todayISO);
+
+  if (todayUtc < startUtc) {
+    return 0;
+  }
+
+  const [sYear, sMonth] = startDateISO.slice(0, 10).split("-").map(Number);
+  const [tYear, tMonth] = todayISO.slice(0, 10).split("-").map(Number);
+  const diffMonths = (tYear - sYear) * 12 + (tMonth - sMonth);
+  return Math.max(1, diffMonths + 1);
+}
+
+/**
  * Hitung jumlah minggu berjalan berdasarkan rumus PRD Bab 6.1:
  * minggu_berjalan = floor((hari_ini - tanggal_mulai) / 7) + 1   (minimal 0)
  * Jika hari_ini < tanggal_mulai, maka minggu_berjalan = 0.
@@ -30,7 +52,7 @@ export function calculateElapsedWeeks(
 }
 
 /**
- * Hitung status kas seorang mahasiswa sesuai PRD Bab 6.1 & 6.4
+ * Hitung status kas seorang mahasiswa (nominal kas Rp 10.000 per bulan)
  */
 export function calculateStatus(params: {
   student: Student;
@@ -43,7 +65,7 @@ export function calculateStatus(params: {
   const weeklyAmount = Math.max(1, Math.round(settings.weekly_amount));
 
   const elapsedWeeks = student.is_active
-    ? calculateElapsedWeeks(settings.start_date, todayISO)
+    ? calculateElapsedMonths(settings.start_date, todayISO)
     : 0;
 
   const totalRequired = student.is_active ? elapsedWeeks * weeklyAmount : 0;

@@ -34,32 +34,33 @@ export default async function PublicStatusPage({ searchParams }: PublicPageProps
   return (
     <div className="flex min-h-screen flex-col bg-neutral-25 text-neutral-900">
       {/* Header App Bar */}
-      <header className="h-14 md:h-16 border-b border-neutral-200 bg-neutral-0">
-        <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between px-4 sm:px-8 lg:px-12">
+      <header className="sticky top-0 z-30 h-14 md:h-16 border-b border-neutral-200 bg-neutral-0/95 backdrop-blur-xs">
+        <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between gap-2 px-4 sm:px-8 lg:px-12">
           <Link
             href="/"
-            className="inline-flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-sm"
+            className="inline-flex min-h-[44px] items-center gap-2 sm:gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-sm"
           >
-            <LogoMark size={36} />
-            <span className="text-base font-semibold text-neutral-900">
+            <LogoMark size={34} />
+            <span className="text-sm sm:text-base font-semibold text-neutral-900 truncate">
               {COPY.app.shortTitle}
             </span>
-            {session && session.role === "admin" ? (
+            {session?.role === "admin" && (
               <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-success-50 text-success-700 border border-success-200">
                 Admin
               </span>
-            ) : (
+            )}
+            {session?.role === "tamu" && (
               <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-brand-50 text-brand-700 border border-brand-200">
                 Tamu
               </span>
             )}
           </Link>
 
-          <div className="flex items-center gap-2 sm:gap-4">
-            <DigitechHoverLogo size={22} textClassName="hidden sm:inline" />
+          <div className="flex items-center gap-2 sm:gap-4 shrink-0">
+            <DigitechHoverLogo size={22} textClassName="hidden xs:inline sm:inline" />
             <Link
               href={session ? "/admin/dashboard" : "/admin/login"}
-              className="text-xs md:text-sm font-semibold text-brand-600 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-sm"
+              className="inline-flex h-9 items-center justify-center rounded-md border border-brand-200 bg-brand-50/70 px-3 text-xs md:text-sm font-semibold text-brand-700 transition-colors hover:bg-brand-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
             >
               {session ? (session.role === "admin" ? "Dashboard" : "Lihat Kas") : "Masuk"}
             </Link>
@@ -68,7 +69,7 @@ export default async function PublicStatusPage({ searchParams }: PublicPageProps
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto flex w-full max-w-[1120px] flex-1 flex-col items-center justify-start md:justify-center px-4 py-8 sm:px-8 md:py-16">
+      <main className="mx-auto flex w-full max-w-[1120px] flex-1 flex-col items-center justify-start md:justify-center px-4 py-6 sm:px-8 md:py-16">
         <StatusForm
           key={initialState}
           onCheckStatus={checkStatus}

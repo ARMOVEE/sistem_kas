@@ -21,9 +21,9 @@ export const COPY = {
     loading: "Memeriksa data...",
     privacyNotice: "Data hanya dipakai untuk mencocokkan status kas.",
     backButton: "Cek lagi",
-    resultLunas: "Lunas. Semua iuran sampai minggu ini sudah terbayar.",
+    resultLunas: "Lunas. Semua iuran sampai bulan ini sudah terbayar.",
     resultArrears: (amount: string, weeks: number) =>
-      `Menunggak ${amount}. ${weeks} minggu belum terbayar. Bayar ke bendahara, lalu cek lagi.`,
+      `Menunggak ${amount}. ${weeks} bulan belum terbayar. Bayar ke bendahara, lalu cek lagi.`,
     errorNotFound: "Data tidak ditemukan. Periksa kembali nama dan NIM.",
     errorRateLimit: "Terlalu banyak percobaan. Coba lagi dalam 1 menit.",
     errorGeneral: "Gagal memuat data. Coba lagi.",

@@ -575,19 +575,21 @@ export function PaymentsClient({
               required
             />
             <div className="mt-2 flex flex-wrap gap-1.5">
-              {[1, 2, 4].map((weeks) => {
-                const presetVal = weeks * weeklyAmount;
-                return (
-                  <button
-                    key={weeks}
-                    type="button"
-                    onClick={() => setAmount(String(presetVal))}
-                    className="rounded-sm border border-neutral-200 bg-neutral-25 px-2.5 py-1 text-xs font-medium text-neutral-700 hover:border-brand-600 hover:text-brand-700 cursor-pointer"
-                  >
-                    {weeks} Minggu ({formatRupiah(presetVal)})
-                  </button>
-                );
-              })}
+              {[
+                { label: "Cicil 1/2 Bln", val: Math.round(weeklyAmount / 2) },
+                { label: "1 Bulan", val: weeklyAmount },
+                { label: "2 Bulan", val: weeklyAmount * 2 },
+                { label: "3 Bulan", val: weeklyAmount * 3 },
+              ].map((preset) => (
+                <button
+                  key={preset.label}
+                  type="button"
+                  onClick={() => setAmount(String(preset.val))}
+                  className="rounded-sm border border-neutral-200 bg-neutral-25 px-2.5 py-1 text-xs font-medium text-neutral-700 hover:border-brand-600 hover:text-brand-700 cursor-pointer"
+                >
+                  {preset.label} ({formatRupiah(preset.val)})
+                </button>
+              ))}
             </div>
           </div>
 

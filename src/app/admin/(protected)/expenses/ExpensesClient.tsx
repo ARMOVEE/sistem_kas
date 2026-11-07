@@ -304,8 +304,7 @@ export function ExpensesClient({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
-          <ExportButton period="month" refDate={todayISO} />
+        <div className="flex w-full flex-wrap items-center justify-between gap-2.5 sm:w-auto sm:justify-end">
           {!isReadOnly && (
             <Button
               variant="primary"
@@ -322,6 +321,9 @@ export function ExpensesClient({
               <span>Catat pengeluaran</span>
             </Button>
           )}
+          <div className="ml-auto sm:ml-0">
+            <ExportButton period="month" refDate={todayISO} />
+          </div>
         </div>
       </div>
 

@@ -178,7 +178,7 @@ export async function generatePdfReport(
         fillColor: "#012061",
       },
       {
-        text: "Minggu Menunggak",
+        text: "Bulan Menunggak",
         bold: true,
         color: "#FFFFFF",
         fillColor: "#012061",
@@ -196,7 +196,7 @@ export async function generatePdfReport(
           { text: String(idx + 1), alignment: "center" as const },
           { text: item.student.nim },
           { text: item.student.full_name },
-          { text: `${item.unpaidWeeks} minggu` },
+          { text: `${item.unpaidWeeks} bulan` },
           {
             text: formatRupiah(item.arrearsAmount),
             alignment: "right" as const,
@@ -207,7 +207,7 @@ export async function generatePdfReport(
             { text: "-", alignment: "center" as const },
             { text: "-" },
             { text: "Seluruh mahasiswa aktif lunas" },
-            { text: "0 minggu" },
+            { text: "0 bulan" },
             { text: "Rp 0", alignment: "right" as const },
           ],
         ]),

@@ -337,7 +337,7 @@ export async function generateExcelReport(
     { header: "Nama Mahasiswa", key: "full_name", width: 32 },
     { header: "Total Wajib (Rp)", key: "required", width: 18 },
     { header: "Sudah Dibayar (Rp)", key: "paid", width: 18 },
-    { header: "Minggu Menunggak", key: "weeks", width: 18 },
+    { header: "Bulan Menunggak", key: "weeks", width: 18 },
     { header: "Sisa Tunggakan (Rp)", key: "arrears", width: 20 },
   ];
 
@@ -350,7 +350,7 @@ export async function generateExcelReport(
       full_name: item.student.full_name,
       required: item.totalRequired,
       paid: item.totalPaid,
-      weeks: `${item.unpaidWeeks} minggu`,
+      weeks: `${item.unpaidWeeks} bulan`,
       arrears: item.arrearsAmount,
     });
     row.getCell("required").numFmt = currencyFormat;

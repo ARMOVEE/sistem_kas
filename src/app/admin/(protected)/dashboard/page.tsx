@@ -17,7 +17,7 @@ import { SummaryCards } from "@/components/admin/SummaryCards";
 import { IncomeChart } from "@/components/admin/IncomeChart";
 import { ExportButton } from "@/components/admin/ExportButton";
 import { DashboardBot } from "@/components/admin/DashboardBot";
-import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -83,13 +83,20 @@ export default async function AdminDashboardPage({
 
   return (
     <div className="space-y-6 pb-16 sm:pb-0">
-      {/* Header Bar */}
-      <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-        <h1 className="text-2xl font-semibold tracking-tight text-neutral-900 md:text-[30px] md:leading-[38px]">
-          {COPY.admin.navDashboard}
-        </h1>
+      {/* Header Bar Responsif Mobile & Desktop */}
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex items-center justify-between gap-2">
+          <h1 className="text-2xl font-semibold tracking-tight text-neutral-900 md:text-[30px] md:leading-[38px]">
+            {COPY.admin.navDashboard}
+          </h1>
 
-        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+          {/* Tombol Unduh Laporan di kanan atas saat mobile agar menu dropdown tidak terpotong */}
+          <div className="lg:hidden">
+            <ExportButton period={period} refDate={refDateISO} />
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-start sm:gap-3">
           {/* Segmented Control Periode (Minggu / Bulan / Tahun) */}
           <div
             role="group"
@@ -109,7 +116,7 @@ export default async function AdminDashboardPage({
                   key={item.key}
                   href={`/admin/dashboard?period=${item.key}&date=${refDateISO}`}
                   aria-current={active ? "page" : undefined}
-                  className={`rounded-md px-3.5 py-1 text-xs font-semibold transition-colors sm:text-sm ${
+                  className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors sm:px-3.5 sm:text-sm ${
                     active
                       ? "bg-brand-600 text-neutral-0 shadow-xs"
                       : "text-neutral-600 hover:text-neutral-900"
@@ -122,7 +129,7 @@ export default async function AdminDashboardPage({
           </div>
 
           {/* Navigasi Tanggal (< Label >) */}
-          <div className="inline-flex items-center gap-1.5">
+          <div className="inline-flex items-center gap-1 sm:gap-1.5">
             <Link
               href={`/admin/dashboard?period=${period}&date=${bounds.prevDate}`}
               aria-label="Periode sebelumnya"
@@ -132,7 +139,7 @@ export default async function AdminDashboardPage({
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </Link>
 
-            <span className="px-2 text-xs font-semibold text-neutral-900 sm:text-sm">
+            <span className="min-w-[96px] text-center px-1.5 text-xs font-semibold text-neutral-900 sm:min-w-[116px] sm:px-2 sm:text-sm">
               {bounds.label}
             </span>
 
@@ -146,8 +153,10 @@ export default async function AdminDashboardPage({
             </Link>
           </div>
 
-          {/* Tombol Unduh Laporan */}
-          <ExportButton period={period} refDate={refDateISO} />
+          {/* Tombol Unduh Laporan (Desktop) */}
+          <div className="hidden lg:block">
+            <ExportButton period={period} refDate={refDateISO} />
+          </div>
         </div>
       </div>
 
@@ -271,15 +280,6 @@ export default async function AdminDashboardPage({
         payments={payments}
         expenses={expenses}
       />
-
-      {/* Mobile Floating Action Button (FAB) */}
-      <Link
-        href="/admin/payments"
-        className="shadow-elevated fixed right-4 bottom-20 z-30 inline-flex h-11 items-center gap-1.5 rounded-full bg-brand-600 px-4 text-xs font-semibold text-neutral-0 transition-colors hover:bg-brand-700 sm:hidden"
-      >
-        <Plus className="h-4 w-4" aria-hidden="true" />
-        <span>{COPY.admin.recordPaymentButton}</span>
-      </Link>
     </div>
   );
 }

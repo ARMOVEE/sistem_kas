@@ -1,6 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
+import { revalidatePath } from "next/cache";
 import { adminLoginSchema } from "@/lib/validators";
 import { checkRateLimit } from "@/lib/utils/rate-limit";
 import {
@@ -58,5 +59,7 @@ export async function loginAdminAction(
 
 export async function logoutAdminAction(): Promise<{ success: boolean }> {
   await logoutAdminServer();
+  revalidatePath("/", "layout");
+  revalidatePath("/admin", "layout");
   return { success: true };
 }

@@ -1122,7 +1122,7 @@ export function DashboardBot({
         .slice(0, 5)
         .map(
           (item, idx) =>
-            `${idx + 1}. ${item.student.full_name} (${item.unpaidWeeks} minggu, kurang ${formatRupiah(
+            `${idx + 1}. ${item.student.full_name} (${item.unpaidWeeks} bulan, kurang ${formatRupiah(
               item.arrearsAmount
             )})`
         )
@@ -1195,7 +1195,7 @@ export function DashboardBot({
           `Data ${directStudent.full_name} (NIM: ${directStudent.nim}):\n\n` +
           `• Status: MENUNGGAK\n` +
           `• Sisa tunggakan: ${formatRupiah(arrearData.arrearsAmount)}\n` +
-          `• Durasi belum bayar: ${arrearData.unpaidWeeks} minggu\n` +
+          `• Durasi belum bayar: ${arrearData.unpaidWeeks} bulan\n` +
           `• Sudah dibayar: ${formatRupiah(
             arrearData.totalPaid
           )} dari total wajib ${formatRupiah(arrearData.totalRequired)}\n` +
@@ -1213,7 +1213,7 @@ export function DashboardBot({
               label: "Tunggakan",
               value: formatRupiah(arrearData.arrearsAmount),
             },
-            { label: "Durasi", value: `${arrearData.unpaidWeeks} mgg` },
+            { label: "Durasi", value: `${arrearData.unpaidWeeks} bln` },
           ],
         },
         quickActions: [
@@ -1281,12 +1281,12 @@ export function DashboardBot({
 
   return (
     <>
-      {/* Floating Trigger Button di pojok kanan bawah */}
+      {/* Floating Trigger Button di pojok kanan bawah (di atas bottom-nav saat mobile) */}
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
         aria-label="Buka Asisten Kas Cerdas"
-        className="fixed bottom-6 right-6 z-40 inline-flex items-center gap-2 rounded-full bg-brand-600 px-4 py-2.5 text-xs font-semibold text-neutral-0 shadow-elevated transition-transform hover:scale-105 hover:bg-brand-700 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+        className="fixed bottom-20 right-4 z-30 inline-flex h-11 items-center gap-2 rounded-full bg-brand-600 px-4 text-xs font-semibold text-neutral-0 shadow-elevated transition-transform hover:scale-105 hover:bg-brand-700 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 sm:bottom-6 sm:right-6"
       >
         <Sparkles className="h-4 w-4 animate-pulse text-warning-400" />
         <span>Tanya Asisten</span>
@@ -1297,7 +1297,7 @@ export function DashboardBot({
         <div
           role="dialog"
           aria-label="Asisten Cerdas Kas Kelas"
-          className="fixed bottom-20 right-4 z-50 flex h-[560px] w-[92vw] max-w-[420px] flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-0 shadow-2xl sm:right-6"
+          className="fixed bottom-20 left-3 right-3 z-50 flex h-[520px] max-h-[calc(100dvh-6.5rem)] flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-0 shadow-2xl sm:left-auto sm:right-6 sm:h-[560px] sm:w-[400px]"
         >
           {/* Header Panel */}
           <div className="flex h-14 items-center justify-between border-b border-neutral-200 bg-brand-600 px-4 text-neutral-0">

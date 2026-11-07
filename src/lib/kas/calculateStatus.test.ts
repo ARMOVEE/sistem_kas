@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { calculateElapsedWeeks, calculateStatus } from "./calculateStatus";
+import {
+  calculateElapsedMonths,
+  calculateElapsedWeeks,
+  calculateStatus,
+} from "./calculateStatus";
 import {
   INITIAL_KAS_SETTINGS,
   INITIAL_PAYMENTS_C325,
@@ -17,72 +21,74 @@ const sampleStudent: Student = {
   created_at: "2026-11-02T08:00:00.000Z",
 };
 
-describe("calculateElapsedWeeks", () => {
+describe("calculateElapsedWeeks & calculateElapsedMonths", () => {
   it("mengembalikan 0 jika hari ini sebelum tanggal mulai", () => {
     expect(calculateElapsedWeeks("2026-11-02", "2026-11-01")).toBe(0);
+    expect(calculateElapsedMonths("2026-11-02", "2026-11-01")).toBe(0);
   });
 
-  it("mengembalikan 1 pada minggu pertama (hari ke-0 s.d. ke-6)", () => {
+  it("mengembalikan 1 pada bulan pertama dan 2 pada bulan berikutnya", () => {
+    expect(calculateElapsedMonths("2026-11-02", "2026-11-02")).toBe(1);
+    expect(calculateElapsedMonths("2026-11-02", "2026-11-28")).toBe(1);
+    expect(calculateElapsedMonths("2026-11-02", "2026-12-01")).toBe(2);
+  });
+
+  it("calculateElapsedWeeks menghitung minggu dengan benar", () => {
     expect(calculateElapsedWeeks("2026-11-02", "2026-11-02")).toBe(1);
-    expect(calculateElapsedWeeks("2026-11-02", "2026-11-05")).toBe(1);
-    expect(calculateElapsedWeeks("2026-11-02", "2026-11-08")).toBe(1);
-  });
-
-  it("mengembalikan 2 tepat pada hari ke-7 (Senin minggu berikutnya)", () => {
     expect(calculateElapsedWeeks("2026-11-02", "2026-11-09")).toBe(2);
   });
 });
 
-describe("calculateStatus", () => {
-  it("menampilkan status LUNAS jika total dibayar sama dengan total wajib", () => {
+describe("calculateStatus (Rp 10.000 per bulan)", () => {
+  it("menampilkan status LUNAS jika total dibayar sama dengan total wajib bulanan", () => {
     const res = calculateStatus({
       student: sampleStudent,
       payments: [
         {
           id: "p1",
           student_id: "s-1",
-          amount: 5000,
+          amount: 10000,
           paid_at: "2026-11-02",
-          note: "Minggu 1",
+          note: "Kas Bulan 1",
           created_by: null,
           created_at: "2026-11-02T10:00:00Z",
         },
       ],
-      settings: { weekly_amount: 5000, start_date: "2026-11-02" },
+      settings: { weekly_amount: 10000, start_date: "2026-11-02" },
       todayISO: "2026-11-05",
     });
 
     expect(res.status).toBe("LUNAS");
     expect(res.elapsedWeeks).toBe(1);
-    expect(res.totalRequired).toBe(5000);
-    expect(res.totalPaid).toBe(5000);
+    expect(res.totalRequired).toBe(10000);
+    expect(res.totalPaid).toBe(10000);
     expect(res.arrearsAmount).toBe(0);
     expect(res.unpaidWeeks).toBe(0);
   });
 
-  it("menampilkan status MENUNGGAK beserta jumlah minggu belum terbayar", () => {
+  it("menampilkan status MENUNGGAK beserta jumlah bulan belum terbayar", () => {
     const res = calculateStatus({
       student: sampleStudent,
       payments: [
         {
           id: "p1",
           student_id: "s-1",
-          amount: 5000,
+          amount: 10000,
           paid_at: "2026-11-02",
-          note: "Minggu 1",
+          note: "Kas Bulan 1",
           created_by: null,
           created_at: "2026-11-02T10:00:00Z",
         },
       ],
-      settings: { weekly_amount: 5000, start_date: "2026-11-02" },
-      todayISO: "2026-11-18", // Minggu ke-3 (wajib Rp 15.000)
+      settings: { weekly_amount: 10000, start_date: "2026-11-02" },
+      todayISO: "2027-01-10", // Bulan ke-3 (Nov, Des, Jan -> wajib Rp 30.000)
     });
 
     expect(res.status).toBe("MENUNGGAK");
     expect(res.elapsedWeeks).toBe(3);
-    expect(res.totalRequired).toBe(15000);
-    expect(res.totalPaid).toBe(5000);
-    expect(res.arrearsAmount).toBe(10000);
+    expect(res.totalRequired).toBe(30000);
+    expect(res.totalPaid).toBe(10000);
+    expect(res.arrearsAmount).toBe(20000);
     expect(res.unpaidWeeks).toBe(2);
   });
 
@@ -93,19 +99,19 @@ describe("calculateStatus", () => {
         {
           id: "p1",
           student_id: "s-1",
-          amount: 15000,
+          amount: 30000,
           paid_at: "2026-11-02",
-          note: "Bayar 3 minggu",
+          note: "Bayar 3 bulan",
           created_by: null,
           created_at: "2026-11-02T10:00:00Z",
         },
       ],
-      settings: { weekly_amount: 5000, start_date: "2026-11-02" },
-      todayISO: "2026-11-05", // Minggu ke-1 (wajib Rp 5.000)
+      settings: { weekly_amount: 10000, start_date: "2026-11-02" },
+      todayISO: "2026-11-05", // Bulan ke-1 (wajib Rp 10.000)
     });
 
     expect(res.status).toBe("LUNAS");
-    expect(res.advanceAmount).toBe(10000);
+    expect(res.advanceAmount).toBe(20000);
     expect(res.advanceWeeks).toBe(2);
   });
 
@@ -113,7 +119,7 @@ describe("calculateStatus", () => {
     const res = calculateStatus({
       student: { ...sampleStudent, is_active: false },
       payments: [],
-      settings: { weekly_amount: 5000, start_date: "2026-11-02" },
+      settings: { weekly_amount: 10000, start_date: "2026-11-02" },
       todayISO: "2026-11-25",
     });
 
@@ -121,8 +127,23 @@ describe("calculateStatus", () => {
     expect(res.arrearsAmount).toBe(0);
   });
 
-  it("data seed Kelas C3.25 menghasilkan status LUNAS dan MENUNGGAK dengan akurat", () => {
-    // 1. Ameelena Siti Aminah (NIM 10125122) sudah membayar Rp 5.000 pada minggu ke-1 -> LUNAS
+  it("data seed Kelas C3.25 menghasilkan status LUNAS dan MENUNGGAK dengan akurat (Rp 10.000/bulan)", () => {
+    // 1. Ustman Adjhari (NIM 10125109) sudah membayar Rp 10.000 pada bulan November -> LUNAS
+    const ustman = INITIAL_STUDENTS_C325.find((s) => s.nim === "10125109")!;
+    const ustmanPayments = INITIAL_PAYMENTS_C325.filter(
+      (p) => p.student_id === ustman.id
+    );
+    const ustmanResult = calculateStatus({
+      student: ustman,
+      payments: ustmanPayments,
+      settings: INITIAL_KAS_SETTINGS,
+      todayISO: "2026-11-06",
+    });
+    expect(ustmanResult.status).toBe("LUNAS");
+    expect(ustmanResult.totalPaid).toBe(10000);
+    expect(ustmanResult.arrearsAmount).toBe(0);
+
+    // 2. Ameelena Siti Aminah (NIM 10125122) baru membayar Rp 5.000 dari Rp 10.000 -> MENUNGGAK Rp 5.000
     const ameelena = INITIAL_STUDENTS_C325.find((s) => s.nim === "10125122")!;
     const ameelenaPayments = INITIAL_PAYMENTS_C325.filter(
       (p) => p.student_id === ameelena.id
@@ -133,11 +154,11 @@ describe("calculateStatus", () => {
       settings: INITIAL_KAS_SETTINGS,
       todayISO: "2026-11-06",
     });
-    expect(ameelenaResult.status).toBe("LUNAS");
+    expect(ameelenaResult.status).toBe("MENUNGGAK");
     expect(ameelenaResult.totalPaid).toBe(5000);
-    expect(ameelenaResult.arrearsAmount).toBe(0);
+    expect(ameelenaResult.arrearsAmount).toBe(5000);
 
-    // 2. AI Neti (NIM 10125110) belum memiliki pembayaran pada minggu ke-1 -> MENUNGGAK
+    // 3. AI Neti (NIM 10125110) belum memiliki pembayaran -> MENUNGGAK Rp 10.000
     const aiNeti = INITIAL_STUDENTS_C325.find((s) => s.nim === "10125110")!;
     const aiNetiPayments = INITIAL_PAYMENTS_C325.filter(
       (p) => p.student_id === aiNeti.id
@@ -150,7 +171,7 @@ describe("calculateStatus", () => {
     });
     expect(aiNetiResult.status).toBe("MENUNGGAK");
     expect(aiNetiResult.totalPaid).toBe(0);
-    expect(aiNetiResult.arrearsAmount).toBe(5000);
+    expect(aiNetiResult.arrearsAmount).toBe(10000);
     expect(aiNetiResult.unpaidWeeks).toBe(1);
   });
 });

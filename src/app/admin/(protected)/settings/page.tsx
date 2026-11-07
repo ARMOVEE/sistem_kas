@@ -1,7 +1,7 @@
 import { getKasSettings } from "@/lib/supabase/repository";
 import { getVerifiedAdminSession } from "@/lib/supabase/auth";
 import { getJakartaTodayISO } from "@/lib/utils/format";
-import { calculateElapsedWeeks } from "@/lib/kas/calculateStatus";
+import { calculateElapsedMonths } from "@/lib/kas/calculateStatus";
 import { SettingsForm } from "./SettingsForm";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +12,7 @@ export default async function AdminSettingsPage() {
     getVerifiedAdminSession(),
   ]);
 
-  const elapsedWeeks = calculateElapsedWeeks(
+  const elapsedMonths = calculateElapsedMonths(
     settings.start_date,
     getJakartaTodayISO()
   );
@@ -26,13 +26,13 @@ export default async function AdminSettingsPage() {
           Pengaturan Kas
         </h1>
         <p className="mt-1 text-sm text-neutral-500">
-          Kelola nominal iuran mingguan dan data kas {settings.class_name}
+          Kelola nominal iuran bulanan dan data kas {settings.class_name}
         </p>
       </div>
 
       <SettingsForm
         initialSettings={settings}
-        elapsedWeeks={elapsedWeeks}
+        elapsedWeeks={elapsedMonths}
         isReadOnly={isReadOnly}
       />
     </div>

@@ -15,6 +15,7 @@ interface ArrearsClientProps {
   elapsedWeeks: number;
   weeklyAmount: number;
   classNameLabel: string;
+  isReadOnly?: boolean;
 }
 
 type DurationFilter = "all" | "over3" | "upto3";
@@ -23,24 +24,25 @@ export function ArrearsClient({
   items,
   totalArrears,
   classNameLabel,
+  isReadOnly = false,
 }: ArrearsClientProps) {
   const [search, setSearch] = useState("");
   const [durationFilter, setDurationFilter] = useState<DurationFilter>("all");
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const over3Count = useMemo(
-    () => items.filter((i) => i.unpaidWeeks >= 3).length,
+    () => items.filter((i) => i.unpaidWeeks >= 2).length,
     [items]
   );
   const upto3Count = useMemo(
-    () => items.filter((i) => i.unpaidWeeks < 3).length,
+    () => items.filter((i) => i.unpaidWeeks < 2).length,
     [items]
   );
 
   const filtered = useMemo(() => {
     return items.filter((item) => {
-      if (durationFilter === "over3" && item.unpaidWeeks < 3) return false;
-      if (durationFilter === "upto3" && item.unpaidWeeks >= 3) return false;
+      if (durationFilter === "over3" && item.unpaidWeeks < 2) return false;
+      if (durationFilter === "upto3" && item.unpaidWeeks >= 2) return false;
 
       const q = search.trim().toLowerCase();
       if (!q) return true;
@@ -58,7 +60,7 @@ export function ArrearsClient({
       "Nama Mahasiswa",
       "Total Wajib (Rp)",
       "Sudah Dibayar (Rp)",
-      "Minggu Belum Bayar",
+      "Bulan Belum Bayar",
       "Sisa Tunggakan (Rp)",
       "Pembayaran Terakhir",
     ];
@@ -173,8 +175,8 @@ export function ArrearsClient({
           {(
             [
               { key: "all", label: `Semua (${items.length})` },
-              { key: "over3", label: `>= 3 minggu (${over3Count})` },
-              { key: "upto3", label: `1-2 minggu (${upto3Count})` },
+              { key: "over3", label: `>= 2 bulan (${over3Count})` },
+              { key: "upto3", label: `1 bulan (${upto3Count})` },
             ] as const
           ).map((pill) => {
             const active = durationFilter === pill.key;
@@ -221,14 +223,16 @@ export function ArrearsClient({
                     <th className="px-4 py-2.5">Nama Mahasiswa</th>
                     <th className="px-4 py-2.5">Durasi</th>
                     <th className="px-4 py-2.5 text-right">Tunggakan</th>
-                    <th className="rounded-r-md px-4 py-2.5 text-right">
-                      Aksi
-                    </th>
+                    {!isReadOnly && (
+                      <th className="rounded-r-md px-4 py-2.5 text-right">
+                        Aksi
+                      </th>
+                    )}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-neutral-200">
                   {filtered.map((item) => {
-                    const isLongArrears = item.unpaidWeeks >= 3;
+                    const isLongArrears = item.unpaidWeeks >= 2;
                     return (
                       <tr
                         key={item.student.id}
@@ -248,20 +252,22 @@ export function ArrearsClient({
                                 : "border-neutral-200 bg-neutral-100 text-neutral-700"
                             }`}
                           >
-                            {item.unpaidWeeks} minggu
+                            {item.unpaidWeeks} bulan
                           </span>
                         </td>
                         <td className="num px-4 py-3 text-right text-sm font-medium text-neutral-900">
                           {formatRupiah(item.arrearsAmount)}
                         </td>
-                        <td className="px-4 py-3 text-right">
-                          <Link
-                            href="/admin/payments"
-                            className="text-xs font-semibold text-brand-600 transition-colors hover:text-brand-700"
-                          >
-                            Catat bayar
-                          </Link>
-                        </td>
+                        {!isReadOnly && (
+                          <td className="px-4 py-3 text-right">
+                            <Link
+                              href="/admin/payments"
+                              className="text-xs font-semibold text-brand-600 transition-colors hover:text-brand-700"
+                            >
+                              Catat bayar
+                            </Link>
+                          </td>
+                        )}
                       </tr>
                     );
                   })}
@@ -273,7 +279,7 @@ export function ArrearsClient({
           {/* Daftar 2 Baris Mobile */}
           <div className="divide-y divide-neutral-200 rounded-lg border border-neutral-200 bg-neutral-0 px-4 sm:hidden">
             {filtered.map((item) => {
-              const isLongArrears = item.unpaidWeeks >= 3;
+              const isLongArrears = item.unpaidWeeks >= 2;
               return (
                 <div key={item.student.id} className="py-3.5">
                   <div className="flex items-center justify-between gap-2">
@@ -287,7 +293,7 @@ export function ArrearsClient({
                           : "border-neutral-200 bg-neutral-100 text-neutral-700"
                       }`}
                     >
-                      {item.unpaidWeeks} minggu
+                      {item.unpaidWeeks} bulan
                     </span>
                   </div>
                   <div className="mt-1.5 flex items-center justify-between gap-2">
@@ -306,13 +312,15 @@ export function ArrearsClient({
       )}
 
       {/* Mobile Floating Action Button (FAB) */}
-      <Link
-        href="/admin/payments"
-        className="shadow-elevated fixed right-4 bottom-20 z-30 inline-flex h-11 items-center gap-1.5 rounded-full bg-brand-600 px-4 text-xs font-semibold text-neutral-0 transition-colors hover:bg-brand-700 sm:hidden"
-      >
-        <Plus className="h-4 w-4" aria-hidden="true" />
-        <span>{COPY.admin.recordPaymentButton}</span>
-      </Link>
+      {!isReadOnly && (
+        <Link
+          href="/admin/payments"
+          className="shadow-elevated fixed right-4 bottom-20 z-30 inline-flex h-11 items-center gap-1.5 rounded-full bg-brand-600 px-4 text-xs font-semibold text-neutral-0 transition-colors hover:bg-brand-700 sm:hidden"
+        >
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          <span>{COPY.admin.recordPaymentButton}</span>
+        </Link>
+      )}
 
       {toastMessage && (
         <Toast

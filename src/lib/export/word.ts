@@ -309,7 +309,7 @@ export async function generateWordReport(
       createCell("No", { isHeader: true, align: AlignmentType.CENTER }),
       createCell("NIM", { isHeader: true }),
       createCell("Nama Mahasiswa", { isHeader: true }),
-      createCell("Minggu Menunggak", { isHeader: true }),
+      createCell("Bulan Menunggak", { isHeader: true }),
       createCell("Total Tunggakan", {
         isHeader: true,
         align: AlignmentType.RIGHT,
@@ -326,7 +326,7 @@ export async function generateWordReport(
                 createCell(String(idx + 1), { align: AlignmentType.CENTER }),
                 createCell(item.student.nim),
                 createCell(item.student.full_name),
-                createCell(`${item.unpaidWeeks} minggu`),
+                createCell(`${item.unpaidWeeks} bulan`),
                 createCell(formatRupiah(item.arrearsAmount), {
                   bold: true,
                   align: AlignmentType.RIGHT,
@@ -340,7 +340,7 @@ export async function generateWordReport(
               createCell("-", { align: AlignmentType.CENTER }),
               createCell("-"),
               createCell("Seluruh mahasiswa aktif sudah lunas"),
-              createCell("0 minggu"),
+              createCell("0 bulan"),
               createCell("Rp 0", { align: AlignmentType.RIGHT }),
             ],
           }),

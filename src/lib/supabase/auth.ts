@@ -294,6 +294,20 @@ export async function logoutAdminServer(): Promise<void> {
       // Abaikan jika sudah logout
     }
   }
+  cookieStore.set(SESSION_COOKIE_NAME, "", {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    maxAge: 0,
+    expires: new Date(0),
+  });
+  cookieStore.set(CSRF_COOKIE_NAME, "", {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    maxAge: 0,
+    expires: new Date(0),
+  });
   cookieStore.delete(SESSION_COOKIE_NAME);
   cookieStore.delete(CSRF_COOKIE_NAME);
 }

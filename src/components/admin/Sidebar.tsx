@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useTransition } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { logoutAdminAction } from "@/app/admin/login/actions";
@@ -81,13 +81,18 @@ const MOBILE_BOTTOM_ITEMS = [
 export function Sidebar({ adminEmail, classNameLabel, role = "admin" }: SidebarProps) {
   const pathname = usePathname();
   const [isMoreOpen, setIsMoreOpen] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
-  function handleLogout() {
-    startTransition(async () => {
+  async function handleLogout() {
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
+    try {
       await logoutAdminAction();
-      window.location.href = "/admin/login";
-    });
+    } catch {
+      // Tetap arahkan ke tampilan utama meskipun ada kendala jaringan
+    } finally {
+      window.location.replace("/");
+    }
   }
 
   const isMoreActive =
@@ -101,6 +106,51 @@ export function Sidebar({ adminEmail, classNameLabel, role = "admin" }: SidebarP
 
   return (
     <>
+      {/* Mobile Top App Bar (< 640px) */}
+      <header className="sticky top-0 z-30 flex h-14 w-full items-center justify-between border-b border-neutral-200 bg-neutral-0/95 px-4 backdrop-blur-xs sm:hidden select-none">
+        <Link
+          href="/admin/dashboard"
+          className="inline-flex min-h-[44px] items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-sm"
+        >
+          <LogoMark size={32} />
+          <span className="text-sm font-semibold text-neutral-900">
+            {COPY.app.shortTitle}
+          </span>
+          {isTamu ? (
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-50 text-brand-700 border border-brand-200">
+              Tamu
+            </span>
+          ) : (
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-success-50 text-success-700 border border-success-200">
+              Admin
+            </span>
+          )}
+        </Link>
+
+        <div className="flex items-center gap-1.5">
+          <DigitechHoverLogo size={20} textClassName="hidden" />
+          <Link
+            href="/"
+            title="Ke Halaman Utama"
+            aria-label="Ke Halaman Utama"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-neutral-200 bg-neutral-0 text-neutral-700 hover:bg-neutral-50"
+          >
+            <Home className="h-4 w-4" aria-hidden="true" />
+          </Link>
+          <button
+            type="button"
+            onClick={handleLogout}
+            disabled={isLoggingOut}
+            title="Keluar ke Halaman Utama"
+            aria-label="Keluar ke Halaman Utama"
+            className="inline-flex h-9 items-center gap-1 rounded-md border border-danger-200 bg-danger-50/70 px-2.5 text-xs font-semibold text-danger-700 hover:bg-danger-100 disabled:opacity-50 cursor-pointer"
+          >
+            <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{isLoggingOut ? "..." : "Keluar"}</span>
+          </button>
+        </div>
+      </header>
+
       {/* Desktop Sidebar (240px) & Tablet Icon Rail (72px) */}
       <aside
         aria-label="Navigasi Admin"
@@ -188,13 +238,13 @@ export function Sidebar({ adminEmail, classNameLabel, role = "admin" }: SidebarP
           <button
             type="button"
             onClick={handleLogout}
-            disabled={isPending}
+            disabled={isLoggingOut}
             title={COPY.admin.logoutButton}
             className="flex h-10 w-full items-center justify-center lg:justify-start gap-3 rounded-md px-3 text-sm font-medium text-neutral-700 hover:bg-neutral-25 hover:text-danger-700 transition-colors cursor-pointer disabled:opacity-50"
           >
             <LogOut className="h-5 w-5 shrink-0" aria-hidden="true" />
             <span className="hidden lg:inline">
-              {isPending ? "Keluar..." : COPY.admin.logoutButton}
+              {isLoggingOut ? "Keluar..." : COPY.admin.logoutButton}
             </span>
           </button>
 
@@ -420,12 +470,12 @@ export function Sidebar({ adminEmail, classNameLabel, role = "admin" }: SidebarP
               <button
                 type="button"
                 onClick={handleLogout}
-                disabled={isPending}
+                disabled={isLoggingOut}
                 className="flex h-11 w-full items-center gap-3 rounded-md px-3 text-sm font-medium text-danger-700 hover:bg-danger-50 cursor-pointer"
               >
                 <LogOut className="h-5 w-5 shrink-0" aria-hidden="true" />
                 <span>
-                  {isPending ? "Keluar..." : COPY.admin.logoutButton}
+                  {isLoggingOut ? "Keluar..." : COPY.admin.logoutButton}
                 </span>
               </button>
             </div>

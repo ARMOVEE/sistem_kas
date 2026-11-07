@@ -74,8 +74,8 @@ export function StatusCard({ result, onReset }: StatusCardProps) {
 
             <p className="mt-2.5 text-sm text-neutral-700 leading-relaxed">
               {isLunas
-                ? `${result.fullName} · NIM ${result.nim} · Semua iuran sampai minggu ini sudah terbayar.`
-                : `${result.fullName} · NIM ${result.nim} · ${result.unpaidWeeks} minggu belum terbayar. Bayar ke bendahara, lalu cek lagi.`}
+                ? `${result.fullName} · NIM ${result.nim} · Semua iuran sampai bulan ini sudah terbayar.`
+                : `${result.fullName} · NIM ${result.nim} · ${result.unpaidWeeks} bulan belum terbayar. Bayar ke bendahara, lalu cek lagi.`}
             </p>
           </div>
 
