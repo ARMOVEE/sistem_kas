@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getVerifiedAdminSession } from "@/lib/supabase/auth";
-import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { LogoMark } from "@/components/ui/LogoMark";
 import { DigitechHoverLogo } from "@/components/ui/DigitechHoverLogo";
 import { LoginForm } from "./LoginForm";
@@ -14,9 +13,6 @@ export default async function AdminLoginPage() {
   if (session) {
     redirect("/admin/dashboard");
   }
-
-  const isLocalMode = !isSupabaseConfigured();
-  const localHintEmail = process.env.LOCAL_ADMIN_EMAIL;
 
   return (
     <div className="flex min-h-screen flex-col bg-neutral-25 text-neutral-900">
@@ -52,7 +48,7 @@ export default async function AdminLoginPage() {
 
       {/* Main Content */}
       <main className="mx-auto flex w-full max-w-[1120px] flex-1 flex-col items-center justify-start md:justify-center px-4 py-6 sm:px-8 md:py-16">
-        <LoginForm isLocalMode={isLocalMode} localHintEmail={localHintEmail} />
+        <LoginForm />
       </main>
     </div>
   );

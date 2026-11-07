@@ -11,11 +11,10 @@ import { COPY } from "@/lib/copy";
 
 interface LoginFormProps {
   isLocalMode?: boolean;
-  localHintEmail?: string;
 }
 
-export function LoginForm({ localHintEmail }: LoginFormProps) {
-  const [email, setEmail] = useState(localHintEmail || "");
+export function LoginForm({}: LoginFormProps = {}) {
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -53,36 +52,8 @@ export function LoginForm({ localHintEmail }: LoginFormProps) {
           Masuk ke Panel Kas
         </h1>
         <p className="mt-1 text-sm text-neutral-500">
-          Masuk sebagai Admin Bendahara atau Tamu (Lihat Laporan).
+          Masukkan email dan kata sandi akun Anda.
         </p>
-      </div>
-
-      {/* Pilihan Cepat Akun */}
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={() => {
-            setEmail("bendahara.c325@gmail.com");
-            setPassword("");
-            if (errorMsg) setErrorMsg(null);
-          }}
-          className="inline-flex items-center gap-1.5 rounded-full border border-success-200 bg-success-50 px-2.5 py-1 text-xs font-semibold text-success-700 hover:bg-success-100 transition-colors cursor-pointer"
-        >
-          <span className="h-1.5 w-1.5 rounded-full bg-success-700" />
-          <span>Admin Bendahara</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setEmail("tamu.c325@gmail.com");
-            setPassword("");
-            if (errorMsg) setErrorMsg(null);
-          }}
-          className="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700 hover:bg-brand-100 transition-colors cursor-pointer"
-        >
-          <span className="h-1.5 w-1.5 rounded-full bg-brand-600" />
-          <span>Tamu (Lihat Laporan)</span>
-        </button>
       </div>
 
       {errorMsg && (
@@ -102,7 +73,7 @@ export function LoginForm({ localHintEmail }: LoginFormProps) {
             name="email"
             type="email"
             label="Email"
-            placeholder="bendahara.c325@gmail.com"
+            placeholder="Contoh: bendahara.c325@gmail.com"
             value={email}
             onChange={(e) => {
               setEmail(e.target.value);
