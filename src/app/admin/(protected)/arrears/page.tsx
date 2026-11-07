@@ -5,7 +5,10 @@ import {
 } from "@/lib/supabase/repository";
 import { getVerifiedAdminSession } from "@/lib/supabase/auth";
 import { getJakartaTodayISO } from "@/lib/utils/format";
-import { calculateElapsedMonths } from "@/lib/kas/calculateStatus";
+import {
+  calculateElapsedMonths,
+  calculateElapsedWeeks,
+} from "@/lib/kas/calculateStatus";
 import { computeArrearsList } from "@/lib/kas/period";
 import { ArrearsClient } from "./ArrearsClient";
 
@@ -20,7 +23,11 @@ export default async function AdminArrearsPage() {
   ]);
 
   const todayISO = getJakartaTodayISO();
-  const elapsedMonths = calculateElapsedMonths(settings.start_date, todayISO);
+  const calcMonths =
+    typeof calculateElapsedMonths === "function"
+      ? calculateElapsedMonths
+      : calculateElapsedWeeks;
+  const elapsedMonths = calcMonths(settings.start_date, todayISO);
   const arrearsData = computeArrearsList({
     students,
     payments,

@@ -1,7 +1,10 @@
 import { getKasSettings } from "@/lib/supabase/repository";
 import { getVerifiedAdminSession } from "@/lib/supabase/auth";
 import { getJakartaTodayISO } from "@/lib/utils/format";
-import { calculateElapsedMonths } from "@/lib/kas/calculateStatus";
+import {
+  calculateElapsedMonths,
+  calculateElapsedWeeks,
+} from "@/lib/kas/calculateStatus";
 import { SettingsForm } from "./SettingsForm";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +15,11 @@ export default async function AdminSettingsPage() {
     getVerifiedAdminSession(),
   ]);
 
-  const elapsedMonths = calculateElapsedMonths(
+  const calcMonths =
+    typeof calculateElapsedMonths === "function"
+      ? calculateElapsedMonths
+      : calculateElapsedWeeks;
+  const elapsedMonths = calcMonths(
     settings.start_date,
     getJakartaTodayISO()
   );
