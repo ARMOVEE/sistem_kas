@@ -73,7 +73,7 @@ export function LoginForm({}: LoginFormProps = {}) {
             name="email"
             type="email"
             label="Email"
-            placeholder="Contoh: bendahara.c325@gmail.com"
+            placeholder="Contoh: nama@gmail.com"
             value={email}
             onChange={(e) => {
               setEmail(e.target.value);
