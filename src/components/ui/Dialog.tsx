@@ -20,6 +20,7 @@ export interface DialogProps {
   secondaryAction?: {
     label: string;
     onClick: () => void;
+    disabled?: boolean;
   };
 }
 
@@ -108,6 +109,7 @@ export function Dialog({
                 variant="secondary"
                 size="md"
                 onClick={secondaryAction.onClick}
+                disabled={secondaryAction.disabled}
                 className="w-full sm:w-auto"
               >
                 {secondaryAction.label}

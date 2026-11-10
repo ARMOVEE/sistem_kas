@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { KasSettings } from "@/types";
 import { formatDateID, formatRupiah } from "@/lib/utils/format";
 import { COPY } from "@/lib/copy";
@@ -19,6 +20,7 @@ export function SettingsForm({
   elapsedWeeks,
   isReadOnly = false,
 }: SettingsFormProps) {
+  const router = useRouter();
   const [weeklyAmount, setWeeklyAmount] = useState(
     String(initialSettings.weekly_amount)
   );
@@ -63,6 +65,7 @@ export function SettingsForm({
         return;
       }
       setToastMessage("Pengaturan kas berhasil disimpan.");
+      router.refresh();
     });
   }
 

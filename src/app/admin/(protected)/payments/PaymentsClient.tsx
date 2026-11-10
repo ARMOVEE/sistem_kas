@@ -547,10 +547,12 @@ export function PaymentsClient({
           label: COPY.admin.recordPaymentButton,
           onClick: handleCreatePayment,
           isLoading: isPending,
+          disabled: isPending,
         }}
         secondaryAction={{
           label: COPY.admin.actionCancel,
           onClick: () => setIsAddOpen(false),
+          disabled: isPending,
         }}
       >
         <div className="space-y-4">
@@ -667,10 +669,12 @@ export function PaymentsClient({
           label: COPY.admin.actionSave,
           onClick: handleUpdatePayment,
           isLoading: isPending,
+          disabled: isPending,
         }}
         secondaryAction={{
           label: COPY.admin.actionCancel,
           onClick: () => setEditingPayment(null),
+          disabled: isPending,
         }}
       >
         {editingPayment && (
@@ -754,10 +758,12 @@ export function PaymentsClient({
           variant: "destructive",
           onClick: handleConfirmDelete,
           isLoading: isPending,
+          disabled: isPending,
         }}
         secondaryAction={{
           label: COPY.admin.actionCancel,
           onClick: () => setDeletingPayment(null),
+          disabled: isPending,
         }}
       />
 

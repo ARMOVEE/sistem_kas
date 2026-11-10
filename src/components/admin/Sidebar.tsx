@@ -114,33 +114,33 @@ export function Sidebar({ adminEmail, classNameLabel, role = "admin" }: SidebarP
   return (
     <>
       {/* Mobile Top App Bar (< 640px) */}
-      <header className="sticky top-0 z-30 flex h-14 w-full items-center justify-between border-b border-neutral-200 bg-neutral-0/95 px-4 backdrop-blur-xs sm:hidden select-none">
+      <header className="sticky top-0 z-30 flex h-14 w-full max-w-full overflow-hidden items-center justify-between border-b border-neutral-200 bg-neutral-0/95 px-3 xs:px-4 backdrop-blur-xs sm:hidden select-none">
         <Link
           href="/admin/dashboard"
-          className="inline-flex min-h-[44px] items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-sm"
+          className="inline-flex min-h-[44px] min-w-0 shrink items-center gap-1.5 xs:gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-sm"
         >
-          <LogoMark size={32} />
-          <span className="text-sm font-semibold text-neutral-900">
+          <LogoMark size={28} />
+          <span className="truncate max-w-[85px] xs:max-w-none text-xs xs:text-sm font-semibold text-neutral-900">
             {COPY.app.shortTitle}
           </span>
           {isTamu ? (
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-50 text-brand-700 border border-brand-200">
+            <span className="shrink-0 inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-brand-50 text-brand-700 border border-brand-200">
               Tamu
             </span>
           ) : (
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-success-50 text-success-700 border border-success-200">
+            <span className="shrink-0 inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-success-50 text-success-700 border border-success-200">
               Admin
             </span>
           )}
         </Link>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1 xs:gap-1.5">
           <DigitechHoverLogo size={20} textClassName="hidden" />
           <Link
             href="/"
             title="Ke Halaman Utama"
             aria-label="Ke Halaman Utama"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-neutral-200 bg-neutral-0 text-neutral-700 hover:bg-neutral-50"
+            className="inline-flex h-8 w-8 xs:h-9 xs:w-9 items-center justify-center rounded-md border border-neutral-200 bg-neutral-0 text-neutral-700 hover:bg-neutral-50"
           >
             <Home className="h-4 w-4" aria-hidden="true" />
           </Link>
@@ -150,7 +150,7 @@ export function Sidebar({ adminEmail, classNameLabel, role = "admin" }: SidebarP
             disabled={isLoggingOut}
             title="Keluar ke Halaman Utama"
             aria-label="Keluar ke Halaman Utama"
-            className="inline-flex h-9 items-center gap-1 rounded-md border border-danger-200 bg-danger-50/70 px-2.5 text-xs font-semibold text-danger-700 hover:bg-danger-100 disabled:opacity-50 cursor-pointer"
+            className="inline-flex h-8 xs:h-9 items-center gap-1 rounded-md border border-danger-200 bg-danger-50/70 px-2 xs:px-2.5 text-xs font-semibold text-danger-700 hover:bg-danger-100 disabled:opacity-50 cursor-pointer"
           >
             <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{isLoggingOut ? "..." : "Keluar"}</span>

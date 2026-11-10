@@ -17,7 +17,7 @@ export function SummaryCards({ summary }: SummaryCardsProps) {
     summary.totalExpensePeriod === summary.totalAllTimeExpense;
 
   return (
-    <div className="grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-6 xl:grid-cols-5">
+    <div className="grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-6 xl:grid-cols-5 w-full max-w-full overflow-hidden">
       {/* 1. Saldo Kas Bersih (Hero Metric) */}
       <div className="col-span-2 md:col-span-2 xl:col-span-1 flex min-w-0 flex-col justify-between rounded-lg border border-brand-200 bg-brand-25/50 p-3.5 sm:p-4 md:p-5">
         <div>

@@ -36,11 +36,12 @@ export async function updateKasSettingsAction(
       initial_balance_note: parsed.data.initial_balance_note,
     });
 
-    revalidatePath("/admin/settings");
-    revalidatePath("/admin/dashboard");
-    revalidatePath("/admin/arrears");
-    revalidatePath("/admin/payments");
-    revalidatePath("/");
+    revalidatePath("/admin/settings", "page");
+    revalidatePath("/admin/dashboard", "page");
+    revalidatePath("/admin/arrears", "page");
+    revalidatePath("/admin/payments", "page");
+    revalidatePath("/admin", "layout");
+    revalidatePath("/", "layout");
     return { success: true };
   } catch (err) {
     return {

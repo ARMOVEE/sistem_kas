@@ -40,10 +40,11 @@ export async function createPaymentAction(
       created_by: session.mode === "supabase" ? session.id : "admin-local",
     });
 
-    revalidatePath("/admin/payments");
-    revalidatePath("/admin/dashboard");
-    revalidatePath("/admin/arrears");
-    revalidatePath("/");
+    revalidatePath("/admin/payments", "page");
+    revalidatePath("/admin/dashboard", "page");
+    revalidatePath("/admin/arrears", "page");
+    revalidatePath("/admin", "layout");
+    revalidatePath("/", "layout");
     return { success: true, payment: newPayment };
   } catch (err) {
     return {
@@ -91,10 +92,11 @@ export async function updatePaymentAction(
       note: parsed.data.note ?? null,
     });
 
-    revalidatePath("/admin/payments");
-    revalidatePath("/admin/dashboard");
-    revalidatePath("/admin/arrears");
-    revalidatePath("/");
+    revalidatePath("/admin/payments", "page");
+    revalidatePath("/admin/dashboard", "page");
+    revalidatePath("/admin/arrears", "page");
+    revalidatePath("/admin", "layout");
+    revalidatePath("/", "layout");
     return { success: true, payment: updatedPayment };
   } catch (err) {
     return {

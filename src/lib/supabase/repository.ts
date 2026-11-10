@@ -49,15 +49,26 @@ function readLocalDb(): LocalDatabaseSchema {
     expenses: INITIAL_EXPENSES_C325.map((e) => ({ ...e })),
   };
 
-  writeLocalDb(initial);
+  try {
+    writeLocalDb(initial);
+  } catch {
+    // Inisialisasi awal read-only dapat ditoleransi
+  }
   return initial;
 }
 
 function writeLocalDb(data: LocalDatabaseSchema): void {
   try {
     fs.writeFileSync(LOCAL_DB_PATH, JSON.stringify(data, null, 2), "utf-8");
-  } catch {
-    // Abaikan jika filesystem read-only pada serverless tertentu
+  } catch (err) {
+    if (process.env.VERCEL) {
+      throw new Error(
+        "Lingkungan Vercel bersifat read-only. Wajib mengisi SUPABASE_SERVICE_ROLE_KEY di Vercel Settings -> Environment Variables agar perubahan tersimpan ke Supabase."
+      );
+    }
+    throw new Error(
+      `Gagal menulis database lokal: ${err instanceof Error ? err.message : String(err)}`
+    );
   }
 }
 
@@ -455,9 +466,19 @@ export async function updatePaymentRepo(input: {
 export async function deletePaymentRepo(id: string): Promise<void> {
   if (isSupabaseConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY) {
     const supabase = createAdminSupabaseClient();
-    const { error } = await supabase.from("payments").delete().eq("id", id);
+    const { data, error } = await supabase
+      .from("payments")
+      .delete()
+      .eq("id", id)
+      .select("id");
+
     if (error) {
-      throw new Error("Gagal menghapus transaksi pembayaran.");
+      throw new Error("Gagal menghapus transaksi pembayaran dari database.");
+    }
+    if (!data || data.length === 0) {
+      throw new Error(
+        "Transaksi pembayaran tidak ditemukan di database atau operasi tidak diizinkan."
+      );
     }
     return;
   }
@@ -589,9 +610,19 @@ export async function updateExpenseRepo(input: {
 export async function deleteExpenseRepo(id: string): Promise<void> {
   if (isSupabaseConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY) {
     const supabase = createAdminSupabaseClient();
-    const { error } = await supabase.from("expenses").delete().eq("id", id);
+    const { data, error } = await supabase
+      .from("expenses")
+      .delete()
+      .eq("id", id)
+      .select("id");
+
     if (error) {
-      throw new Error("Gagal menghapus pengeluaran kas.");
+      throw new Error("Gagal menghapus pengeluaran kas dari database.");
+    }
+    if (!data || data.length === 0) {
+      throw new Error(
+        "Pengeluaran kas tidak ditemukan di database atau operasi tidak diizinkan."
+      );
     }
     return;
   }

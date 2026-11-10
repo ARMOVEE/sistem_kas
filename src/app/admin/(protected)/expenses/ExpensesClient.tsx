@@ -578,17 +578,19 @@ export function ExpensesClient({
       {/* Dialog Catat Pengeluaran Baru */}
       <Dialog
         isOpen={isAddOpen}
-        onClose={() => setIsAddOpen(false)}
+        onClose={() => !isPending && setIsAddOpen(false)}
         title="Catat Pengeluaran Kas"
         description="Catat pengeluaran kas kelas untuk keperluan operasional dan kegiatan."
         primaryAction={{
           label: "Simpan pengeluaran",
           onClick: handleAddSubmit,
           isLoading: isPending,
+          disabled: isPending,
         }}
         secondaryAction={{
           label: "Batal",
           onClick: () => setIsAddOpen(false),
+          disabled: isPending,
         }}
       >
         <div className="space-y-4 py-2">
@@ -684,17 +686,19 @@ export function ExpensesClient({
       {/* Dialog Ubah Pengeluaran */}
       <Dialog
         isOpen={Boolean(editingExpense)}
-        onClose={() => setEditingExpense(null)}
+        onClose={() => !isPending && setEditingExpense(null)}
         title="Ubah Data Pengeluaran"
         description="Perbarui informasi pengeluaran kas yang telah dicatat."
         primaryAction={{
           label: "Simpan perubahan",
           onClick: handleEditSubmit,
           isLoading: isPending,
+          disabled: isPending,
         }}
         secondaryAction={{
           label: "Batal",
           onClick: () => setEditingExpense(null),
+          disabled: isPending,
         }}
       >
         <div className="space-y-4 py-2">
@@ -788,7 +792,7 @@ export function ExpensesClient({
       {/* Dialog Konfirmasi Hapus */}
       <Dialog
         isOpen={Boolean(deletingExpense)}
-        onClose={() => setDeletingExpense(null)}
+        onClose={() => !isPending && setDeletingExpense(null)}
         title="Hapus Pengeluaran Kas"
         description="Apakah Anda yakin ingin menghapus data pengeluaran ini? Tindakan ini tidak dapat dibatalkan."
         primaryAction={{
@@ -796,10 +800,12 @@ export function ExpensesClient({
           onClick: handleDeleteSubmit,
           variant: "destructive",
           isLoading: isPending,
+          disabled: isPending,
         }}
         secondaryAction={{
           label: "Batal",
           onClick: () => setDeletingExpense(null),
+          disabled: isPending,
         }}
       >
         {deletingExpense && (

@@ -109,7 +109,7 @@ export function IncomeChart({
   return (
     <section
       aria-label={chartTitle}
-      className="flex flex-col justify-between rounded-lg border border-neutral-200 bg-neutral-0 p-3.5 sm:p-5 md:p-6"
+      className="flex flex-col justify-between overflow-hidden rounded-lg border border-neutral-200 bg-neutral-0 p-3.5 sm:p-5 md:p-6"
     >
       {/* Header Grafik */}
       <div className="mb-4 sm:mb-6 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
@@ -154,7 +154,7 @@ export function IncomeChart({
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-[44px_1fr] gap-2 sm:grid-cols-[60px_1fr] sm:gap-3">
+        <div className="grid grid-cols-[38px_minmax(0,1fr)] gap-2 sm:grid-cols-[60px_minmax(0,1fr)] sm:gap-3 overflow-hidden">
           {/* Y-Axis Labels */}
           <div
             className="flex h-52 flex-col justify-between text-right text-[10px] text-neutral-500 sm:text-xs"
@@ -168,8 +168,8 @@ export function IncomeChart({
           </div>
 
           {/* Plot Area & X-Axis */}
-          <div className="flex flex-col">
-            <div className="relative h-52 w-full">
+          <div className="flex flex-col min-w-0 overflow-hidden">
+            <div className="relative h-52 w-full overflow-hidden">
               {/* Grid Lines Horizontal (neutral.100, dasar neutral.200) */}
               <div
                 className="pointer-events-none absolute inset-0 flex flex-col justify-between"

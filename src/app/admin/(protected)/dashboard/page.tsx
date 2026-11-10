@@ -82,7 +82,7 @@ export default async function AdminDashboardPage({
   const recentExpensesFive = summary.recentExpenses.slice(0, 5);
 
   return (
-    <div className="space-y-4 sm:space-y-6">
+    <div className="space-y-4 sm:space-y-6 w-full max-w-full overflow-x-hidden">
       {/* Header Bar Responsif Mobile & Desktop */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-center justify-between gap-2">

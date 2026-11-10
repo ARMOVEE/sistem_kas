@@ -40,9 +40,10 @@ export async function createExpenseAction(
       created_by: session.mode === "supabase" ? session.id : "admin-local",
     });
 
-    revalidatePath("/admin/expenses");
-    revalidatePath("/admin/dashboard");
-    revalidatePath("/");
+    revalidatePath("/admin/expenses", "page");
+    revalidatePath("/admin/dashboard", "page");
+    revalidatePath("/admin", "layout");
+    revalidatePath("/", "layout");
     return { success: true, expense: newExpense };
   } catch (err) {
     return {
@@ -90,9 +91,10 @@ export async function updateExpenseAction(
       description: parsed.data.description,
     });
 
-    revalidatePath("/admin/expenses");
-    revalidatePath("/admin/dashboard");
-    revalidatePath("/");
+    revalidatePath("/admin/expenses", "page");
+    revalidatePath("/admin/dashboard", "page");
+    revalidatePath("/admin", "layout");
+    revalidatePath("/", "layout");
     return { success: true, expense: updatedExpense };
   } catch (err) {
     return {
