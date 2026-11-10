@@ -15,17 +15,20 @@ export async function middleware(request: NextRequest) {
   }
 
   // Jika menggunakan Supabase Cloud
-  if (isSupabaseConfigured()) {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseAnonKey =
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+
+  if (isSupabaseConfigured() && supabaseUrl && supabaseAnonKey) {
     let response = NextResponse.next({
       request: {
         headers: request.headers,
       },
     });
 
-    const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
+    try {
+      const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
         cookies: {
           getAll() {
             return request.cookies.getAll();
@@ -53,19 +56,38 @@ export async function middleware(request: NextRequest) {
             );
           },
         },
+      });
+
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      if (!user) {
+        // Cek juga fallback sesi lokal jika user login melalui akun lokal/tamu
+        const cookieName =
+          process.env.NODE_ENV === "production"
+            ? "__Host-kas_admin_session"
+            : "kas_admin_session";
+        const token = request.cookies.get(cookieName)?.value;
+        if (!token) {
+          const loginUrl = new URL("/admin/login", request.url);
+          return NextResponse.redirect(loginUrl);
+        }
       }
-    );
 
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) {
-      const loginUrl = new URL("/admin/login", request.url);
-      return NextResponse.redirect(loginUrl);
+      return response;
+    } catch {
+      const cookieName =
+        process.env.NODE_ENV === "production"
+          ? "__Host-kas_admin_session"
+          : "kas_admin_session";
+      const token = request.cookies.get(cookieName)?.value;
+      if (!token) {
+        const loginUrl = new URL("/admin/login", request.url);
+        return NextResponse.redirect(loginUrl);
+      }
+      return response;
     }
-
-    return response;
   }
 
   // Mode Simulasi Lokal: periksa keberadaan cookie sesi admin
