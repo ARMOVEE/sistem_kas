@@ -57,7 +57,27 @@ function readLocalDb(): LocalDatabaseSchema {
   return initial;
 }
 
+function assertProductionSupabaseConfig(): void {
+  const isProd = Boolean(process.env.VERCEL || process.env.NODE_ENV === "production");
+  if (isProd) {
+    if (!isSupabaseConfigured() || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+      throw new Error(
+        "Konfigurasi Supabase produksi tidak lengkap. Wajib mengatur NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, dan SUPABASE_SERVICE_ROLE_KEY di Environment Variables Vercel. Mode file lokal (.local-db.json) dilarang pada serverless produksi."
+      );
+    }
+  }
+}
+
+export function isUsingSupabase(): boolean {
+  assertProductionSupabaseConfig();
+  return Boolean(
+    isSupabaseConfigured() &&
+      Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY)
+  );
+}
+
 function writeLocalDb(data: LocalDatabaseSchema): void {
+  assertProductionSupabaseConfig();
   try {
     fs.writeFileSync(LOCAL_DB_PATH, JSON.stringify(data, null, 2), "utf-8");
   } catch (err) {
@@ -73,7 +93,7 @@ function writeLocalDb(data: LocalDatabaseSchema): void {
 }
 
 export async function getKasSettings(): Promise<KasSettings> {
-  if (isSupabaseConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  if (isUsingSupabase()) {
     const supabase = createAdminSupabaseClient();
     const { data, error } = await supabase
       .from("kas_settings")
@@ -110,7 +130,7 @@ export async function updateKasSettingsRepo(input: {
   initial_balance_note?: string | null;
 }): Promise<KasSettings> {
   const now = new Date().toISOString();
-  if (isSupabaseConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  if (isUsingSupabase()) {
     const supabase = createAdminSupabaseClient();
     const payload = {
       id: 1,
@@ -162,7 +182,7 @@ export async function updateKasSettingsRepo(input: {
 }
 
 export async function getAllStudents(): Promise<Student[]> {
-  if (isSupabaseConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  if (isUsingSupabase()) {
     const supabase = createAdminSupabaseClient();
     const { data, error } = await supabase
       .from("students")
@@ -180,7 +200,7 @@ export async function getAllStudents(): Promise<Student[]> {
 }
 
 export async function getStudentByNim(nim: string): Promise<Student | null> {
-  if (isSupabaseConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  if (isUsingSupabase()) {
     const supabase = createAdminSupabaseClient();
     const { data, error } = await supabase
       .from("students")
@@ -197,7 +217,7 @@ export async function getStudentByNim(nim: string): Promise<Student | null> {
 }
 
 export async function getStudentById(id: string): Promise<Student | null> {
-  if (isSupabaseConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  if (isUsingSupabase()) {
     const supabase = createAdminSupabaseClient();
     const { data, error } = await supabase
       .from("students")
@@ -217,7 +237,7 @@ export async function createStudentRepo(input: {
   nim: string;
   full_name: string;
 }): Promise<Student> {
-  if (isSupabaseConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  if (isUsingSupabase()) {
     const supabase = createAdminSupabaseClient();
     const { data, error } = await supabase
       .from("students")
@@ -262,7 +282,7 @@ export async function updateStudentRepo(input: {
   full_name: string;
   is_active: boolean;
 }): Promise<Student> {
-  if (isSupabaseConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  if (isUsingSupabase()) {
     const supabase = createAdminSupabaseClient();
     const { data, error } = await supabase
       .from("students")
@@ -305,7 +325,7 @@ export async function updateStudentRepo(input: {
 }
 
 export async function getPaymentsByStudentId(studentId: string): Promise<Payment[]> {
-  if (isSupabaseConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  if (isUsingSupabase()) {
     const supabase = createAdminSupabaseClient();
     const { data, error } = await supabase
       .from("payments")
@@ -330,7 +350,7 @@ export async function getPaymentsByStudentId(studentId: string): Promise<Payment
 }
 
 export async function getAllPayments(): Promise<Payment[]> {
-  if (isSupabaseConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  if (isUsingSupabase()) {
     const supabase = createAdminSupabaseClient();
     const { data, error } = await supabase
       .from("payments")
@@ -367,7 +387,7 @@ export async function createPaymentRepo(input: {
   note: string | null;
   created_by: string | null;
 }): Promise<Payment> {
-  if (isSupabaseConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  if (isUsingSupabase()) {
     const supabase = createAdminSupabaseClient();
     const { data, error } = await supabase
       .from("payments")
@@ -419,7 +439,7 @@ export async function updatePaymentRepo(input: {
   paid_at: string;
   note: string | null;
 }): Promise<Payment> {
-  if (isSupabaseConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  if (isUsingSupabase()) {
     const supabase = createAdminSupabaseClient();
     const { data, error } = await supabase
       .from("payments")
@@ -464,7 +484,7 @@ export async function updatePaymentRepo(input: {
 }
 
 export async function deletePaymentRepo(id: string): Promise<void> {
-  if (isSupabaseConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  if (isUsingSupabase()) {
     const supabase = createAdminSupabaseClient();
     const { data, error } = await supabase
       .from("payments")
@@ -497,7 +517,7 @@ export async function deletePaymentRepo(id: string): Promise<void> {
 // ============================================================
 
 export async function getAllExpenses(): Promise<Expense[]> {
-  if (isSupabaseConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  if (isUsingSupabase()) {
     const supabase = createAdminSupabaseClient();
     const { data, error } = await supabase
       .from("expenses")
@@ -525,7 +545,7 @@ export async function createExpenseRepo(input: {
   description: string;
   created_by: string | null;
 }): Promise<Expense> {
-  if (isSupabaseConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  if (isUsingSupabase()) {
     const supabase = createAdminSupabaseClient();
     const { data, error } = await supabase
       .from("expenses")
@@ -569,7 +589,7 @@ export async function updateExpenseRepo(input: {
   category: string;
   description: string;
 }): Promise<Expense> {
-  if (isSupabaseConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  if (isUsingSupabase()) {
     const supabase = createAdminSupabaseClient();
     const { data, error } = await supabase
       .from("expenses")
@@ -608,7 +628,7 @@ export async function updateExpenseRepo(input: {
 }
 
 export async function deleteExpenseRepo(id: string): Promise<void> {
-  if (isSupabaseConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  if (isUsingSupabase()) {
     const supabase = createAdminSupabaseClient();
     const { data, error } = await supabase
       .from("expenses")

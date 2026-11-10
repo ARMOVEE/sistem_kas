@@ -1,8 +1,9 @@
 import { Expense, KasSettings, Payment, Student } from "@/types";
+import { DEFAULT_MONTHLY_IURAN } from "@/lib/kas/constants";
 
 export const INITIAL_KAS_SETTINGS: KasSettings = {
   id: 1,
-  weekly_amount: 10000,
+  weekly_amount: DEFAULT_MONTHLY_IURAN,
   start_date: "2026-11-02",
   class_name: "Kelas C3.25",
   initial_balance: 463500,

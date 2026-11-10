@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/Input";
 import { Card } from "@/components/ui/Card";
 import { AlertCircle } from "lucide-react";
 import { COPY } from "@/lib/copy";
+import { DEFAULT_MONTHLY_IURAN } from "@/lib/kas/constants";
 
 export interface CheckStatusActionResponse {
   success: boolean;
@@ -34,20 +35,20 @@ export const MOCK_LUNAS_RESULT: StudentStatusResult = {
   nim: "10120002",
   fullName: "Budi Santoso",
   isActive: true,
-  weeklyAmount: 10000,
+  weeklyAmount: DEFAULT_MONTHLY_IURAN,
   startDate: "2026-09-01",
   elapsedWeeks: 3,
-  totalRequired: 30000,
-  totalPaid: 30000,
+  totalRequired: DEFAULT_MONTHLY_IURAN * 3,
+  totalPaid: DEFAULT_MONTHLY_IURAN * 3,
   arrearsAmount: 0,
   unpaidWeeks: 0,
   advanceAmount: 0,
   advanceWeeks: 0,
   status: "LUNAS",
   recentPayments: [
-    { id: "p-1", amount: 10000, paid_at: "2026-11-03", note: "Kas Bulan November" },
-    { id: "p-2", amount: 10000, paid_at: "2026-10-05", note: "Kas Bulan Oktober" },
-    { id: "p-3", amount: 10000, paid_at: "2026-09-04", note: "Kas Bulan September" },
+    { id: "p-1", amount: DEFAULT_MONTHLY_IURAN, paid_at: "2026-11-03", note: "Kas Bulan November" },
+    { id: "p-2", amount: DEFAULT_MONTHLY_IURAN, paid_at: "2026-10-05", note: "Kas Bulan Oktober" },
+    { id: "p-3", amount: DEFAULT_MONTHLY_IURAN, paid_at: "2026-09-04", note: "Kas Bulan September" },
   ],
 };
 
@@ -56,19 +57,19 @@ export const MOCK_MENUNGGAK_RESULT: StudentStatusResult = {
   nim: "10120001",
   fullName: "Rani Putri",
   isActive: true,
-  weeklyAmount: 10000,
+  weeklyAmount: DEFAULT_MONTHLY_IURAN,
   startDate: "2026-09-01",
   elapsedWeeks: 3,
-  totalRequired: 30000,
-  totalPaid: 20000,
-  arrearsAmount: 10000,
+  totalRequired: DEFAULT_MONTHLY_IURAN * 3,
+  totalPaid: DEFAULT_MONTHLY_IURAN * 2,
+  arrearsAmount: DEFAULT_MONTHLY_IURAN,
   unpaidWeeks: 1,
   advanceAmount: 0,
   advanceWeeks: 0,
-  status: "MENUNGGAK",
+  status: "BELUM_BAYAR",
   recentPayments: [
-    { id: "m-1", amount: 10000, paid_at: "2026-10-05", note: "Kas Bulan Oktober" },
-    { id: "m-2", amount: 10000, paid_at: "2026-09-04", note: "Kas Bulan September" },
+    { id: "m-1", amount: DEFAULT_MONTHLY_IURAN, paid_at: "2026-10-05", note: "Kas Bulan Oktober" },
+    { id: "m-2", amount: DEFAULT_MONTHLY_IURAN, paid_at: "2026-09-04", note: "Kas Bulan September" },
   ],
 };
 

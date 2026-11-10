@@ -1,4 +1,17 @@
 import { z } from "zod";
+import { DEFAULT_MONTHLY_IURAN } from "@/lib/kas/constants";
+
+function isValidISODate(dateStr: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return false;
+  const [y, m, d] = dateStr.split("-").map(Number);
+  if (!y || !m || !d) return false;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return (
+    dt.getUTCFullYear() === y &&
+    dt.getUTCMonth() === m - 1 &&
+    dt.getUTCDate() === d
+  );
+}
 
 export const checkStatusSchema = z.object({
   fullName: z
@@ -30,12 +43,13 @@ export const paymentSchema = z.object({
   amount: z.coerce
     .number()
     .int("Nominal harus berupa bilangan bulat.")
-    .min(500, "Nominal pembayaran minimal Rp 500.")
+    .min(1, "Nominal pembayaran minimal Rp 1.")
     .max(50_000_000, "Nominal pembayaran terlalu besar."),
   paid_at: z
     .string()
     .trim()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, "Format tanggal bayar tidak valid (YYYY-MM-DD)."),
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Format tanggal bayar tidak valid (YYYY-MM-DD).")
+    .refine(isValidISODate, "Tanggal pembayaran tidak valid."),
   note: z
     .string()
     .trim()
@@ -47,13 +61,15 @@ export const paymentSchema = z.object({
 export const kasSettingsSchema = z.object({
   weekly_amount: z.coerce
     .number()
-    .int("Nominal mingguan harus berupa bilangan bulat.")
-    .min(500, "Nominal mingguan minimal Rp 500.")
-    .max(10_000_000, "Nominal mingguan terlalu besar."),
+    .int("Nominal kas harus berupa bilangan bulat.")
+    .min(1, "Nominal kas minimal Rp 1.")
+    .max(10_000_000, "Nominal kas terlalu besar.")
+    .default(DEFAULT_MONTHLY_IURAN),
   start_date: z
     .string()
     .trim()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, "Format tanggal mulai tidak valid (YYYY-MM-DD)."),
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Format tanggal mulai tidak valid (YYYY-MM-DD).")
+    .refine(isValidISODate, "Tanggal mulai tidak valid."),
   class_name: z
     .string()
     .trim()
@@ -86,12 +102,13 @@ export const expenseSchema = z.object({
   amount: z.coerce
     .number()
     .int("Nominal harus berupa bilangan bulat.")
-    .min(500, "Nominal pengeluaran minimal Rp 500.")
+    .min(1, "Nominal pengeluaran minimal Rp 1.")
     .max(50_000_000, "Nominal pengeluaran terlalu besar."),
   spent_at: z
     .string()
     .trim()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, "Format tanggal pengeluaran tidak valid (YYYY-MM-DD)."),
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Format tanggal pengeluaran tidak valid (YYYY-MM-DD).")
+    .refine(isValidISODate, "Tanggal pengeluaran tidak valid."),
   category: z
     .string()
     .trim()
@@ -104,5 +121,3 @@ export const expenseSchema = z.object({
     .min(3, "Keterangan pengeluaran minimal 3 karakter.")
     .max(250, "Keterangan pengeluaran maksimal 250 karakter."),
 });
-
-

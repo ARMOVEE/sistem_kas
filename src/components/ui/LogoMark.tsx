@@ -18,7 +18,7 @@ export function LogoMark({ size = 36, className = "" }: LogoMarkProps) {
       width={size}
       height={size}
       priority
-      style={{ width: size, height: "auto" }}
+      style={{ width: "auto", height: "auto" }}
       className={`shrink-0 object-contain rounded-full ${className}`.trim()}
     />
   );

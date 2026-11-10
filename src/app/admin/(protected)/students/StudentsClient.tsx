@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Student } from "@/types";
+import { Student, StudentKasStatus } from "@/types";
 import { formatRupiah } from "@/lib/utils/format";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -26,7 +26,7 @@ import { Plus, Search, Upload } from "lucide-react";
 import { COPY } from "@/lib/copy";
 
 export interface EnrichedStudentRow extends Student {
-  status: "LUNAS" | "MENUNGGAK";
+  status: StudentKasStatus;
   totalPaid: number;
   totalRequired: number;
   arrearsAmount: number;
@@ -89,7 +89,7 @@ export function StudentsClient({
   const counts = useMemo(() => {
     const active = students.filter((s) => s.is_active);
     const lunas = active.filter((s) => s.status === "LUNAS").length;
-    const menunggak = active.filter((s) => s.status === "MENUNGGAK").length;
+    const menunggak = active.filter((s) => s.status !== "LUNAS").length;
     const inactive = students.filter((s) => !s.is_active).length;
     return {
       activeCount: active.length,
@@ -111,7 +111,7 @@ export function StudentsClient({
       if (filterTab === "INACTIVE") return !s.is_active;
       if (!s.is_active) return false;
       if (filterTab === "LUNAS") return s.status === "LUNAS";
-      if (filterTab === "MENUNGGAK") return s.status === "MENUNGGAK";
+      if (filterTab === "MENUNGGAK") return s.status !== "LUNAS";
       return true;
     });
   }, [students, search, filterTab]);
@@ -344,7 +344,10 @@ export function StudentsClient({
                   </TableCell>
                   <TableCell>
                     {student.is_active ? (
-                      <StatusBadge status={student.status} />
+                      <StatusBadge
+                        status={student.status}
+                        shortfallAmount={student.arrearsAmount}
+                      />
                     ) : (
                       <span className="inline-flex h-7 items-center rounded-full border border-neutral-200 bg-neutral-100 px-2.5 text-xs font-medium text-neutral-500">
                         Nonaktif
@@ -393,7 +396,10 @@ export function StudentsClient({
                     {student.full_name}
                   </span>
                   {student.is_active ? (
-                    <StatusBadge status={student.status} />
+                    <StatusBadge
+                      status={student.status}
+                      shortfallAmount={student.arrearsAmount}
+                    />
                   ) : (
                     <span className="inline-flex h-7 items-center rounded-full border border-neutral-200 bg-neutral-100 px-2.5 text-xs font-medium text-neutral-500">
                       Nonaktif

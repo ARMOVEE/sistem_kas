@@ -10,15 +10,14 @@ export interface StatusCardProps {
 }
 
 /**
- * Komponen Kartu Status Publik sesuai DESAIN.md bab 6 & bab 7 dan layar FigCraft D3:
- * - Latar memakai tint status (success.50 atau warning.50), border sesuai status, radius.lg.
- * - Desktop: 2 kolom dengan garis pemisah vertikal. Mobile: 1 kolom dengan garis pemisah horizontal.
- * - Sisi kiri: Ikon 28px + judul status display ("Lunas" atau "Menunggak"), diikuti identitas mahasiswa & pesan status.
- * - Sisi kanan: Tiga baris rincian (Total wajib, Sudah bayar, Tunggakan) tabular rata kanan.
- * - Kartu terpisah di bawahnya: daftar 5 pembayaran terakhir (tanggal singkat di kiri, nominal di kanan).
+ * Komponen Kartu Status Publik sesuai DESAIN.md bab 6 & bab 7 dan aturan bisnis 3-tier:
+ * - Lunas: latar success.50, border success.200, teks success.700, ikon CheckCircle2
+ * - Sebagian: latar warning.50, border warning.200, teks warning.700, ikon AlertCircle (menampilkan sisa kekurangan)
+ * - Belum Bayar: latar warning.50, border warning.200, teks warning.700, ikon AlertCircle
  */
 export function StatusCard({ result, onReset }: StatusCardProps) {
   const isLunas = result.status === "LUNAS";
+  const isSebagian = result.status === "SEBAGIAN";
 
   const cardStyle = isLunas
     ? "bg-success-50 border-success-200"
@@ -26,6 +25,18 @@ export function StatusCard({ result, onReset }: StatusCardProps) {
 
   const dividerColor = isLunas ? "bg-success-200" : "bg-warning-200";
   const statusTextColor = isLunas ? "text-success-700" : "text-warning-700";
+
+  const statusTitle = isLunas
+    ? "Lunas"
+    : isSebagian
+      ? "Sebagian"
+      : "Belum Bayar";
+
+  const statusDescription = isLunas
+    ? `${result.fullName} · NIM ${result.nim} · Semua iuran sampai bulan ini sudah terbayar.`
+    : isSebagian
+      ? `${result.fullName} · NIM ${result.nim} · Sudah bayar ${formatRupiah(result.totalPaid)}. Sisa kekurangan ${formatRupiah(result.arrearsAmount)}.`
+      : `${result.fullName} · NIM ${result.nim} · ${result.unpaidWeeks} bulan belum terbayar. Bayar ke bendahara, lalu cek lagi.`;
 
   const recentPayments = (result.recentPayments || []).slice(0, 5);
 
@@ -68,14 +79,12 @@ export function StatusCard({ result, onReset }: StatusCardProps) {
               <h2
                 className={`text-[32px] leading-[40px] md:text-[44px] md:leading-[52px] font-bold tracking-[-0.02em] ${statusTextColor}`}
               >
-                {isLunas ? "Lunas" : "Menunggak"}
+                {statusTitle}
               </h2>
             </div>
 
             <p className="mt-2.5 text-sm text-neutral-700 leading-relaxed">
-              {isLunas
-                ? `${result.fullName} · NIM ${result.nim} · Semua iuran sampai bulan ini sudah terbayar.`
-                : `${result.fullName} · NIM ${result.nim} · ${result.unpaidWeeks} bulan belum terbayar. Bayar ke bendahara, lalu cek lagi.`}
+              {statusDescription}
             </p>
           </div>
 
@@ -105,7 +114,7 @@ export function StatusCard({ result, onReset }: StatusCardProps) {
             </div>
             <div className="flex items-center justify-between text-sm">
               <span className="text-neutral-700">
-                {COPY.public.summaryArrears}
+                {isSebagian ? "Sisa Kekurangan" : COPY.public.summaryArrears}
               </span>
               <span className={`num font-bold ${statusTextColor}`}>
                 {formatRupiah(result.arrearsAmount)}

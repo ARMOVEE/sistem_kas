@@ -42,12 +42,25 @@ export interface KasSettings {
   initial_balance_note?: string | null; // Catatan asal saldo awal
 }
 
+export type StudentKasStatus = "LUNAS" | "SEBAGIAN" | "BELUM_BAYAR" | "MENUNGGAK";
+
+export interface MonthStatusBreakdown {
+  monthIndex: number;
+  monthKey: string;
+  monthLabel: string;
+  requiredAmount: number;
+  allocatedAmount: number;
+  shortfallAmount: number;
+  status: "LUNAS" | "SEBAGIAN" | "BELUM_BAYAR";
+}
+
 export interface StudentStatusResult {
   studentId: string;
   nim: string;
   fullName: string;
   isActive: boolean;
-  status: "LUNAS" | "MENUNGGAK";
+  status: StudentKasStatus;
+  shortfallAmount?: number;
   elapsedWeeks: number;
   weeklyAmount: number;
   startDate: string;
@@ -63,6 +76,7 @@ export interface StudentStatusResult {
     paid_at: string;
     note: string | null;
   }>;
+  monthBreakdowns?: MonthStatusBreakdown[];
 }
 
 export interface ChartBucket {
