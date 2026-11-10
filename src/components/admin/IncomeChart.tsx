@@ -109,12 +109,12 @@ export function IncomeChart({
   return (
     <section
       aria-label={chartTitle}
-      className="flex flex-col justify-between overflow-hidden rounded-lg border border-neutral-200 bg-neutral-0 p-3.5 sm:p-5 md:p-6"
+      className="flex flex-col justify-between overflow-hidden rounded-lg border border-neutral-200 bg-neutral-0 p-2.5 sm:p-5 md:p-6"
     >
       {/* Header Grafik */}
-      <div className="mb-4 sm:mb-6 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+      <div className="mb-2.5 sm:mb-6 flex flex-col justify-between gap-1.5 sm:gap-2 sm:flex-row sm:items-center">
         <div>
-          <h2 className="text-base font-semibold text-neutral-900 md:text-lg">
+          <h2 className="text-sm sm:text-base font-semibold text-neutral-900 md:text-lg">
             {chartTitle}
           </h2>
           <p className="sr-only">
@@ -141,7 +141,7 @@ export function IncomeChart({
 
       {/* Empty State jika belum ada pembayaran di periode ini */}
       {totalCount === 0 ? (
-        <div className="flex min-h-[240px] flex-col items-center justify-center rounded-md border border-dashed border-neutral-200 bg-neutral-50 px-4 py-10 text-center">
+        <div className="flex min-h-[200px] sm:min-h-[240px] flex-col items-center justify-center rounded-md border border-dashed border-neutral-200 bg-neutral-50 px-4 py-8 sm:py-10 text-center">
           <p className="text-sm font-medium text-neutral-600">
             {COPY.admin.emptyDashboard}
           </p>
@@ -157,7 +157,7 @@ export function IncomeChart({
         <div className="grid grid-cols-[38px_minmax(0,1fr)] gap-2 sm:grid-cols-[60px_minmax(0,1fr)] sm:gap-3 overflow-hidden">
           {/* Y-Axis Labels */}
           <div
-            className="flex h-52 flex-col justify-between text-right text-[10px] text-neutral-500 sm:text-xs"
+            className="flex h-36 sm:h-52 flex-col justify-between text-right text-[10px] text-neutral-500 sm:text-xs"
             aria-hidden="true"
           >
             {yTicks.map((val, i) => (
@@ -169,7 +169,7 @@ export function IncomeChart({
 
           {/* Plot Area & X-Axis */}
           <div className="flex flex-col min-w-0 overflow-hidden">
-            <div className="relative h-52 w-full overflow-hidden">
+            <div className="relative h-36 sm:h-52 w-full overflow-hidden">
               {/* Grid Lines Horizontal (neutral.100, dasar neutral.200) */}
               <div
                 className="pointer-events-none absolute inset-0 flex flex-col justify-between"

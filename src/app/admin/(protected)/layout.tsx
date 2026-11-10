@@ -24,7 +24,7 @@ export default async function ProtectedAdminLayout({
         classNameLabel={settings.class_name}
         role={session.role}
       />
-      <main className="flex-1 min-w-0 w-full max-w-full overflow-x-hidden px-4 py-6 pb-24 sm:px-8 sm:py-8 sm:pb-8 lg:px-10">
+      <main className="flex-1 min-w-0 w-full max-w-full overflow-x-hidden px-2 sm:px-8 py-2.5 sm:py-8 pb-20 sm:pb-8 lg:px-10">
         <div className="mx-auto w-full max-w-[1200px] min-w-0">
           {session.role === "tamu" && (
             <div
