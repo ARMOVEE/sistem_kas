@@ -35,7 +35,7 @@ export function LoginForm({}: LoginFormProps = {}) {
           setErrorMsg(res.error || COPY.admin.loginFailed);
           return;
         }
-        window.location.href = "/admin/dashboard";
+        window.location.replace("/admin/dashboard");
       } catch {
         setErrorMsg(COPY.public.errorGeneral);
       }

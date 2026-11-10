@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { logoutAdminAction } from "@/app/admin/login/actions";
 import { LogoMark } from "@/components/ui/LogoMark";
 import { DigitechHoverLogo } from "@/components/ui/DigitechHoverLogo";
+import { Dialog } from "@/components/ui/Dialog";
 import {
   LayoutDashboard,
   Users,
@@ -82,6 +83,12 @@ export function Sidebar({ adminEmail, classNameLabel, role = "admin" }: SidebarP
   const pathname = usePathname();
   const [isMoreOpen, setIsMoreOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
+
+  function promptLogout() {
+    setIsMoreOpen(false);
+    setIsLogoutConfirmOpen(true);
+  }
 
   async function handleLogout() {
     if (isLoggingOut) return;
@@ -139,7 +146,7 @@ export function Sidebar({ adminEmail, classNameLabel, role = "admin" }: SidebarP
           </Link>
           <button
             type="button"
-            onClick={handleLogout}
+            onClick={promptLogout}
             disabled={isLoggingOut}
             title="Keluar ke Halaman Utama"
             aria-label="Keluar ke Halaman Utama"
@@ -237,7 +244,7 @@ export function Sidebar({ adminEmail, classNameLabel, role = "admin" }: SidebarP
 
           <button
             type="button"
-            onClick={handleLogout}
+            onClick={promptLogout}
             disabled={isLoggingOut}
             title={COPY.admin.logoutButton}
             className="flex h-10 w-full items-center justify-center lg:justify-start gap-3 rounded-md px-3 text-sm font-medium text-neutral-700 hover:bg-neutral-25 hover:text-danger-700 transition-colors cursor-pointer disabled:opacity-50"
@@ -469,7 +476,7 @@ export function Sidebar({ adminEmail, classNameLabel, role = "admin" }: SidebarP
 
               <button
                 type="button"
-                onClick={handleLogout}
+                onClick={promptLogout}
                 disabled={isLoggingOut}
                 className="flex h-11 w-full items-center gap-3 rounded-md px-3 text-sm font-medium text-danger-700 hover:bg-danger-50 cursor-pointer"
               >
@@ -482,6 +489,26 @@ export function Sidebar({ adminEmail, classNameLabel, role = "admin" }: SidebarP
           </div>
         </div>
       )}
+
+      {/* Modal Dialog Konfirmasi Keluar */}
+      <Dialog
+        isOpen={isLogoutConfirmOpen}
+        onClose={() => {
+          if (!isLoggingOut) setIsLogoutConfirmOpen(false);
+        }}
+        title="Konfirmasi Keluar"
+        description="Apakah Anda yakin ingin keluar dari sistem Kas Kelas?"
+        primaryAction={{
+          label: isLoggingOut ? "Keluar..." : "Ya, Keluar",
+          variant: "destructive",
+          onClick: handleLogout,
+          isLoading: isLoggingOut,
+        }}
+        secondaryAction={{
+          label: "Batal",
+          onClick: () => setIsLogoutConfirmOpen(false),
+        }}
+      />
     </>
   );
 }

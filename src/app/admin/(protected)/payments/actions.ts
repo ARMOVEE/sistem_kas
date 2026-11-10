@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { Payment } from "@/types";
 import { assertAdminAndCsrf } from "@/lib/supabase/auth";
 import {
   createPaymentRepo,
@@ -11,7 +12,7 @@ import { paymentSchema } from "@/lib/validators";
 
 export async function createPaymentAction(
   formData: FormData
-): Promise<{ success: boolean; error?: string }> {
+): Promise<{ success: boolean; error?: string; payment?: Payment }> {
   try {
     const session = await assertAdminAndCsrf(formData);
 
@@ -31,7 +32,7 @@ export async function createPaymentAction(
       };
     }
 
-    await createPaymentRepo({
+    const newPayment = await createPaymentRepo({
       student_id: parsed.data.student_id,
       amount: parsed.data.amount,
       paid_at: parsed.data.paid_at,
@@ -43,7 +44,7 @@ export async function createPaymentAction(
     revalidatePath("/admin/dashboard");
     revalidatePath("/admin/arrears");
     revalidatePath("/");
-    return { success: true };
+    return { success: true, payment: newPayment };
   } catch (err) {
     return {
       success: false,
@@ -57,7 +58,7 @@ export async function createPaymentAction(
 
 export async function updatePaymentAction(
   formData: FormData
-): Promise<{ success: boolean; error?: string }> {
+): Promise<{ success: boolean; error?: string; payment?: Payment }> {
   try {
     await assertAdminAndCsrf(formData);
 
@@ -82,7 +83,7 @@ export async function updatePaymentAction(
       };
     }
 
-    await updatePaymentRepo({
+    const updatedPayment = await updatePaymentRepo({
       id,
       student_id: parsed.data.student_id,
       amount: parsed.data.amount,
@@ -94,7 +95,7 @@ export async function updatePaymentAction(
     revalidatePath("/admin/dashboard");
     revalidatePath("/admin/arrears");
     revalidatePath("/");
-    return { success: true };
+    return { success: true, payment: updatedPayment };
   } catch (err) {
     return {
       success: false,
@@ -108,7 +109,7 @@ export async function updatePaymentAction(
 
 export async function deletePaymentAction(
   formData: FormData
-): Promise<{ success: boolean; error?: string }> {
+): Promise<{ success: boolean; error?: string; id?: string }> {
   try {
     await assertAdminAndCsrf(formData);
 
@@ -123,7 +124,7 @@ export async function deletePaymentAction(
     revalidatePath("/admin/dashboard");
     revalidatePath("/admin/arrears");
     revalidatePath("/");
-    return { success: true };
+    return { success: true, id };
   } catch (err) {
     return {
       success: false,

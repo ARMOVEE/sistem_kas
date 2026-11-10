@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useMemo, useState, useTransition } from "react";
+import React, { useEffect, useMemo, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { Payment, Student } from "@/types";
 import { formatRupiah, formatShortDateID } from "@/lib/utils/format";
 import { getPeriodBounds } from "@/lib/kas/period";
@@ -53,8 +54,14 @@ export function PaymentsClient({
   weeklyAmount,
   isReadOnly = false,
 }: PaymentsClientProps) {
+  const router = useRouter();
+  const [payments, setPayments] = useState<Payment[]>(initialPayments);
   const [search, setSearch] = useState("");
   const [periodFilter, setPeriodFilter] = useState<PeriodFilter>("ALL");
+
+  useEffect(() => {
+    setPayments(initialPayments);
+  }, [initialPayments]);
 
   // Dialog Catat Pembayaran Baru
   const [isAddOpen, setIsAddOpen] = useState(false);
@@ -129,26 +136,26 @@ export function PaymentsClient({
   }, [todayISO]);
 
   const counts = useMemo(() => {
-    const monthCount = initialPayments.filter(
+    const monthCount = payments.filter(
       (p) =>
         p.paid_at >= periodBounds.monthStart &&
         p.paid_at <= periodBounds.monthEnd
     ).length;
-    const weekCount = initialPayments.filter(
+    const weekCount = payments.filter(
       (p) =>
         p.paid_at >= periodBounds.weekStart &&
         p.paid_at <= periodBounds.weekEnd
     ).length;
     return {
-      allCount: initialPayments.length,
+      allCount: payments.length,
       monthCount,
       weekCount,
     };
-  }, [initialPayments, periodBounds]);
+  }, [payments, periodBounds]);
 
   const filteredPayments = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return initialPayments.filter((p) => {
+    return payments.filter((p) => {
       const sName = (
         p.student?.full_name ||
         studentMap.get(p.student_id)?.full_name ||
@@ -180,7 +187,7 @@ export function PaymentsClient({
       }
       return true;
     });
-  }, [initialPayments, search, periodFilter, periodBounds, studentMap]);
+  }, [payments, search, periodFilter, periodBounds, studentMap]);
 
   function openAddDialog() {
     setStudentId(activeStudents[0]?.id || "");
@@ -215,12 +222,16 @@ export function PaymentsClient({
         setAddError(res.error || "Gagal mencatat pembayaran.");
         return;
       }
+      if (res.payment) {
+        setPayments((prev) => [res.payment!, ...prev]);
+      }
       setIsAddOpen(false);
       setToast({
         isOpen: true,
         message: COPY.admin.paymentRecordedToast,
         variant: "success",
       });
+      router.refresh();
     });
   }
 
@@ -250,20 +261,27 @@ export function PaymentsClient({
         setEditError(res.error || "Gagal memperbarui pembayaran.");
         return;
       }
+      if (res.payment) {
+        setPayments((prev) =>
+          prev.map((p) => (p.id === res.payment!.id ? res.payment! : p))
+        );
+      }
       setEditingPayment(null);
       setToast({
         isOpen: true,
         message: COPY.admin.paymentRecordedToast,
         variant: "success",
       });
+      router.refresh();
     });
   }
 
   function handleConfirmDelete() {
     if (!deletingPayment) return;
 
+    const targetId = deletingPayment.id;
     const formData = new FormData();
-    formData.set("id", deletingPayment.id);
+    formData.set("id", targetId);
 
     startTransition(async () => {
       const res = await deletePaymentAction(formData);
@@ -276,12 +294,14 @@ export function PaymentsClient({
         });
         return;
       }
+      setPayments((prev) => prev.filter((p) => p.id !== targetId));
       setDeletingPayment(null);
       setToast({
         isOpen: true,
         message: "Pembayaran telah dihapus.",
         variant: "success",
       });
+      router.refresh();
     });
   }
 

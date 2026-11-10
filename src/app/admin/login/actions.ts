@@ -48,6 +48,8 @@ export async function loginAdminAction(
       };
     }
 
+    revalidatePath("/", "layout");
+    revalidatePath("/admin", "layout");
     return res;
   } catch {
     return {

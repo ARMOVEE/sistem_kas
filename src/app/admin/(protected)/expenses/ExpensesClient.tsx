@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useMemo, useState, useTransition } from "react";
+import React, { useEffect, useMemo, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { Expense } from "@/types";
 import { formatRupiah, formatShortDateID } from "@/lib/utils/format";
 import { getPeriodBounds } from "@/lib/kas/period";
@@ -66,9 +67,15 @@ export function ExpensesClient({
   classNameLabel,
   isReadOnly = false,
 }: ExpensesClientProps) {
+  const router = useRouter();
+  const [expenses, setExpenses] = useState<Expense[]>(initialExpenses);
   const [search, setSearch] = useState("");
   const [periodFilter, setPeriodFilter] = useState<PeriodFilter>("MONTH");
   const [categoryFilter, setCategoryFilter] = useState<string>("ALL");
+
+  useEffect(() => {
+    setExpenses(initialExpenses);
+  }, [initialExpenses]);
 
   // Dialog Catat Pengeluaran Baru
   const [isAddOpen, setIsAddOpen] = useState(false);
@@ -128,7 +135,7 @@ export function ExpensesClient({
     let monthCount = 0;
     let allTotal = 0;
 
-    for (const exp of initialExpenses) {
+    for (const exp of expenses) {
       allTotal += exp.amount;
       if (exp.spent_at >= bounds.monthStart && exp.spent_at <= bounds.monthEnd) {
         monthTotal += exp.amount;
@@ -140,15 +147,15 @@ export function ExpensesClient({
       monthTotal,
       monthCount,
       allTotal,
-      allCount: initialExpenses.length,
+      allCount: expenses.length,
     };
-  }, [initialExpenses, bounds]);
+  }, [expenses, bounds]);
 
   // Data filter
   const filteredExpenses = useMemo(() => {
     const q = search.trim().toLowerCase();
 
-    return initialExpenses.filter((item) => {
+    return expenses.filter((item) => {
       // Filter periode
       if (periodFilter === "MONTH") {
         if (item.spent_at < bounds.monthStart || item.spent_at > bounds.monthEnd) {
@@ -174,7 +181,7 @@ export function ExpensesClient({
 
       return true;
     });
-  }, [initialExpenses, search, periodFilter, categoryFilter, bounds]);
+  }, [expenses, search, periodFilter, categoryFilter, bounds]);
 
   // Handler Submit Tambah
   function handleAddSubmit() {
@@ -202,6 +209,9 @@ export function ExpensesClient({
     startTransition(async () => {
       const res = await createExpenseAction(fd);
       if (res.success) {
+        if (res.expense) {
+          setExpenses((prev) => [res.expense!, ...prev]);
+        }
         setIsAddOpen(false);
         setAmount("");
         setDescription("");
@@ -210,6 +220,7 @@ export function ExpensesClient({
           message: "Pengeluaran kas berhasil dicatat.",
           variant: "success",
         });
+        router.refresh();
       } else {
         setAddError(res.error || "Gagal mencatat pengeluaran.");
       }
@@ -254,12 +265,18 @@ export function ExpensesClient({
     startTransition(async () => {
       const res = await updateExpenseAction(fd);
       if (res.success) {
+        if (res.expense) {
+          setExpenses((prev) =>
+            prev.map((e) => (e.id === res.expense!.id ? res.expense! : e))
+          );
+        }
         setEditingExpense(null);
         setToast({
           isOpen: true,
           message: "Data pengeluaran berhasil diperbarui.",
           variant: "success",
         });
+        router.refresh();
       } else {
         setEditError(res.error || "Gagal memperbarui pengeluaran.");
       }
@@ -269,18 +286,21 @@ export function ExpensesClient({
   // Handler Hapus
   function handleDeleteSubmit() {
     if (!deletingExpense) return;
+    const targetId = deletingExpense.id;
     const fd = new FormData();
-    fd.set("id", deletingExpense.id);
+    fd.set("id", targetId);
 
     startTransition(async () => {
       const res = await deleteExpenseAction(fd);
       if (res.success) {
+        setExpenses((prev) => prev.filter((e) => e.id !== targetId));
         setDeletingExpense(null);
         setToast({
           isOpen: true,
           message: "Data pengeluaran berhasil dihapus.",
           variant: "success",
         });
+        router.refresh();
       } else {
         setToast({
           isOpen: true,

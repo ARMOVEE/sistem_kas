@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { Expense } from "@/types";
 import { assertAdminAndCsrf } from "@/lib/supabase/auth";
 import {
   createExpenseRepo,
@@ -11,7 +12,7 @@ import { expenseSchema } from "@/lib/validators";
 
 export async function createExpenseAction(
   formData: FormData
-): Promise<{ success: boolean; error?: string }> {
+): Promise<{ success: boolean; error?: string; expense?: Expense }> {
   try {
     const session = await assertAdminAndCsrf(formData);
 
@@ -31,7 +32,7 @@ export async function createExpenseAction(
       };
     }
 
-    await createExpenseRepo({
+    const newExpense = await createExpenseRepo({
       amount: parsed.data.amount,
       spent_at: parsed.data.spent_at,
       category: parsed.data.category,
@@ -42,7 +43,7 @@ export async function createExpenseAction(
     revalidatePath("/admin/expenses");
     revalidatePath("/admin/dashboard");
     revalidatePath("/");
-    return { success: true };
+    return { success: true, expense: newExpense };
   } catch (err) {
     return {
       success: false,
@@ -56,7 +57,7 @@ export async function createExpenseAction(
 
 export async function updateExpenseAction(
   formData: FormData
-): Promise<{ success: boolean; error?: string }> {
+): Promise<{ success: boolean; error?: string; expense?: Expense }> {
   try {
     await assertAdminAndCsrf(formData);
 
@@ -81,7 +82,7 @@ export async function updateExpenseAction(
       };
     }
 
-    await updateExpenseRepo({
+    const updatedExpense = await updateExpenseRepo({
       id,
       amount: parsed.data.amount,
       spent_at: parsed.data.spent_at,
@@ -92,7 +93,7 @@ export async function updateExpenseAction(
     revalidatePath("/admin/expenses");
     revalidatePath("/admin/dashboard");
     revalidatePath("/");
-    return { success: true };
+    return { success: true, expense: updatedExpense };
   } catch (err) {
     return {
       success: false,
@@ -106,7 +107,7 @@ export async function updateExpenseAction(
 
 export async function deleteExpenseAction(
   formData: FormData
-): Promise<{ success: boolean; error?: string }> {
+): Promise<{ success: boolean; error?: string; id?: string }> {
   try {
     await assertAdminAndCsrf(formData);
 
@@ -120,7 +121,7 @@ export async function deleteExpenseAction(
     revalidatePath("/admin/expenses");
     revalidatePath("/admin/dashboard");
     revalidatePath("/");
-    return { success: true };
+    return { success: true, id };
   } catch (err) {
     return {
       success: false,

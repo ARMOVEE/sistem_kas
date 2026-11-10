@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { Student } from "@/types";
 import { assertAdminAndCsrf } from "@/lib/supabase/auth";
 import {
   createStudentRepo,
@@ -12,7 +13,7 @@ import { studentSchema } from "@/lib/validators";
 
 export async function createStudentAction(
   formData: FormData
-): Promise<{ success: boolean; error?: string }> {
+): Promise<{ success: boolean; error?: string; student?: Student }> {
   try {
     await assertAdminAndCsrf(formData);
 
@@ -32,7 +33,7 @@ export async function createStudentAction(
       };
     }
 
-    await createStudentRepo({
+    const newStudent = await createStudentRepo({
       nim: parsed.data.nim,
       full_name: parsed.data.full_name,
     });
@@ -40,7 +41,7 @@ export async function createStudentAction(
     revalidatePath("/admin/students");
     revalidatePath("/admin/dashboard");
     revalidatePath("/admin/arrears");
-    return { success: true };
+    return { success: true, student: newStudent };
   } catch (err) {
     return {
       success: false,
@@ -52,7 +53,7 @@ export async function createStudentAction(
 
 export async function updateStudentAction(
   formData: FormData
-): Promise<{ success: boolean; error?: string }> {
+): Promise<{ success: boolean; error?: string; student?: Student }> {
   try {
     await assertAdminAndCsrf(formData);
 
@@ -78,7 +79,7 @@ export async function updateStudentAction(
       };
     }
 
-    await updateStudentRepo({
+    const updated = await updateStudentRepo({
       id,
       nim: parsed.data.nim,
       full_name: parsed.data.full_name,
@@ -89,7 +90,7 @@ export async function updateStudentAction(
     revalidatePath("/admin/dashboard");
     revalidatePath("/admin/arrears");
     revalidatePath("/");
-    return { success: true };
+    return { success: true, student: updated };
   } catch (err) {
     return {
       success: false,

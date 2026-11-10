@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useMemo, useState, useTransition } from "react";
+import React, { useEffect, useMemo, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { Student } from "@/types";
 import { formatRupiah } from "@/lib/utils/format";
 import { Button } from "@/components/ui/Button";
@@ -45,8 +46,14 @@ export function StudentsClient({
   classNameLabel,
   isReadOnly = false,
 }: StudentsClientProps) {
+  const router = useRouter();
+  const [students, setStudents] = useState<EnrichedStudentRow[]>(initialStudents);
   const [search, setSearch] = useState("");
   const [filterTab, setFilterTab] = useState<FilterTab>("ALL");
+
+  useEffect(() => {
+    setStudents(initialStudents);
+  }, [initialStudents]);
 
   // Modal Tambah Mahasiswa
   const [isAddOpen, setIsAddOpen] = useState(false);
@@ -80,21 +87,21 @@ export function StudentsClient({
   const [isPending, startTransition] = useTransition();
 
   const counts = useMemo(() => {
-    const active = initialStudents.filter((s) => s.is_active);
+    const active = students.filter((s) => s.is_active);
     const lunas = active.filter((s) => s.status === "LUNAS").length;
     const menunggak = active.filter((s) => s.status === "MENUNGGAK").length;
-    const inactive = initialStudents.filter((s) => !s.is_active).length;
+    const inactive = students.filter((s) => !s.is_active).length;
     return {
       activeCount: active.length,
       lunasCount: lunas,
       menunggakCount: menunggak,
       inactiveCount: inactive,
     };
-  }, [initialStudents]);
+  }, [students]);
 
   const filteredStudents = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return initialStudents.filter((s) => {
+    return students.filter((s) => {
       const matchQuery =
         !q ||
         s.full_name.toLowerCase().includes(q) ||
@@ -107,7 +114,7 @@ export function StudentsClient({
       if (filterTab === "MENUNGGAK") return s.status === "MENUNGGAK";
       return true;
     });
-  }, [initialStudents, search, filterTab]);
+  }, [students, search, filterTab]);
 
   function openAddDialog() {
     setNewNim("");
@@ -128,12 +135,24 @@ export function StudentsClient({
         setAddError(res.error || "Gagal menambah mahasiswa.");
         return;
       }
+      if (res.student) {
+        const enriched: EnrichedStudentRow = {
+          ...res.student,
+          status: "LUNAS",
+          totalPaid: 0,
+          totalRequired: 0,
+          arrearsAmount: 0,
+          unpaidWeeks: 0,
+        };
+        setStudents((prev) => [enriched, ...prev]);
+      }
       setIsAddOpen(false);
       setToast({
         isOpen: true,
         message: "Mahasiswa baru berhasil ditambahkan.",
         variant: "success",
       });
+      router.refresh();
     });
   }
 
@@ -161,12 +180,25 @@ export function StudentsClient({
         setEditError(res.error || "Gagal memperbarui data mahasiswa.");
         return;
       }
+      if (res.student) {
+        setStudents((prev) =>
+          prev.map((s) =>
+            s.id === res.student!.id
+              ? {
+                  ...s,
+                  ...res.student,
+                }
+              : s
+          )
+        );
+      }
       setEditingStudent(null);
       setToast({
         isOpen: true,
         message: "Data mahasiswa berhasil diperbarui.",
         variant: "success",
       });
+      router.refresh();
     });
   }
 
@@ -189,6 +221,7 @@ export function StudentsClient({
         } dilewati.`,
         variant: "success",
       });
+      router.refresh();
     });
   }
 
