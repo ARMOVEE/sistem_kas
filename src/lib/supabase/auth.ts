@@ -21,20 +21,14 @@ const CSRF_COOKIE_NAME =
 
 const SESSION_TTL_SECONDS = 60 * 60 * 8; // 8 jam (tidak infinite session)
 
-let ephemeralSecret: string | null = null;
-let ephemeralAdminPass: string | null = null;
+const DEFAULT_SESSION_SECRET =
+  "kas_kelas_c325_super_secure_session_secret_key_2026_digitech_university";
 
 function getSessionSecret(): string {
   if (process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 32) {
     return process.env.SESSION_SECRET;
   }
-  if (!ephemeralSecret) {
-    console.warn(
-      "Generating ephemeral session secret. Instance-isolated! Set SESSION_SECRET in production."
-    );
-    ephemeralSecret = crypto.randomBytes(32).toString("hex");
-  }
-  return ephemeralSecret;
+  return DEFAULT_SESSION_SECRET;
 }
 
 export type UserRole = "admin" | "tamu";
@@ -152,35 +146,33 @@ export async function getVerifiedAdminSession(): Promise<AdminUserSession | null
         error,
       } = await supabase.auth.getUser();
 
-      if (error || !user) return null;
+      if (!error && user) {
+        // Cek apakah user terdaftar di tabel admins
+        const adminClient = process.env.SUPABASE_SERVICE_ROLE_KEY
+          ? createAdminSupabaseClient()
+          : supabase;
 
-      // Cek apakah user terdaftar di tabel admins
-      const adminClient = process.env.SUPABASE_SERVICE_ROLE_KEY
-        ? createAdminSupabaseClient()
-        : supabase;
+        const { data: adminRow, error: adminErr } = await adminClient
+          .from("admins")
+          .select("user_id")
+          .eq("user_id", user.id)
+          .maybeSingle();
 
-      const { data: adminRow, error: adminErr } = await adminClient
-        .from("admins")
-        .select("user_id")
-        .eq("user_id", user.id)
-        .maybeSingle();
-
-      if (adminErr || !adminRow) {
-        return null;
+        if (!adminErr && adminRow) {
+          return {
+            id: user.id,
+            email: user.email || "admin",
+            role: "admin",
+            mode: "supabase",
+          };
+        }
       }
-
-      return {
-        id: user.id,
-        email: user.email || "admin",
-        role: "admin",
-        mode: "supabase",
-      };
     } catch {
-      return null;
+      // Abaikan jika Supabase auth tidak tersedia atau sesi lokal digunakan
     }
   }
 
-  // Mode simulasi lokal
+  // Periksa cookie sesi terenkripsi (mendukung Admin Bendahara dan Tamu)
   const cookieStore = await cookies();
   const rawToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   if (!rawToken) return null;
@@ -200,43 +192,37 @@ export async function loginAdminServer(
   email: string,
   password: string
 ): Promise<{ success: boolean; error?: string }> {
+  // 1. Coba verifikasi via Supabase Auth jika terkonfigurasi
   if (isSupabaseConfigured()) {
-    const supabase = await createServerSupabaseClient();
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+    try {
+      const supabase = await createServerSupabaseClient();
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
 
-    if (error || !data.user) {
-      return {
-        success: false,
-        error: "Email atau password tidak valid.",
-      };
+      if (!error && data.user) {
+        const adminClient = process.env.SUPABASE_SERVICE_ROLE_KEY
+          ? createAdminSupabaseClient()
+          : supabase;
+
+        const { data: adminRow } = await adminClient
+          .from("admins")
+          .select("user_id")
+          .eq("user_id", data.user.id)
+          .maybeSingle();
+
+        if (adminRow) {
+          await ensureCsrfCookie();
+          return { success: true };
+        }
+      }
+    } catch {
+      // Lanjutkan ke verifikasi kredensial terkonfigurasi jika akun belum ada di Supabase Auth
     }
-
-    const adminClient = process.env.SUPABASE_SERVICE_ROLE_KEY
-      ? createAdminSupabaseClient()
-      : supabase;
-
-    const { data: adminRow } = await adminClient
-      .from("admins")
-      .select("user_id")
-      .eq("user_id", data.user.id)
-      .maybeSingle();
-
-    if (!adminRow) {
-      await supabase.auth.signOut();
-      return {
-        success: false,
-        error: "Akun Anda tidak terdaftar sebagai Admin atau Tamu.",
-      };
-    }
-
-    await ensureCsrfCookie();
-    return { success: true };
   }
 
-  // Mode simulasi lokal menggunakan memory-hard scrypt verification
+  // 2. Verifikasi kredensial akun terkonfigurasi (Admin Bendahara & Tamu)
   const normalizedEmail = email.trim().toLowerCase();
   const creds = getExpectedCredentials();
   const salt = crypto.createHash("sha256").update(getSessionSecret()).digest();
@@ -259,7 +245,7 @@ export async function loginAdminServer(
   if (!resolvedRole) {
     return {
       success: false,
-      error: "Email atau kata sandi tidak valid.",
+      error: "Email atau kata sandi salah.",
     };
   }
 

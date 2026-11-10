@@ -44,7 +44,7 @@ export async function loginAdminAction(
     if (!res.success) {
       return {
         success: false,
-        error: COPY.admin.loginFailed,
+        error: res.error || COPY.admin.loginFailed,
       };
     }
 
