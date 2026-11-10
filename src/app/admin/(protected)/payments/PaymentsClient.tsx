@@ -55,13 +55,14 @@ export function PaymentsClient({
   isReadOnly = false,
 }: PaymentsClientProps) {
   const router = useRouter();
+  const [deletedIds, setDeletedIds] = useState<Set<string>>(new Set());
   const [payments, setPayments] = useState<Payment[]>(initialPayments);
   const [search, setSearch] = useState("");
   const [periodFilter, setPeriodFilter] = useState<PeriodFilter>("ALL");
 
   useEffect(() => {
-    setPayments(initialPayments);
-  }, [initialPayments]);
+    setPayments(initialPayments.filter((p) => !deletedIds.has(p.id)));
+  }, [initialPayments, deletedIds]);
 
   // Dialog Catat Pembayaran Baru
   const [isAddOpen, setIsAddOpen] = useState(false);
@@ -294,6 +295,7 @@ export function PaymentsClient({
         });
         return;
       }
+      setDeletedIds((prev) => new Set(prev).add(targetId));
       setPayments((prev) => prev.filter((p) => p.id !== targetId));
       setDeletingPayment(null);
       setToast({

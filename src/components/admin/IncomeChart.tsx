@@ -109,10 +109,10 @@ export function IncomeChart({
   return (
     <section
       aria-label={chartTitle}
-      className="flex flex-col justify-between rounded-lg border border-neutral-200 bg-neutral-0 p-5 md:p-6"
+      className="flex flex-col justify-between rounded-lg border border-neutral-200 bg-neutral-0 p-3.5 sm:p-5 md:p-6"
     >
       {/* Header Grafik */}
-      <div className="mb-6 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+      <div className="mb-4 sm:mb-6 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
         <div>
           <h2 className="text-base font-semibold text-neutral-900 md:text-lg">
             {chartTitle}
@@ -123,9 +123,20 @@ export function IncomeChart({
           </p>
         </div>
 
-        <p className="text-xs text-neutral-500">
-          Berjalan (biru tua) · Lalu (biru muda) · Hari ini (garis merah)
-        </p>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-neutral-500 sm:text-xs">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-xs bg-brand-600 shrink-0" aria-hidden="true" />
+            <span>Berjalan</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-xs bg-brand-400 shrink-0" aria-hidden="true" />
+            <span>Lalu</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-[2px] bg-red-500 shrink-0" aria-hidden="true" />
+            <span>Hari ini</span>
+          </span>
+        </div>
       </div>
 
       {/* Empty State jika belum ada pembayaran di periode ini */}
@@ -143,10 +154,10 @@ export function IncomeChart({
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-[52px_1fr] gap-2 sm:grid-cols-[60px_1fr] sm:gap-3">
+        <div className="grid grid-cols-[44px_1fr] gap-2 sm:grid-cols-[60px_1fr] sm:gap-3">
           {/* Y-Axis Labels */}
           <div
-            className="flex h-52 flex-col justify-between text-right text-[11px] text-neutral-500 sm:text-xs"
+            className="flex h-52 flex-col justify-between text-right text-[10px] text-neutral-500 sm:text-xs"
             aria-hidden="true"
           >
             {yTicks.map((val, i) => (
@@ -220,7 +231,7 @@ export function IncomeChart({
                             prevHeightPercent > 0 ? prevHeightPercent : 4
                           }%`,
                         }}
-                        className={`w-2.5 rounded-t-[4px] transition-colors sm:w-3.5 md:w-4 ${
+                        className={`w-2 rounded-t-[3px] transition-colors sm:w-3.5 md:w-4 ${
                           prevAmount > 0 ? "bg-brand-400" : "bg-neutral-100"
                         }`}
                         aria-hidden="true"
@@ -235,7 +246,7 @@ export function IncomeChart({
                             currentHeightPercent > 0 ? currentHeightPercent : 4
                           }%`,
                         }}
-                        className={`relative z-10 w-2.5 rounded-t-[4px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 sm:w-3.5 md:w-4 ${
+                        className={`relative z-10 w-2 rounded-t-[3px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 sm:w-3.5 md:w-4 ${
                           bucket.amount > 0
                             ? "bg-brand-600 hover:bg-brand-700"
                             : "bg-neutral-200"
@@ -280,7 +291,7 @@ export function IncomeChart({
                       {shortLabel.desktop}
                     </span>
                     <span
-                      className={`text-[11px] sm:hidden ${
+                      className={`text-[10px] sm:hidden leading-none ${
                         isTodayBucket ? "font-semibold text-neutral-900" : ""
                       }`}
                     >

@@ -68,14 +68,15 @@ export function ExpensesClient({
   isReadOnly = false,
 }: ExpensesClientProps) {
   const router = useRouter();
+  const [deletedExpenseIds, setDeletedExpenseIds] = useState<Set<string>>(new Set());
   const [expenses, setExpenses] = useState<Expense[]>(initialExpenses);
   const [search, setSearch] = useState("");
   const [periodFilter, setPeriodFilter] = useState<PeriodFilter>("MONTH");
   const [categoryFilter, setCategoryFilter] = useState<string>("ALL");
 
   useEffect(() => {
-    setExpenses(initialExpenses);
-  }, [initialExpenses]);
+    setExpenses(initialExpenses.filter((e) => !deletedExpenseIds.has(e.id)));
+  }, [initialExpenses, deletedExpenseIds]);
 
   // Dialog Catat Pengeluaran Baru
   const [isAddOpen, setIsAddOpen] = useState(false);
@@ -293,6 +294,7 @@ export function ExpensesClient({
     startTransition(async () => {
       const res = await deleteExpenseAction(fd);
       if (res.success) {
+        setDeletedExpenseIds((prev) => new Set(prev).add(targetId));
         setExpenses((prev) => prev.filter((e) => e.id !== targetId));
         setDeletingExpense(null);
         setToast({

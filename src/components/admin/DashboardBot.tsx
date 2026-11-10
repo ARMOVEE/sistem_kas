@@ -1294,11 +1294,18 @@ export function DashboardBot({
 
       {/* Floating Chat Modal Panel */}
       {isOpen && (
-        <div
-          role="dialog"
-          aria-label="Asisten Cerdas Kas Kelas"
-          className="fixed bottom-20 left-3 right-3 z-50 flex h-[520px] max-h-[calc(100dvh-6.5rem)] flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-0 shadow-2xl sm:left-auto sm:right-6 sm:h-[560px] sm:w-[400px]"
-        >
+        <>
+          {/* Mobile backdrop */}
+          <div
+            className="fixed inset-0 z-40 bg-neutral-900/40 backdrop-blur-xs sm:hidden"
+            onClick={() => setIsOpen(false)}
+            aria-hidden="true"
+          />
+          <div
+            role="dialog"
+            aria-label="Asisten Cerdas Kas Kelas"
+            className="fixed inset-x-0 bottom-0 top-12 z-50 flex flex-col overflow-hidden rounded-t-2xl border-t border-neutral-200 bg-neutral-0 shadow-2xl sm:inset-x-auto sm:top-auto sm:bottom-6 sm:right-6 sm:h-[560px] sm:w-[400px] sm:rounded-2xl sm:border"
+          >
           {/* Header Panel */}
           <div className="flex h-14 items-center justify-between border-b border-neutral-200 bg-brand-600 px-4 text-neutral-0">
             <div className="flex items-center gap-2.5">
@@ -1611,6 +1618,7 @@ export function DashboardBot({
             </div>
           </div>
         </div>
+        </>
       )}
     </>
   );

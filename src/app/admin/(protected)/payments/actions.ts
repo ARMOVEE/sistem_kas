@@ -120,10 +120,11 @@ export async function deletePaymentAction(
 
     await deletePaymentRepo(id);
 
-    revalidatePath("/admin/payments");
-    revalidatePath("/admin/dashboard");
-    revalidatePath("/admin/arrears");
-    revalidatePath("/");
+    revalidatePath("/admin/payments", "page");
+    revalidatePath("/admin/dashboard", "page");
+    revalidatePath("/admin/arrears", "page");
+    revalidatePath("/admin", "layout");
+    revalidatePath("/", "layout");
     return { success: true, id };
   } catch (err) {
     return {

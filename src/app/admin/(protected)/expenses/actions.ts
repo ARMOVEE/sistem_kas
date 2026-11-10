@@ -118,9 +118,10 @@ export async function deleteExpenseAction(
 
     await deleteExpenseRepo(id);
 
-    revalidatePath("/admin/expenses");
-    revalidatePath("/admin/dashboard");
-    revalidatePath("/");
+    revalidatePath("/admin/expenses", "page");
+    revalidatePath("/admin/dashboard", "page");
+    revalidatePath("/admin", "layout");
+    revalidatePath("/", "layout");
     return { success: true, id };
   } catch (err) {
     return {
