@@ -58,12 +58,31 @@ export default async function PublicStatusPage({ searchParams }: PublicPageProps
 
           <div className="flex items-center gap-2 sm:gap-4 shrink-0">
             <DigitechHoverLogo size={22} textClassName="hidden xs:inline sm:inline" />
-            <Link
-              href={session ? "/admin/dashboard" : "/admin/login"}
-              className="inline-flex h-9 items-center justify-center rounded-md border border-brand-200 bg-brand-50/70 px-3 text-xs md:text-sm font-semibold text-brand-700 transition-colors hover:bg-brand-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-            >
-              {session ? (session.role === "admin" ? "Dashboard" : "Lihat Kas") : "Masuk"}
-            </Link>
+            {session ? (
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <Link
+                  href="/admin/dashboard"
+                  className="inline-flex h-9 items-center justify-center rounded-md border border-brand-200 bg-brand-50/70 px-3 text-xs md:text-sm font-semibold text-brand-700 transition-colors hover:bg-brand-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                >
+                  {session.role === "admin" ? "Dashboard" : "Lihat Kas"}
+                </Link>
+                <Link
+                  href="/api/admin/logout"
+                  prefetch={false}
+                  title="Keluar dari sesi"
+                  className="inline-flex h-9 items-center justify-center rounded-md border border-neutral-200 bg-neutral-0 px-2.5 text-xs md:text-sm font-medium text-neutral-600 transition-colors hover:bg-danger-50 hover:text-danger-700 hover:border-danger-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                >
+                  Keluar
+                </Link>
+              </div>
+            ) : (
+              <Link
+                href="/admin/login"
+                className="inline-flex h-9 items-center justify-center rounded-md border border-brand-200 bg-brand-50/70 px-3 text-xs md:text-sm font-semibold text-brand-700 transition-colors hover:bg-brand-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+              >
+                Masuk
+              </Link>
+            )}
           </div>
         </div>
       </header>

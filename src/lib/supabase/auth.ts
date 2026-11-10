@@ -280,22 +280,60 @@ export async function logoutAdminServer(): Promise<void> {
       // Abaikan jika sudah logout
     }
   }
-  cookieStore.set(SESSION_COOKIE_NAME, "", {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    maxAge: 0,
-    expires: new Date(0),
-  });
-  cookieStore.set(CSRF_COOKIE_NAME, "", {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    maxAge: 0,
-    expires: new Date(0),
-  });
-  cookieStore.delete(SESSION_COOKIE_NAME);
-  cookieStore.delete(CSRF_COOKIE_NAME);
+
+  const targetCookieNames = [
+    SESSION_COOKIE_NAME,
+    CSRF_COOKIE_NAME,
+    "__Host-kas_admin_session",
+    "kas_admin_session",
+    "__Host-kas_csrf_token",
+    "kas_csrf_token",
+  ];
+
+  try {
+    const currentCookies = cookieStore.getAll();
+    for (const c of currentCookies) {
+      if (
+        c.name.includes("kas_admin_session") ||
+        c.name.includes("kas_csrf_token") ||
+        c.name.startsWith("sb-")
+      ) {
+        if (!targetCookieNames.includes(c.name)) {
+          targetCookieNames.push(c.name);
+        }
+      }
+    }
+  } catch {
+    // Abaikan jika store tidak mendukung getAll
+  }
+
+  for (const name of targetCookieNames) {
+    // 1. Wajib secure: true untuk cookie berawalan __Host- di HTTPS produksi Vercel
+    cookieStore.set(name, "", {
+      httpOnly: true,
+      secure: true,
+      sameSite: "lax",
+      path: "/",
+      maxAge: 0,
+      expires: new Date(0),
+    });
+
+    // 2. Clear juga dengan secure: false untuk lingkungan HTTP localhost
+    cookieStore.set(name, "", {
+      httpOnly: true,
+      secure: false,
+      sameSite: "lax",
+      path: "/",
+      maxAge: 0,
+      expires: new Date(0),
+    });
+
+    try {
+      cookieStore.delete(name);
+    } catch {
+      // Abaikan
+    }
+  }
 }
 
 export async function ensureCsrfCookie(): Promise<string> {

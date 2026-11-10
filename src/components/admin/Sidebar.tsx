@@ -96,9 +96,9 @@ export function Sidebar({ adminEmail, classNameLabel, role = "admin" }: SidebarP
     try {
       await logoutAdminAction();
     } catch {
-      // Tetap arahkan ke tampilan utama meskipun ada kendala jaringan
+      // Tetap lanjutkan jika ada kendala jaringan
     } finally {
-      window.location.replace("/");
+      window.location.replace("/api/admin/logout");
     }
   }
 

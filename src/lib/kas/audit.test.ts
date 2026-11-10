@@ -170,3 +170,4 @@ describe("PENGUJIAN C: Konsistensi Angka (Dashboard, Rekap, Tunggakan, Saldo)", 
     expect(summary.totalArrears).not.toBeNaN();
   });
 });
+
